@@ -1,0 +1,11 @@
+{
+  "name": "getAlbumRealtimeData",
+  "version": "1.0.0",
+  "description": "获取专辑实时库存与销量",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

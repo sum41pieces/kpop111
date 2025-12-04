@@ -1,0 +1,11 @@
+{
+  "name": "addProduct",
+  "version": "1.0.0",
+  "description": "后台新增商品（含数量上限控制）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

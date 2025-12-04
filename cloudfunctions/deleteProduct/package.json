@@ -1,0 +1,11 @@
+{
+  "name": "deleteProduct",
+  "version": "1.0.0",
+  "description": "后台删除商品",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

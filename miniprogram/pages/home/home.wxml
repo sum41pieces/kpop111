@@ -1,2 +1,110 @@
-<!--pages/home/home.wxml-->
-<text>pages/home/home.wxml</text>
+<view class="home-page">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrapper">
+      <text class="icon-search">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索专辑 / 艺人 / 关键词"
+        placeholder-style="color:#bbbbbb"
+        confirm-type="search"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+    </view>
+  </view>
+
+  <!-- 轮播 Banner（可后续替换为真实数据） -->
+  <swiper
+    class="banner-swiper"
+    indicator-dots="true"
+    autoplay="true"
+    interval="5000"
+    circular="true"
+  >
+    <block wx:for="{{banners}}" wx:key="index">
+      <swiper-item>
+        <image class="banner-img" mode="aspectFill" src="{{item.image}}" />
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <!-- 热门推荐 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="title-row">
+        <text class="section-title">热门推荐</text>
+        <text class="section-sub">Hot Picks</text>
+      </view>
+    </view>
+    <loading-skeleton loading="{{loadingHot}}" count="3"></loading-skeleton>
+    <scroll-view
+      wx:if="{{!loadingHot}}"
+      class="horizontal-scroll"
+      scroll-x="true"
+      show-scrollbar="false"
+    >
+      <view class="horizontal-inner">
+        <block wx:for="{{hotList}}" wx:key="album_id">
+          <view class="horizontal-item">
+            <product-card
+              product="{{item}}"
+              bind:tapcard="onTapProduct"
+            />
+          </view>
+        </block>
+        <view wx:if="{{!hotList.length}}" class="empty-text">暂时没有热门专辑</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 新品上架 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="title-row">
+        <text class="section-title">新品上架</text>
+        <text class="section-sub">New Arrivals</text>
+      </view>
+    </view>
+    <loading-skeleton loading="{{loadingNew}}" count="3"></loading-skeleton>
+    <view wx:if="{{!loadingNew}}" class="list-vertical">
+      <block wx:for="{{newList}}" wx:key="album_id">
+        <product-card product="{{item}}" bind:tapcard="onTapProduct" />
+      </block>
+      <view wx:if="{{!newList.length}}" class="empty-text">暂时没有新品</view>
+    </view>
+  </view>
+
+  <!-- 分类导航 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="title-row">
+        <text class="section-title">精选分类</text>
+        <text class="section-sub">Categories</text>
+      </view>
+    </view>
+    <view class="category-grid">
+      <block wx:for="{{categories}}" wx:key="value">
+        <view
+          class="category-item"
+          data-category="{{item.value}}"
+          bindtap="onTapCategory"
+        >
+          <view class="category-card">
+            <text class="category-name">{{item.name}}</text>
+            <text class="category-en">{{item.en}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 查看全部 -->
+  <view class="section section-last">
+    <view class="all-entry" bindtap="goAllAlbums">
+      <text class="all-text">查看全部专辑</text>
+      <text class="all-arrow">›</text>
+    </view>
+  </view>
+</view>

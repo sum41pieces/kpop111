@@ -1,66 +1,98 @@
 // pages/detail/index.js
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    albumId: '',
+    album: null,
+    defaultCover: '/images/default-goods-image.png',
+    loading: false,
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
   onLoad(options) {
-
+    const { album_id } = options || {};
+    if (!album_id) {
+      wx.showToast({ title: '参数错误', icon: 'none' });
+      return;
+    }
+    this.setData({ albumId: album_id });
+    this.fetchDetail();
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
+  async fetchDetail() {
+    try {
+      this.setData({ loading: true });
+      const res = await wx.cloud.callFunction({
+        name: 'getAlbumDetail',
+        data: { album_id: this.data.albumId },
+      });
+      const data = res.result && res.result.data;
+      if (!data) {
+        this.setData({ album: null });
+        return;
+      }
+      this.setData({ album: data });
+    } catch (e) {
+      console.error('fetchDetail error', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    } finally {
+      this.setData({ loading: false });
+      wx.stopPullDownRefresh();
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh() {
-
+    this.fetchDetail();
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  async addToCart() {
+    const album = this.data.album;
+    if (!album || !album.album_id) return;
+    if (album.stock <= 0) {
+      wx.showToast({ title: '暂时缺货', icon: 'none' });
+      return;
+    }
+    try {
+      wx.showLoading({ title: '加入中', mask: true });
+      const res = await wx.cloud.callFunction({
+        name: 'addToCart',
+        data: {
+          album_id: album.album_id,
+          quantity: 1,
+        },
+      });
+      const result = res.result || {};
+      if (result.success) {
+        wx.showToast({ title: '已加入购物车', icon: 'success' });
+      } else {
+        wx.showToast({
+          title: result.message || '加入失败',
+          icon: 'none',
+        });
+      }
+    } catch (e) {
+      console.error('addToCart error', e);
+      wx.showToast({ title: '加入失败', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+    }
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
-
-  }
-})
+  buyNow() {
+    const album = this.data.album;
+    if (!album || !album.album_id) return;
+    if (album.stock <= 0) {
+      wx.showToast({ title: '暂时缺货', icon: 'none' });
+      return;
+    }
+    const payload = encodeURIComponent(
+      JSON.stringify([
+        {
+          album_id: album.album_id,
+          quantity: 1,
+        },
+      ]),
+    );
+    wx.navigateTo({
+      url: `/pages/order/confirm?items=${payload}`,
+    });
+  },
+});

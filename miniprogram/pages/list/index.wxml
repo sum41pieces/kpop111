@@ -1,2 +1,53 @@
-<!--pages/list/index.wxml-->
-<text>pages/list/index.wxml</text>
+<view class="list-page">
+  <!-- 顶部搜索 + 分类提示 -->
+  <view class="list-header">
+    <view class="search-bar-mini">
+      <view class="search-input-wrapper">
+        <text class="icon-search">🔍</text>
+        <input
+          class="search-input"
+          placeholder="搜索专辑 / 艺人 / 关键词"
+          placeholder-style="color:#bbbbbb"
+          confirm-type="search"
+          value="{{keyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+        />
+      </view>
+    </view>
+    <view wx:if="{{currentCategory}}" class="category-chip">
+      <text class="chip-label">当前分类：</text>
+      <text class="chip-value">{{currentCategory}}</text>
+      <text class="chip-clear" bindtap="clearCategory">×</text>
+    </view>
+  </view>
+
+  <loading-skeleton loading="{{loading && page === 1}}" count="4"></loading-skeleton>
+
+  <scroll-view
+    class="list-scroll"
+    scroll-y="true"
+    enhanced="true"
+    show-scrollbar="false"
+    lower-threshold="80"
+    bindscrolltolower="onReachBottom"
+  >
+    <view class="list-inner">
+      <block wx:for="{{albumList}}" wx:key="album_id">
+        <product-card
+          product="{{item}}"
+          bind:tapcard="onTapProduct"
+        />
+      </block>
+      <view wx:if="{{!loading && !albumList.length}}" class="empty-tip">
+        暂无专辑
+      </view>
+      <view wx:if="{{loadingMore}}" class="loading-more">
+        加载中...
+      </view>
+      <view wx:if="{{!hasMore && albumList.length}}" class="loading-more">
+        已经到底啦
+      </view>
+    </view>
+  </scroll-view>
+</view>

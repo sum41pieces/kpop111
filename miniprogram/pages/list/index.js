@@ -1,66 +1,223 @@
 // pages/list/index.js
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    keyword: '',
+    currentCategory: '',
+    albumList: [],
+    page: 1,
+    pageSize: 10,
+    total: 0,
+    loading: false,
+    loadingMore: false,
+    hasMore: true,
+    isSearchMode: false,
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
   onLoad(options) {
-
+    const { category, keyword } = options || {};
+    if (category) {
+      this.setData({
+        currentCategory: decodeURIComponent(category),
+      });
+    }
+    if (keyword) {
+      this.setData({
+        keyword: decodeURIComponent(keyword),
+        isSearchMode: true,
+      });
+      this.fetchBySearch(true);
+    } else {
+      this.fetchList(true);
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh() {
-
+    if (this.data.isSearchMode) {
+      this.fetchBySearch(true);
+    } else {
+      this.fetchList(true);
+    }
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
   onReachBottom() {
-
+    if (!this.data.hasMore || this.data.loadingMore) return;
+    if (this.data.isSearchMode) {
+      // 搜索模式下不做分页，直接返回
+      return;
+    }
+    this.fetchList(false, true);
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  async fetchList(reset = false, loadMore = false) {
+    try {
+      if (this.data.loading || this.data.loadingMore) return;
+      const page = reset ? 1 : this.data.page + (loadMore ? 1 : 0);
+      this.setData({
+        loading: reset,
+        loadingMore: loadMore,
+      });
+      const res = await wx.cloud.callFunction({
+        name: 'getAlbumList',
+        data: {
+          page,
+          pageSize: this.data.pageSize,
+          category: this.data.currentCategory || undefined,
+        },
+      });
+      const result = res.result || {};
+      let list = result.data || [];
 
-  }
-})
+      // 调用实时数据，合并库存和销量
+      if (list.length) {
+        try {
+          const rtRes = await wx.cloud.callFunction({
+            name: 'getAlbumRealtimeData',
+            data: {
+              albumIds: list.map((i) => i.album_id),
+            },
+          });
+          const rtMap = {};
+          (rtRes.result && rtRes.result.data || []).forEach((r) => {
+            rtMap[r.album_id] = r;
+          });
+          list = list.map((item) => {
+            const rt = rtMap[item.album_id] || {};
+            return {
+              ...item,
+              stock: typeof rt.stock === 'number' ? rt.stock : item.stock,
+              sales: typeof rt.sales === 'number' ? rt.sales : 0,
+              isOutOfStock:
+                typeof rt.stock === 'number'
+                  ? rt.stock <= 0
+                  : (item.stock || 0) <= 0,
+            };
+          });
+        } catch (e) {
+          console.warn('getAlbumRealtimeData error', e);
+        }
+      }
+
+      const newList = reset ? list : this.data.albumList.concat(list);
+      const total = result.total || 0;
+      const hasMore = newList.length < total;
+
+      this.setData({
+        albumList: newList,
+        page,
+        total,
+        hasMore,
+      });
+    } catch (e) {
+      console.error('fetchList error', e);
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none',
+      });
+    } finally {
+      this.setData({
+        loading: false,
+        loadingMore: false,
+      });
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  async fetchBySearch(reset = false) {
+    try {
+      const keyword = (this.data.keyword || '').trim();
+      if (!keyword) {
+        wx.showToast({
+          title: '请输入关键词',
+          icon: 'none',
+        });
+        return;
+      }
+      this.setData({
+        loading: true,
+      });
+      const res = await wx.cloud.callFunction({
+        name: 'searchAlbums',
+        data: { keyword },
+      });
+      let list = (res.result && res.result.data) || [];
+
+      if (list.length) {
+        try {
+          const rtRes = await wx.cloud.callFunction({
+            name: 'getAlbumRealtimeData',
+            data: {
+              albumIds: list.map((i) => i.album_id),
+            },
+          });
+          const rtMap = {};
+          (rtRes.result && rtRes.result.data || []).forEach((r) => {
+            rtMap[r.album_id] = r;
+          });
+          list = list.map((item) => {
+            const rt = rtMap[item.album_id] || {};
+            return {
+              ...item,
+              stock: typeof rt.stock === 'number' ? rt.stock : item.stock,
+              sales: typeof rt.sales === 'number' ? rt.sales : 0,
+              isOutOfStock:
+                typeof rt.stock === 'number'
+                  ? rt.stock <= 0
+                  : (item.stock || 0) <= 0,
+            };
+          });
+        } catch (e) {
+          console.warn('getAlbumRealtimeData error', e);
+        }
+      }
+
+      this.setData({
+        albumList: list,
+        page: 1,
+        total: list.length,
+        hasMore: false,
+        isSearchMode: true,
+      });
+    } catch (e) {
+      console.error('fetchBySearch error', e);
+      wx.showToast({
+        title: '搜索失败',
+        icon: 'none',
+      });
+    } finally {
+      this.setData({
+        loading: false,
+        loadingMore: false,
+      });
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  onTapProduct(e) {
+    const { product } = e.detail || {};
+    if (!product || !product.album_id) return;
+    wx.navigateTo({
+      url: `/pages/detail/index?album_id=${product.album_id}`,
+    });
+  },
+
+  onSearchInput(e) {
+    this.setData({
+      keyword: e.detail.value || '',
+    });
+  },
+
+  onSearchConfirm() {
+    this.fetchBySearch(true);
+  },
+
+  clearCategory() {
+    this.setData(
+      {
+        currentCategory: '',
+      },
+      () => {
+        this.fetchList(true);
+      },
+    );
+  },
+});

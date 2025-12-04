@@ -1,1 +1,82 @@
-/* pages/list/index.wxss */
+page {
+  background: #f5f5f7;
+}
+
+.list-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-header {
+  padding: 16rpx 32rpx 8rpx 32rpx;
+}
+
+.search-bar-mini {
+  margin-bottom: 8rpx;
+}
+
+.search-input-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+}
+
+.icon-search {
+  font-size: 24rpx;
+  margin-right: 10rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 24rpx;
+}
+
+.category-chip {
+  margin-top: 10rpx;
+  align-self: flex-start;
+  padding: 6rpx 12rpx;
+  border-radius: 999rpx;
+  background: #f2f0ff;
+  font-size: 22rpx;
+  color: #6f4bd8;
+}
+
+.chip-label {
+  color: #999999;
+  margin-right: 4rpx;
+}
+
+.chip-value {
+  font-weight: 600;
+}
+
+.chip-clear {
+  margin-left: 8rpx;
+  color: #bbbbbb;
+}
+
+.list-scroll {
+  flex: 1;
+}
+
+.list-inner {
+  padding: 8rpx 32rpx 32rpx 32rpx;
+}
+
+.empty-tip {
+  padding: 40rpx 0;
+  text-align: center;
+  color: #aaaaaa;
+  font-size: 24rpx;
+}
+
+.loading-more {
+  padding: 20rpx 0;
+  text-align: center;
+  color: #999999;
+  font-size: 24rpx;
+}

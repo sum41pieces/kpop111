@@ -1,0 +1,25 @@
+{
+  "name": "updateCartQuantity",
+  "version": "1.0.0",
+  "description": "更新购物车数量",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+{
+  "name": "updateCartQuantity",
+  "version": "1.0.0",
+  "main": "index.js",
+  "private": true,
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}
+
+
+
+
+
+

@@ -1,2 +1,47 @@
-<!--pages/detail/index.wxml-->
-<text>pages/detail/index.wxml</text>
+<view class="detail-page" wx:if="{{album}}">
+  <view class="cover-section">
+    <image class="cover" mode="aspectFill" src="{{album.cover_url || defaultCover}}" />
+    <view wx:if="{{album.isOutOfStock || album.stock <= 0}}" class="badge-out">
+      <text>暂时缺货</text>
+    </view>
+  </view>
+
+  <view class="info-section">
+    <view class="title">{{album.title}}</view>
+    <view class="artist">{{album.artist}}</view>
+    <view class="meta-row">
+      <text class="price">¥{{album.price}}</text>
+      <text class="stock" wx:if="{{album.stock !== undefined}}">库存 {{album.stock}}</text>
+    </view>
+    <view class="meta-row2">
+      <text wx:if="{{album.sales !== undefined}}" class="sales">销量 {{album.sales}}</text>
+      <text wx:if="{{album.category}}" class="category">{{album.category}}</text>
+    </view>
+  </view>
+
+  <view class="desc-section" wx:if="{{album.description}}">
+    <view class="desc-title">专辑介绍</view>
+    <view class="desc-text">{{album.description}}</view>
+  </view>
+
+  <view class="bottom-bar">
+    <button
+      class="btn-cart"
+      type="primary"
+      disabled="{{album.stock <= 0}}"
+      bindtap="addToCart"
+    >
+      {{album.stock <= 0 ? '暂时缺货' : '加入购物车'}}
+    </button>
+    <button
+      class="btn-buy"
+      disabled="{{album.stock <= 0}}"
+      bindtap="buyNow"
+    >
+      立即购买
+    </button>
+  </view>
+</view>
+
+<view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+<view wx:if="{{!loading && !album}}" class="loading-tip">专辑不存在或已下架</view>

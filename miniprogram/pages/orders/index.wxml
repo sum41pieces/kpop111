@@ -1,2 +1,55 @@
-<!--pages/orders/index.wxml-->
-<text>pages/orders/index.wxml</text>
+<view class="orders-page">
+  <view class="profile-card" bindtap="handleProfileTap">
+    <image class="avatar" src="/images/icons/avatar.png" />
+    <view class="info">
+      <text class="nickname">欢迎回来，K-POP Lover</text>
+      <text class="hint">点击头像 5 次打开管理员入口</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">我的订单</view>
+    <loading-skeleton loading="{{loading}}" count="3"></loading-skeleton>
+    <block wx:if="{{!loading}}">
+      <view wx:if="{{orderList.length}}" class="order-list">
+        <block wx:for="{{orderList}}" wx:key="_id">
+          <view class="order-card" bindtap="goOrderDetail" data-id="{{item._id}}">
+            <view class="order-row">
+              <text class="label">订单号</text>
+              <text class="value">{{item._id}}</text>
+            </view>
+            <view class="order-row">
+              <text class="label">状态</text>
+              <text class="value status">{{item.status}}</text>
+            </view>
+            <view class="order-row">
+              <text class="label">金额</text>
+              <text class="value price">¥{{item.total_amount}}</text>
+            </view>
+            <view class="order-row">
+              <text class="label">时间</text>
+              <text class="value">{{item.created_at}}</text>
+            </view>
+          </view>
+        </block>
+      </view>
+      <view wx:if="{{!orderList.length}}" class="empty-tip">暂无订单</view>
+    </block>
+  </view>
+
+  <view wx:if="{{showAdminInput}}" class="admin-modal">
+    <view class="modal-content">
+      <text class="modal-title">输入管理员暗号</text>
+      <input
+        class="modal-input"
+        placeholder="请输入暗号"
+        value="{{adminCode}}"
+        bindinput="onAdminCodeInput"
+      />
+      <view class="modal-actions">
+        <button class="btn-cancel" bindtap="closeAdminInput">取消</button>
+        <button class="btn-confirm" bindtap="submitAdminCode">确认</button>
+      </view>
+    </view>
+  </view>
+</view>

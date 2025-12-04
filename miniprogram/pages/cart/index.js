@@ -1,66 +1,82 @@
 // pages/cart/index.js
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    cartList: [],
+    loading: false,
+    totalPrice: '0.00',
+    defaultCover: '/images/default-goods-image.png',
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
   onShow() {
-
+    this.fetchCart();
   },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
+  async fetchCart() {
+    try {
+      this.setData({ loading: true });
+      const res = await wx.cloud.callFunction({
+        name: 'getCart',
+      });
+      const list = (res.result && res.result.data) || [];
+      const filtered = list.filter((item) => item.album);
+      this.setData({
+        cartList: filtered,
+      });
+      this.computeTotal();
+    } catch (e) {
+      console.error('fetchCart error', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    } finally {
+      this.setData({ loading: false });
+      wx.stopPullDownRefresh();
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
+  computeTotal() {
+    const total = this.data.cartList.reduce((sum, item) => {
+      const price = Number(item.album.price || 0);
+      const qty = Number(item.quantity || 0);
+      return sum + price * qty;
+    }, 0);
+    this.setData({
+      totalPrice: total.toFixed(2),
+    });
   },
 
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
+  async updateQuantity(e) {
+    const { id, quantity } = e.currentTarget.dataset;
+    const qty = Number(quantity || 0);
+    if (!id) return;
+    try {
+      wx.showLoading({ title: '更新中', mask: true });
+      await wx.cloud.callFunction({
+        name: 'updateCartQuantity',
+        data: {
+          cart_id: id,
+          quantity: qty,
+        },
+      });
+      wx.hideLoading();
+      this.fetchCart();
+    } catch (err) {
+      wx.hideLoading();
+      console.error('updateQuantity error', err);
+      wx.showToast({ title: '更新失败', icon: 'none' });
+    }
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  checkout() {
+    if (!this.data.cartList.length) {
+      wx.showToast({ title: '购物车为空', icon: 'none' });
+      return;
+    }
+    const items = this.data.cartList.map((item) => ({
+      album_id: item.album_id,
+      quantity: item.quantity,
+    }));
+    const payload = encodeURIComponent(JSON.stringify(items));
+    wx.navigateTo({
+      url: `/pages/order/confirm?items=${payload}`,
+    });
   },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
-
-  }
-})
+});

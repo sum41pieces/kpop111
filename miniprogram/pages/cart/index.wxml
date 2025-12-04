@@ -1,2 +1,52 @@
-<!--pages/cart/index.wxml-->
-<text>pages/cart/index.wxml</text>
+<view class="cart-page">
+  <loading-skeleton loading="{{loading}}" count="3"></loading-skeleton>
+
+  <block wx:if="{{!loading}}">
+    <view wx:if="{{cartList.length}}" class="cart-list">
+      <block wx:for="{{cartList}}" wx:key="_id">
+        <view class="cart-item">
+          <image
+            class="cover"
+            mode="aspectFill"
+            src="{{item.album.cover_url || defaultCover}}"
+          />
+          <view class="info">
+            <view class="title">{{item.album.title}}</view>
+            <view class="artist">{{item.album.artist}}</view>
+            <view class="price-row">
+              <text class="price">¥{{item.album.price}}</text>
+              <view class="qty">
+                <button
+                  class="qty-btn"
+                  data-id="{{item._id}}"
+                  data-quantity="{{item.quantity - 1}}"
+                  bindtap="updateQuantity"
+                  disabled="{{item.quantity <= 1}}"
+                >-</button>
+                <text class="qty-value">{{item.quantity}}</text>
+                <button
+                  class="qty-btn"
+                  data-id="{{item._id}}"
+                  data-quantity="{{item.quantity + 1}}"
+                  bindtap="updateQuantity"
+                >+</button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{!cartList.length}}" class="empty-tip">
+      购物车空空如也
+    </view>
+
+    <view class="bottom-bar" wx:if="{{cartList.length}}">
+      <view class="total">
+        <text class="total-label">合计：</text>
+        <text class="total-value">¥{{totalPrice}}</text>
+      </view>
+      <button class="btn-checkout" bindtap="checkout">去结算</button>
+    </view>
+  </block>
+</view>

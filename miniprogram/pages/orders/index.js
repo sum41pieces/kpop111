@@ -1,66 +1,122 @@
 // pages/orders/index.js
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    orderList: [],
+    loading: false,
+    profileTapCount: 0,
+    adminTapTimer: null,
+    showAdminInput: false,
+    adminCode: '',
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
   onShow() {
-
+    this.fetchOrders();
   },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
+  async fetchOrders() {
+    try {
+      this.setData({ loading: true });
+      const res = await wx.cloud.callFunction({
+        name: 'getUserOrders',
+        data: {
+          page: 1,
+          pageSize: 20,
+        },
+      });
+      const list = (res.result && res.result.data) || [];
+      this.setData({
+        orderList: list,
+      });
+    } catch (e) {
+      console.error('fetchOrders error', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    } finally {
+      this.setData({ loading: false });
+      wx.stopPullDownRefresh();
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh() {
-
+    this.fetchOrders();
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  goOrderDetail(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!id) return;
+    wx.navigateTo({
+      url: `/pages/order/detail?id=${id}`,
+    });
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  handleProfileTap() {
+    let count = this.data.profileTapCount + 1;
+    if (this.data.adminTapTimer) {
+      clearTimeout(this.data.adminTapTimer);
+    }
+    const timer = setTimeout(() => {
+      this.setData({
+        profileTapCount: 0,
+        adminTapTimer: null,
+      });
+    }, 1500);
+    if (count >= 5) {
+      this.setData({
+        showAdminInput: true,
+        profileTapCount: 0,
+      });
+      clearTimeout(timer);
+      return;
+    }
+    this.setData({
+      profileTapCount: count,
+      adminTapTimer: timer,
+    });
+  },
 
-  }
-})
+  onAdminCodeInput(e) {
+    this.setData({
+      adminCode: e.detail.value || '',
+    });
+  },
+
+  closeAdminInput() {
+    this.setData({
+      showAdminInput: false,
+      adminCode: '',
+    });
+  },
+
+  async submitAdminCode() {
+    const code = (this.data.adminCode || '').trim();
+    if (!code) {
+      wx.showToast({ title: '请输入暗号', icon: 'none' });
+      return;
+    }
+    try {
+      wx.showLoading({ title: '验证中', mask: true });
+      const res = await wx.cloud.callFunction({
+        name: 'verifyAdminCode',
+        data: { code },
+      });
+      const result = res.result || {};
+      if (result.valid) {
+        wx.setStorageSync('adminMode', true);
+        this.closeAdminInput();
+        wx.hideLoading();
+        wx.navigateTo({
+          url: '/pages/admin/login',
+        });
+      } else {
+        wx.hideLoading();
+        wx.showToast({
+          title: result.message || '暗号无效',
+          icon: 'none',
+        });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('submitAdminCode error', e);
+      wx.showToast({ title: '验证失败', icon: 'none' });
+    }
+  },
+});

@@ -1,0 +1,11 @@
+{
+  "name": "getHotAlbums",
+  "version": "1.0.0",
+  "description": "获取热门专辑列表",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

@@ -1,0 +1,11 @@
+{
+  "name": "fetchAdminDashboard",
+  "version": "1.0.0",
+  "description": "后台仪表盘统计（含商品数量上限预警）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

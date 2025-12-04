@@ -1,0 +1,54 @@
+.skeleton {
+  padding: 24rpx 32rpx;
+}
+
+.skeleton-row {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 24rpx;
+}
+
+.skeleton-cover {
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(90deg, #f5f5f5 25%, #ededed 37%, #f5f5f5 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+}
+
+.skeleton-info {
+  flex: 1;
+  margin-left: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.skeleton-line {
+  height: 22rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #f5f5f5 25%, #ededed 37%, #f5f5f5 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  margin-bottom: 14rpx;
+}
+
+.skeleton-line.short {
+  width: 60%;
+}
+
+.skeleton-line.tiny {
+  width: 40%;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+

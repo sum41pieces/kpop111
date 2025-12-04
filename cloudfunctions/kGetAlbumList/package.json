@@ -1,0 +1,11 @@
+{
+  "name": "kGetAlbumList",
+  "version": "1.0.0",
+  "description": "K-POP 专辑列表外部接口",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

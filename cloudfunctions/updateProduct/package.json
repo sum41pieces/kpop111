@@ -1,0 +1,11 @@
+{
+  "name": "updateProduct",
+  "version": "1.0.0",
+  "description": "后台更新商品信息",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+

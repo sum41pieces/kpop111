@@ -1,0 +1,11 @@
+{
+  "name": "payOrder",
+  "version": "1.0.0",
+  "description": "模拟更新订单支付状态",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+
