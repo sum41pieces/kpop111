@@ -19,10 +19,10 @@
     </view>
   </view>
 
-  <view class="desc-section" wx:if="{{album.description}}">
+  <view class="desc-section">
     <view class="desc-title">产品介绍</view>
-    <view class="desc-text {{descExpanded ? 'expanded' : ''}}">{{album.description}}</view>
-    <view class="desc-toggle" wx:if="{{album.description && album.description.length > 100}}" bindtap="toggleDesc">
+    <view class="desc-text {{descExpanded ? 'expanded' : ''}}">{{album.description || '暂无产品介绍'}}</view>
+    <view class="desc-toggle" wx:if="{{album.description && album.description.length > 80}}" bindtap="toggleDesc">
       <text>{{descExpanded ? '收起' : '展开全文'}}</text>
     </view>
   </view>

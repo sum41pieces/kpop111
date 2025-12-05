@@ -35,6 +35,11 @@ Page({
       }
       const mapped = await attachLocalCover(data);
       
+      // 如果没有描述，自动生成简介
+      if (!mapped.description || mapped.description.trim() === '') {
+        mapped.description = this.generateDescription(mapped);
+      }
+      
       // 检查收藏状态
       try {
         const favRes = await callFunction('checkFavorites', {
@@ -56,6 +61,28 @@ Page({
       this.setData({ loading: false });
       wx.stopPullDownRefresh();
     }
+  },
+
+  generateDescription(album) {
+    // 根据产品信息自动生成简介
+    const { title, artist, category } = album;
+    let desc = '';
+    
+    if (category === 'K-Pop 专辑' || category === 'K-Pop专辑') {
+      desc = `${artist || ''} ${title || ''} 官方正版专辑，包含精美包装、CD、写真卡等丰富内容。适合收藏和聆听，是K-POP粉丝的必备之选。`;
+    } else if (category === '应援棒') {
+      desc = `${artist || ''} 官方应援棒，支持官方APP控制，可在演唱会现场与其他粉丝同步应援。设计精美，质量保证，是粉丝应援的必备装备。`;
+    } else if (category === '限量版') {
+      desc = `${artist || ''} ${title || ''} 限量版，数量有限，包含独家内容和特别设计。具有极高的收藏价值，是粉丝珍藏的首选。`;
+    } else if (category === '官方写真') {
+      desc = `${artist || ''} 官方写真集，收录精美照片和独家内容。高质量印刷，精美装帧，是粉丝收藏的珍贵资料。`;
+    } else if (category === '周边') {
+      desc = `${artist || ''} 官方周边产品，设计精美，质量保证。适合日常使用和收藏，是粉丝表达喜爱的最佳方式。`;
+    } else {
+      desc = `${artist || ''} ${title || ''} 官方正版产品，质量保证，适合收藏和使用。`;
+    }
+    
+    return desc.trim();
   },
 
   onPullDownRefresh() {
