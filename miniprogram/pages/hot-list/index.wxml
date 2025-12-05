@@ -10,12 +10,16 @@
     bindscrolltolower="onReachBottom"
   >
     <view class="list-inner">
-      <block wx:for="{{albumList}}" wx:key="album_id">
-        <product-card
-          product="{{item}}"
-          bind:tapcard="onTapProduct"
-        />
-      </block>
+      <view class="product-grid">
+        <block wx:for="{{albumList}}" wx:key="album_id">
+          <view class="product-grid-item">
+            <product-card
+              product="{{item}}"
+              bind:tapcard="onTapProduct"
+            />
+          </view>
+        </block>
+      </view>
       <view wx:if="{{!loading && !albumList.length}}" class="empty-tip">
         暂无热门专辑
       </view>

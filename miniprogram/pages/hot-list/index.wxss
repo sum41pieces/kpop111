@@ -16,6 +16,18 @@ page {
   padding: 16rpx 32rpx 32rpx 32rpx;
 }
 
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.product-grid-item {
+  width: calc(50% - 8rpx);
+  margin-bottom: 24rpx;
+}
+
 .empty-tip {
   padding: 80rpx 0;
   text-align: center;

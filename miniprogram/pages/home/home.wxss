@@ -138,31 +138,27 @@ page {
 }
 
 .horizontal-item {
-  width: 540rpx;
+  width: 500rpx;
   margin-right: 24rpx;
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  height: 220rpx;
 }
 
 .horizontal-item .product-card {
   width: 100%;
-  height: 220rpx;
+  height: 200rpx;
   display: flex;
   flex-direction: row;
-  padding: 20rpx;
+  padding: 16rpx;
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: 16rpx;
 }
 
 .horizontal-item .product-card .cover-wrapper {
-  width: 180rpx;
-  height: 180rpx;
+  width: 160rpx;
+  height: 160rpx;
   flex-shrink: 0;
   padding-bottom: 0;
-  border-radius: 16rpx;
+  border-radius: 12rpx;
   position: relative;
 }
 
@@ -172,23 +168,23 @@ page {
   left: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .horizontal-item .product-card .info {
   flex: 1;
-  margin-left: 20rpx;
+  margin-left: 16rpx;
   padding: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
   overflow: hidden;
-  position: relative;
 }
 
 .horizontal-item .product-card .title {
-  font-size: 28rpx;
-  font-weight: 700;
+  font-size: 26rpx;
+  font-weight: 600;
   color: #111111;
   line-height: 1.4;
   display: -webkit-box;
@@ -199,11 +195,10 @@ page {
   margin-bottom: 8rpx;
   max-width: 100%;
   word-break: break-word;
-  max-height: 78rpx;
 }
 
 .horizontal-item .product-card .artist {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #888888;
   margin-bottom: 12rpx;
   white-space: nowrap;
@@ -223,7 +218,7 @@ page {
 }
 
 .horizontal-item .product-card .price {
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 700;
   color: #e03e3e;
   flex-shrink: 0;
@@ -231,13 +226,10 @@ page {
 }
 
 .horizontal-item .product-card .sales {
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: #999999;
   flex-shrink: 0;
   white-space: nowrap;
-  max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .list-vertical {
