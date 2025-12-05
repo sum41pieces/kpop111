@@ -4,7 +4,8 @@ page {
 
 .detail-page {
   min-height: 100vh;
-  padding-bottom: 120rpx;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
 .cover-section {
@@ -130,7 +131,7 @@ page {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  padding: 12rpx 16rpx calc(12rpx + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 -8rpx 26rpx rgba(0, 0, 0, 0.04);
   display: flex;
@@ -138,14 +139,16 @@ page {
   align-items: center;
   justify-content: space-between;
   z-index: 100;
+  box-sizing: border-box;
 }
 
 .left-icons {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16rpx;
-  margin-right: 16rpx;
+  gap: 12rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -153,9 +156,10 @@ page {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 80rpx;
-  min-width: 80rpx;
-  padding: 8rpx 0;
+  width: 72rpx;
+  min-width: 72rpx;
+  padding: 6rpx 0;
+  flex-shrink: 0;
 }
 
 .icon-text {
@@ -191,16 +195,20 @@ page {
   flex-direction: row;
   flex: 1;
   gap: 12rpx;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .btn-cart,
 .btn-buy {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
   border-radius: 999rpx;
   font-size: 26rpx;
-  padding: 20rpx 0;
+  padding: 18rpx 0;
   line-height: 1.2;
+  box-sizing: border-box;
 }
 
 .btn-buy {

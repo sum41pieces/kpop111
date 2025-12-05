@@ -140,6 +140,104 @@ page {
 .horizontal-item {
   width: 540rpx;
   margin-right: 24rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 220rpx;
+}
+
+.horizontal-item .product-card {
+  width: 100%;
+  height: 220rpx;
+  display: flex;
+  flex-direction: row;
+  padding: 20rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 16rpx;
+}
+
+.horizontal-item .product-card .cover-wrapper {
+  width: 180rpx;
+  height: 180rpx;
+  flex-shrink: 0;
+  padding-bottom: 0;
+  border-radius: 16rpx;
+  position: relative;
+}
+
+.horizontal-item .product-card .cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.horizontal-item .product-card .info {
+  flex: 1;
+  margin-left: 20rpx;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.horizontal-item .product-card .title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 8rpx;
+  max-width: 100%;
+  word-break: break-word;
+  max-height: 78rpx;
+}
+
+.horizontal-item .product-card .artist {
+  font-size: 24rpx;
+  color: #888888;
+  margin-bottom: 12rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.horizontal-item .product-card .meta-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.horizontal-item .product-card .price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #e03e3e;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.horizontal-item .product-card .sales {
+  font-size: 22rpx;
+  color: #999999;
+  flex-shrink: 0;
+  white-space: nowrap;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .list-vertical {
