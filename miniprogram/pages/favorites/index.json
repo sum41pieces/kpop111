@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的收藏",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "product-card": "/components/product-card/index",
+    "loading-skeleton": "/components/loading-skeleton/index"
+  }
+}
+

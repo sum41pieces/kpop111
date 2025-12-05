@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "loading-skeleton": "/components/loading-skeleton/index"
+  },
+  "navigationBarTitleText": "订单中心",
+  "navigationBarBackgroundColor": "#ffffff"
+}
+
+

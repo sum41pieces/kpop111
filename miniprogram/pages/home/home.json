@@ -1,7 +1,9 @@
 {
   "usingComponents": {
     "product-card": "/components/product-card/index",
-    "loading-skeleton": "/components/loading-skeleton/index"
+    "loading-skeleton": "/components/loading-skeleton/index",
+    "notify-bell": "/components/notify-bell/index",
+    "notification-toast": "/components/notification-toast/index"
   },
   "navigationBarTitleText": "K-POP 商城"
 }

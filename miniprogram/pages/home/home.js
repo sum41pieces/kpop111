@@ -1,19 +1,96 @@
 // pages/home/home.js
+const { attachLocalCovers } = require('../../data/albums');
+const DEFAULT_BANNER = '/images/default-goods-image.png';
+const LOCAL_BANNERS = [
+  {
+    image: '/images/banners/seventeen-best.jpg',
+    title: 'SEVENTEEN BEST ALBUM',
+    link_page: '/pages/detail/index',
+    link_params: { album_id: 'seventeen-best' },
+  },
+  {
+    image: '/images/banners/kpop-demon-hunters.jpg',
+    title: '首页推荐',
+    link_page: '/pages/list/index',
+  },
+  {
+    image: '/images/banners/bts-proof.jpg',
+    title: 'BTS PROOF',
+    link_page: '/pages/detail/index',
+    link_params: { album_id: 'bts-proof' },
+  },
+];
+
+const PLACEHOLDER_PREFIXES = ['https://via.placeholder.com', 'http://via.placeholder.com'];
+const fs = wx.getFileSystemManager ? wx.getFileSystemManager() : null;
+const LOCAL_LINK_DEFAULT = '/pages/list/index';
+
+function buildLocalBannerList(paths = []) {
+  if (!paths.length) return LOCAL_BANNERS;
+  return paths.map((p, idx) => ({
+    image: p,
+    title: `本地Banner${idx + 1}`,
+    link_page: LOCAL_LINK_DEFAULT,
+  }));
+}
+
+function isPlaceholderOrExternal(image) {
+  if (!image) return true;
+  const isPlaceholder = PLACEHOLDER_PREFIXES.some(p => image.startsWith(p));
+  const isExternal = image.startsWith('http://') || image.startsWith('https://');
+  return isPlaceholder || isExternal;
+}
+
+function normalizeBanners(list = [], localList = LOCAL_BANNERS) {
+  const fallbackImages = localList.map(b => b.image);
+  let fallbackIndex = 0;
+  const sanitized = (list || []).map(item => {
+    let image = item?.image;
+    if (isPlaceholderOrExternal(image)) {
+      image = fallbackImages[fallbackIndex % fallbackImages.length];
+      fallbackIndex += 1;
+    }
+    return { ...item, image };
+  });
+  return sanitized.length ? sanitized : localList;
+}
+
+function readLocalBannerPaths() {
+  return new Promise(resolve => {
+    if (!fs) {
+      resolve([]);
+      return;
+    }
+    const tryPaths = ['/images/banners', `${wx.env.USER_DATA_PATH}/images/banners`];
+    const results = [];
+    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+
+    const tryRead = (index) => {
+      if (index >= tryPaths.length) {
+        resolve(results);
+        return;
+      }
+      fs.readdir({
+        dirPath: tryPaths[index],
+        success: (res) => {
+          const files = (res.files || []).filter(name =>
+            exts.some(ext => name.toLowerCase().endsWith(ext)),
+          );
+          files.forEach(name => results.push(`/images/banners/${name}`));
+          resolve(results);
+        },
+        fail: () => tryRead(index + 1),
+      });
+    };
+    tryRead(0);
+  });
+}
+
 Page({
   data: {
     keyword: '',
-    banners: [
-      { image: '/images/ai_example1.png' },
-      { image: '/images/ai_example2.png' },
-    ],
-    categories: [
-      { name: 'K-Pop 专辑', en: 'Album', value: 'K-Pop 专辑' },
-      { name: '周边', en: 'Merch', value: '周边' },
-      { name: '应援棒', en: 'Lightstick', value: '应援棒' },
-      { name: '官方写真', en: 'Photo Book', value: '官方写真' },
-      { name: '限量版', en: 'Limited', value: '限量版' },
-      { name: '预售', en: 'Pre-Order', value: '预售' },
-    ],
+    banners: [],
+    currentBannerIndex: 0,
     hotList: [],
     newList: [],
     loadingHot: false,
@@ -21,6 +98,7 @@ Page({
   },
 
   onLoad() {
+    this.fetchBanners();
     this.fetchHotAlbums();
     this.fetchNewAlbums();
   },
@@ -39,7 +117,8 @@ Page({
         name: 'getHotAlbums',
         data: { limit: 6 },
       });
-      const list = (res.result && res.result.data) || [];
+      let list = (res.result && res.result.data) || [];
+      list = await attachLocalCovers(list);
       this.setData({ hotList: list });
     } catch (e) {
       console.error('fetchHotAlbums error', e);
@@ -62,7 +141,8 @@ Page({
         name: 'getNewAlbums',
         data: { limit: 6 },
       });
-      const list = (res.result && res.result.data) || [];
+      let list = (res.result && res.result.data) || [];
+      list = await attachLocalCovers(list);
       this.setData({ newList: list });
     } catch (e) {
       console.error('fetchNewAlbums error', e);
@@ -84,19 +164,6 @@ Page({
     });
   },
 
-  onTapCategory(e) {
-    const { category } = e.currentTarget.dataset;
-    wx.navigateTo({
-      url: `/pages/list/index?category=${encodeURIComponent(category)}`,
-    });
-  },
-
-  goAllAlbums() {
-    wx.navigateTo({
-      url: '/pages/list/index',
-    });
-  },
-
   onSearchInput(e) {
     this.setData({ keyword: e.detail.value || '' });
   },
@@ -112,6 +179,69 @@ Page({
     }
     wx.navigateTo({
       url: `/pages/list/index?keyword=${encodeURIComponent(keyword)}`,
+    });
+  },
+
+  async fetchBanners() {
+    try {
+      const localPaths = await readLocalBannerPaths();
+      const localList = buildLocalBannerList(localPaths);
+      // 从云函数获取轮播图数据，如果没有则使用默认数据
+      const res = await wx.cloud.callFunction({
+        name: 'getBanners',
+        data: {},
+      });
+      const banners = (res.result && res.result.data) || [];
+      const normalized = normalizeBanners(banners, localList);
+      this.setData({ banners: normalized });
+    } catch (e) {
+      console.error('fetchBanners error', e);
+      // 使用默认数据（占位图）- 确保至少有3条数据
+      const localPaths = await readLocalBannerPaths();
+      const localList = buildLocalBannerList(localPaths);
+      this.setData({ banners: normalizeBanners([], localList) });
+    }
+  },
+
+  onBannerChange(e) {
+    this.setData({
+      currentBannerIndex: e.detail.current || 0,
+    });
+  },
+
+  onBannerError(e) {
+    const index = e?.currentTarget?.dataset?.index;
+    if (index === undefined) return;
+    const key = `banners[${index}].image`;
+    this.setData({
+      [key]: DEFAULT_BANNER,
+    });
+  },
+
+  onTapBanner(e) {
+    const index = e.currentTarget.dataset.index;
+    const banner = this.data.banners[index];
+    if (banner && banner.link_page) {
+      let url = banner.link_page;
+      if (banner.link_params) {
+        const params = Object.keys(banner.link_params)
+          .map(key => `${key}=${banner.link_params[key]}`)
+          .join('&');
+        url += `?${params}`;
+      }
+      wx.navigateTo({ url });
+    }
+  },
+
+  goHotList() {
+    wx.navigateTo({
+      url: '/pages/hot-list/index',
+    });
+  },
+
+  goNewList() {
+    wx.navigateTo({
+      url: '/pages/new-list/index',
     });
   },
 });

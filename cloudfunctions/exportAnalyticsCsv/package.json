@@ -1,0 +1,10 @@
+{
+  "name": "exportAnalyticsCsv",
+  "version": "1.0.0",
+  "description": "导出数据报表为CSV",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

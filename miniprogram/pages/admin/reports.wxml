@@ -1,0 +1,98 @@
+<view class="reports-page">
+  <!-- 时间范围选择 -->
+  <view class="time-filter">
+    <view class="filter-item {{timeRange === 'today' ? 'active' : ''}}" bindtap="onSelectTimeRange" data-range="today">
+      <text>今天</text>
+    </view>
+    <view class="filter-item {{timeRange === 'week' ? 'active' : ''}}" bindtap="onSelectTimeRange" data-range="week">
+      <text>本周</text>
+    </view>
+    <view class="filter-item {{timeRange === 'month' ? 'active' : ''}}" bindtap="onSelectTimeRange" data-range="month">
+      <text>本月</text>
+    </view>
+    <view class="filter-item {{timeRange === 'custom' ? 'active' : ''}}" bindtap="onSelectTimeRange" data-range="custom">
+      <text>自定义</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 用户数据 -->
+  <view wx:if="{{!loading}}" class="report-section">
+    <view class="section-title">用户数据</view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <text class="stat-label">活跃用户</text>
+        <text class="stat-value">{{reports.userMetrics.activeUsers || 0}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">新用户</text>
+        <text class="stat-value">{{reports.userMetrics.newUsers || 0}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">留存率</text>
+        <text class="stat-value">{{reports.userMetrics.retentionRate || 0}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 销售数据 -->
+  <view wx:if="{{!loading}}" class="report-section">
+    <view class="section-title">销售数据</view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <text class="stat-label">订单数</text>
+        <text class="stat-value">{{reports.salesMetrics.orderCount || 0}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">总收入</text>
+        <text class="stat-value">¥{{reports.salesMetrics.totalRevenue || '0.00'}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">转化率</text>
+        <text class="stat-value">{{reports.salesMetrics.conversionRate || 0}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 热门专辑 -->
+  <view wx:if="{{!loading && reports.hotAlbums.length > 0}}" class="report-section">
+    <view class="section-title">热门专辑 TOP 10</view>
+    <view class="hot-albums-list">
+      <view wx:for="{{reports.hotAlbums}}" wx:key="album_id" class="hot-album-item">
+        <view class="album-rank">{{index + 1}}</view>
+        <image class="album-cover" src="{{item.cover_url || defaultCover}}" mode="aspectFill"></image>
+        <view class="album-info">
+          <text class="album-title">{{item.title}}</text>
+          <text class="album-sales">销量: {{item.sales || 0}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 通知统计 -->
+  <view wx:if="{{!loading}}" class="report-section">
+    <view class="section-title">通知统计</view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <text class="stat-label">发送总数</text>
+        <text class="stat-value">{{reports.notificationMetrics.totalSent || 0}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">已读率</text>
+        <text class="stat-value">{{reports.notificationMetrics.readRate || 0}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出按钮 -->
+  <view class="export-section">
+    <button class="export-btn" bindtap="onExportCsv" disabled="{{loading}}">
+      <text>导出 CSV</text>
+    </button>
+  </view>
+</view>
+

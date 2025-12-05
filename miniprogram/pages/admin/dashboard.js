@@ -1,66 +1,108 @@
-// pages/admin/dashboard.js
+const { callFunction } = require('../../utils/request');
+const { getAdminInfo, clearAdminSession, isAdminAuthed } = require('../../utils/auth');
+const { formatPrice } = require('../../utils/common');
+
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    loading: true,
+    stats: {
+      totalAlbums: 0,
+      totalOrders: 0,
+      totalRevenue: '0.00',
+      maxProducts: 9999,
+      productsNearLimit: false,
+      productsFull: false,
+    },
+    adminInfo: {},
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
+  onLoad() {
+    this.ensureAuth();
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
   onShow() {
-
+    if (isAdminAuthed()) {
+      this.setData({
+        adminInfo: getAdminInfo() || {},
+      });
+      this.fetchDashboard();
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh() {
-
+    this.fetchDashboard();
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  ensureAuth() {
+    if (!isAdminAuthed()) {
+      wx.redirectTo({
+        url: '/pages/admin/login',
+      });
+      return;
+    }
+    this.setData({
+      adminInfo: getAdminInfo() || {},
+    });
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  async fetchDashboard() {
+    try {
+      this.setData({ loading: true });
+      const res = await callFunction(
+        'fetchAdminDashboard',
+        {},
+        { loading: true, loadingText: '刷新中' },
+      );
+      if (!res.success || !res.data) {
+        throw new Error(res.message || '获取失败');
+      }
+      const stats = {
+        totalAlbums: res.data.totalAlbums || 0,
+        totalOrders: res.data.totalOrders || 0,
+        totalRevenue: formatPrice(res.data.totalRevenue || 0),
+        maxProducts: res.data.maxProducts || 9999,
+        productsNearLimit: !!res.data.productsNearLimit,
+        productsFull: !!res.data.productsFull,
+      };
+      this.setData({ stats, loading: false });
+    } catch (error) {
+      console.error('fetchDashboard error', error);
+      wx.showToast({ title: '刷新失败', icon: 'none' });
+      this.setData({ loading: false });
+    } finally {
+      wx.stopPullDownRefresh();
+    }
+  },
 
-  }
-})
+  navigate(e) {
+    const { url } = e.currentTarget.dataset;
+    if (!url) {
+      wx.showToast({ title: '页面开发中', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url });
+  },
+
+  openChecklist() {
+    wx.showModal({
+      title: '发布清单',
+      content: '请在 docs/day15_release_checklist.md 中查看 20+ 项检查列表。',
+      showCancel: false,
+    });
+  },
+
+  handleLogout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '确认退出当前管理员登录状态？',
+      success: (res) => {
+        if (res.confirm) {
+          clearAdminSession();
+          wx.redirectTo({
+            url: '/pages/admin/login',
+          });
+        }
+      },
+    });
+  },
+});

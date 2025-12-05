@@ -1,0 +1,47 @@
+<view class="notification-settings">
+  <view class="settings-section">
+    <view class="section-title">通知类型</view>
+    <view class="setting-item" wx:for="{{settingsList}}" wx:key="type">
+      <view class="item-content">
+        <view class="item-left">
+          <text class="item-icon">{{item.icon}}</text>
+          <view class="item-info">
+            <text class="item-title">{{item.title}}</text>
+            <text class="item-desc">{{item.desc}}</text>
+          </view>
+        </view>
+        <switch 
+          checked="{{item.enabled}}" 
+          bindchange="onToggleSetting" 
+          data-type="{{item.type}}"
+          color="#667eea"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-section">
+    <view class="section-title">其他设置</view>
+    <view class="setting-item">
+      <view class="item-content">
+        <view class="item-left">
+          <text class="item-icon">🔕</text>
+          <view class="item-info">
+            <text class="item-title">免打扰模式</text>
+            <text class="item-desc">开启后，仅在非工作时间接收通知</text>
+          </view>
+        </view>
+        <switch 
+          checked="{{doNotDisturb}}" 
+          bindchange="onToggleDoNotDisturb"
+          color="#667eea"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-tips">
+    <text class="tips-text">💡 提示：关闭通知类型后，您将不再接收该类型的推送通知</text>
+  </view>
+</view>
+

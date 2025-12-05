@@ -1,0 +1,26 @@
+<view class="coupons-page">
+  <view class="coupons-list">
+    <block wx:for="{{coupons}}" wx:key="id">
+      <view class="coupon-card {{item.used ? 'used' : ''}} {{item.expired ? 'expired' : ''}}" bindtap="onTapCoupon" data-coupon="{{item}}">
+        <view class="coupon-left">
+          <view class="amount">
+            <text class="currency">¥</text>
+            <text class="value">{{item.amount}}</text>
+          </view>
+          <view class="type">{{item.type === 'discount' ? '满减券' : '折扣券'}}</view>
+        </view>
+        <view class="coupon-right">
+          <view class="title">{{item.title}}</view>
+          <view class="condition">满{{item.minAmount}}元可用</view>
+          <view class="expiry">有效期至 {{item.expiryDate}}</view>
+          <view wx:if="{{item.used}}" class="status used-tag">已使用</view>
+          <view wx:if="{{item.expired && !item.used}}" class="status expired-tag">已过期</view>
+        </view>
+      </view>
+    </block>
+  </view>
+  <view wx:if="{{coupons.length === 0}}" class="empty-tip">
+    <text>暂无优惠券</text>
+  </view>
+</view>
+

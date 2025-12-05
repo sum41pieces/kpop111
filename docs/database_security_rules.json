@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "albums": {
+      ".read": true,
+      ".write": false
+    },
+    "orders": {
+      ".read": "auth.uid != null && doc._openid == auth.uid",
+      ".write": "auth.uid != null && doc._openid == auth.uid"
+    },
+    "cart": {
+      ".read": "auth.uid != null && doc._openid == auth.uid",
+      ".write": "auth.uid != null && doc._openid == auth.uid"
+    },
+    "users": {
+      ".read": "auth.uid != null && doc._id == auth.uid",
+      ".write": "auth.uid != null && doc._id == auth.uid"
+    },
+    "admins": {
+      ".read": false,
+      ".write": false
+    },
+    "banners": {
+      ".read": true,
+      ".write": false
+    },
+    "notifications": {
+      ".read": "auth.uid != null && doc._openid == auth.uid",
+      ".write": false
+    },
+    "notification_settings": {
+      ".read": "auth.uid != null && doc._openid == auth.uid",
+      ".write": "auth.uid != null && doc._openid == auth.uid"
+    },
+    "favorites": {
+      ".read": "auth.uid != null && doc._openid == auth.uid",
+      ".write": "auth.uid != null && doc._openid == auth.uid"
+    }
+  },
+  "notes": [
+    "albums 集合只读，避免前端篡改价格/库存",
+    "banners 集合只读，所有用户可查看，只有管理员通过云函数可写入",
+    "orders/cart/users 均限定 _openid 匹配，禁止跨用户访问",
+    "notifications 集合：用户只能读取自己的通知，不能写入（通过云函数发送）",
+    "notification_settings 集合：用户只能读写自己的设置",
+    "favorites 集合：用户只能读写自己的收藏记录",
+    "所有后台管理操作必须通过云函数校验 token"
+  ]
+}
+
+

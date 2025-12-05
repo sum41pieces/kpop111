@@ -9,11 +9,13 @@ const db = cloud.database();
 /**
  * getNewAlbums
  * 获取最新上架专辑，缺货自动下沉或标记
- * 入参：{ limit?: number }
+ * 入参：{ limit?: number, page?: number }
  */
 exports.main = async (event) => {
   try {
-    const { limit = 6 } = event || {};
+    const { limit = 6, page = 1 } = event || {};
+    const pageSize = Number(limit) || 6;
+    const skip = (Number(page) - 1) * pageSize;
 
     const albumsRes = await db
       .collection('albums')
@@ -63,9 +65,13 @@ exports.main = async (event) => {
       return bt.localeCompare(at);
     });
 
+    // 分页处理
+    const paginated = enriched.slice(skip, skip + pageSize);
+
     return {
       success: true,
-      data: enriched.slice(0, Number(limit) || 6),
+      data: paginated,
+      total: enriched.length,
     };
   } catch (error) {
     console.error('getNewAlbums error', error);
@@ -75,5 +81,6 @@ exports.main = async (event) => {
     };
   }
 };
+
 
 

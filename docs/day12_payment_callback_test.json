@@ -1,0 +1,25 @@
+{
+  "resource": {
+    "appId": "wx963fcfce6b906274",
+    "nonceStr": "callbackNonce",
+    "package": "prepay_id=wx20243045123456789",
+    "signType": "RSA",
+    "paySign": "FAKE_SIGNATURE_BASE64"
+  },
+  "event_type": "TRANSACTION.SUCCESS",
+  "summary": {
+    "success_time": "2025-12-04T20:45:31+08:00",
+    "transaction_id": "4200002345202512041234567890",
+    "out_trade_no": "ORD_1701693931000",
+    "payer_total": 21800,
+    "currency": "CNY"
+  },
+  "encrypted_data": {
+    "algorithm": "AEAD_AES_256_GCM",
+    "nonce": "N0Nc3Sx7b9K=",
+    "associated_data": "transaction",
+    "ciphertext": "FAKE_ENCRYPTED_PAYLOAD_BASE64"
+  }
+}
+
+

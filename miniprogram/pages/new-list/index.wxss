@@ -1,0 +1,32 @@
+page {
+  background: #f5f5f7;
+}
+
+.new-list-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-scroll {
+  flex: 1;
+}
+
+.list-inner {
+  padding: 16rpx 32rpx 32rpx 32rpx;
+}
+
+.empty-tip {
+  padding: 80rpx 0;
+  text-align: center;
+  color: #aaaaaa;
+  font-size: 28rpx;
+}
+
+.loading-more {
+  padding: 30rpx 0;
+  text-align: center;
+  color: #999999;
+  font-size: 24rpx;
+}
+

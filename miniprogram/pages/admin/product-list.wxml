@@ -1,0 +1,90 @@
+<view class="product-page">
+  <loading-skeleton loading="{{loading && !list.length}}" count="3"></loading-skeleton>
+
+  <view class="toolbar">
+    <view class="search-box">
+      <text class="icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="输入专辑名 / 艺人 / 编号"
+        value="{{keyword}}"
+        bindinput="onKeywordInput"
+        bindconfirm="handleSearch"
+      />
+      <text class="clear" wx:if="{{keyword}}" bindtap="clearKeyword">清除</text>
+    </view>
+    <button class="btn primary" bindtap="handleAdd">+ 新建专辑</button>
+  </view>
+
+  <scroll-view class="category-scroll" scroll-x enable-flex>
+    <view
+      class="category-chip {{category === '' ? 'active' : ''}}"
+      data-value=""
+      bindtap="switchCategory"
+    >全部</view>
+    <block wx:for="{{categories}}" wx:key="value">
+      <view
+        class="category-chip {{category === item.value ? 'active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="switchCategory"
+      >{{item.label}}</view>
+    </block>
+  </scroll-view>
+
+  <view wx:if="{{!list.length && !loading}}" class="empty-box">
+    暂无商品，请点击“新建专辑”
+  </view>
+
+  <view class="card-list">
+    <block wx:for="{{list}}" wx:key="album_id">
+      <view class="card">
+        <image class="cover" mode="aspectFill" src="{{item.cover_url || item.cover || defaultCover}}" />
+        <view class="content">
+          <view class="title-row">
+            <text class="title">{{item.title}}</text>
+            <text class="status {{item.status}}">{{item.status === 'online' ? '上架中' : '已下架'}}</text>
+          </view>
+          <view class="artist">{{item.artist}}</view>
+          <view class="info-row">
+            <view>
+              <text class="label">编号</text>
+              <text class="value">{{item.album_id || item._id}}</text>
+            </view>
+            <view>
+              <text class="label">价格</text>
+              <text class="price">¥{{item.price}}</text>
+            </view>
+          </view>
+          <view class="info-row">
+            <view>
+              <text class="label">库存</text>
+              <text class="value">{{item.realtime.stock || item.stock || 0}}</text>
+            </view>
+            <view>
+              <text class="label">销量</text>
+              <text class="value">{{item.realtime.sales || 0}}</text>
+            </view>
+            <view>
+              <text class="label">分类</text>
+              <text class="value">{{item.category || '-'}}</text>
+            </view>
+          </view>
+          <view class="time">创建时间：{{item.created_display}}</view>
+          <view class="actions">
+            <button class="btn ghost" size="mini" data-id="{{item.album_id || item._id}}" bindtap="openEdit">编辑</button>
+            <button class="btn" size="mini" data-id="{{item.album_id || item._id}}" bindtap="viewRealtime">刷新实时</button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadMore">
+    继续加载
+  </view>
+  <view wx:if="{{!hasMore && list.length}}" class="load-more done">
+    已显示全部
+  </view>
+</view>
+
+

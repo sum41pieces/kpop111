@@ -1,1 +1,197 @@
-/* pages/order/confirm.wxss */
+page {
+  background: #f6f7fb;
+}
+
+.confirm-page {
+  min-height: 100vh;
+  padding-bottom: 180rpx;
+}
+
+.address-card {
+  margin: 32rpx;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(120deg, #fff9f8, #fff3f6);
+  box-shadow: 0 12rpx 30rpx rgba(255, 109, 131, 0.12);
+}
+
+.address-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.address-header .title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.address-header .tag {
+  font-size: 22rpx;
+  padding: 4rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 109, 131, 0.12);
+  color: #ff4d6a;
+}
+
+.address-line {
+  display: flex;
+  gap: 16rpx;
+  font-size: 26rpx;
+  margin-bottom: 8rpx;
+}
+
+.address-line .name {
+  font-weight: 600;
+}
+
+.address-line .phone {
+  color: #999999;
+}
+
+.address-card .detail {
+  color: #666666;
+  font-size: 24rpx;
+}
+
+.section {
+  margin: 0 32rpx 32rpx 32rpx;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(0, 0, 0, 0.04);
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.item-card {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.item-card:last-child {
+  margin-bottom: 0;
+}
+
+.cover {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 18rpx;
+  flex-shrink: 0;
+}
+
+.info {
+  flex: 1;
+  margin-left: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.info .name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.info .artist {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #888888;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14rpx;
+}
+
+.meta .price {
+  color: #ff4d6a;
+  font-weight: 700;
+}
+
+.meta .qty {
+  color: #999999;
+}
+
+.remark {
+  width: 100%;
+  min-height: 160rpx;
+  border-radius: 20rpx;
+  border: 1px solid #f0f0f0;
+  padding: 20rpx;
+  font-size: 26rpx;
+  box-sizing: border-box;
+}
+
+.summary-card {
+  margin: 0 32rpx 200rpx 32rpx;
+  padding: 24rpx 32rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(0, 0, 0, 0.04);
+}
+
+.summary-card .row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+}
+
+.summary-card .row:last-child {
+  margin-bottom: 0;
+}
+
+.summary-card .total {
+  font-weight: 700;
+}
+
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 24rpx 40rpx 24rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -10rpx 30rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.payable {
+  flex: 1;
+  font-size: 26rpx;
+}
+
+.payable .amount {
+  margin-left: 6rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #ff4d6a;
+}
+
+.btn {
+  border-radius: 999rpx;
+  padding: 0 34rpx;
+  height: 86rpx;
+  line-height: 86rpx;
+  font-size: 26rpx;
+}
+
+.btn.ghost {
+  background: #f6f7fb;
+  color: #333333;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #ff6b6b, #ff9770);
+  color: #ffffff;
+}

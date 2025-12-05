@@ -1,66 +1,136 @@
-// pages/admin/login.js
+const { callFunction } = require('../../utils/request');
+const { setAdminSession, isAdminAuthed } = require('../../utils/auth');
+
+const CACHE_KEY = 'ADMIN_LOGIN_CACHE';
+
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    username: '',
+    password: '',
+    rememberPassword: true,
+    submitting: false,
+    errorMessage: '',
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
+  onLoad() {
+    this.restoreCache();
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
   onShow() {
-
+    if (isAdminAuthed()) {
+      wx.redirectTo({ url: '/pages/admin/dashboard' });
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
+  restoreCache() {
+    try {
+      const cache = wx.getStorageSync(CACHE_KEY);
+      if (cache && cache.username) {
+        this.setData({
+          username: cache.username,
+          rememberPassword: true,
+        });
+      }
+    } catch (error) {
+      console.warn('restoreCache error', error);
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
+  onInput(e) {
+    const { field } = e.currentTarget.dataset;
+    if (!field) return;
+    this.setData({
+      [field]: e.detail.value || '',
+      errorMessage: '',
+    });
   },
 
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
+  toggleRemember() {
+    this.setData({
+      rememberPassword: !this.data.rememberPassword,
+    });
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  showHelp() {
+    wx.showToast({
+      title: '请联系技术负责人重置密码',
+      icon: 'none',
+    });
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  backToUser() {
+    wx.switchTab({
+      url: '/pages/home/home',
+    });
+  },
 
-  }
-})
+  validate() {
+    const { username, password } = this.data;
+    if (!username.trim()) {
+      this.setData({ errorMessage: '请输入管理员账号' });
+      return false;
+    }
+    if (!password) {
+      this.setData({ errorMessage: '请输入密码' });
+      return false;
+    }
+    return true;
+  },
+
+  async submitForm() {
+    if (this.data.submitting) return;
+    if (!this.validate()) return;
+
+    try {
+      this.setData({ submitting: true });
+      const result = await callFunction(
+        'adminLogin',
+        {
+          username: this.data.username.trim(),
+          password: this.data.password,
+        },
+        { loading: true, loadingText: '验证中' },
+      );
+
+      if (!result.success || !result.data || !result.data.token) {
+        this.setData({
+          errorMessage: result.message || '登录失败',
+        });
+        return;
+      }
+
+      setAdminSession({
+        token: result.data.token,
+        admin: result.data.admin,
+      });
+
+      if (this.data.rememberPassword) {
+        wx.setStorageSync(CACHE_KEY, {
+          username: this.data.username.trim(),
+          saved_at: Date.now(),
+        });
+      } else {
+        wx.removeStorageSync(CACHE_KEY);
+      }
+
+      wx.showToast({
+        title: '验证成功',
+        icon: 'success',
+      });
+
+      setTimeout(() => {
+        wx.redirectTo({
+          url: '/pages/admin/dashboard',
+        });
+      }, 400);
+    } catch (error) {
+      console.error('submitForm error', error);
+      this.setData({
+        errorMessage: '网络异常，请稍后重试',
+      });
+    } finally {
+      this.setData({ submitting: false });
+      wx.hideLoading();
+    }
+  },
+});

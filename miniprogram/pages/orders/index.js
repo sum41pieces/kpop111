@@ -48,6 +48,25 @@ Page({
     });
   },
 
+  goFavorites() {
+    wx.navigateTo({
+      url: '/pages/favorites/index',
+    });
+  },
+
+  goCoupons() {
+    wx.navigateTo({
+      url: '/pages/coupons/index',
+    });
+  },
+
+  // 跳转到订单列表页，默认查看全部订单
+  goOrderList() {
+    wx.navigateTo({
+      url: '/pages/order/list?tab=all',
+    });
+  },
+
   handleProfileTap() {
     let count = this.data.profileTapCount + 1;
     if (this.data.adminTapTimer) {

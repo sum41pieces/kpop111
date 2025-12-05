@@ -1,2 +1,93 @@
-<!--pages/admin/dashboard.wxml-->
-<text>pages/admin/dashboard.wxml</text>
+<view class="dashboard-page">
+  <view class="hero-card">
+    <view class="left">
+      <text class="welcome">欢迎回来，{{adminInfo.username || '管理员'}}</text>
+      <text class="desc">掌控所有韩流唱片的上新、库存与订单</text>
+      <view class="tags">
+        <text class="tag">安全模式</text>
+        <text class="tag">{{adminInfo.role || 'admin'}}</text>
+      </view>
+    </view>
+    <view class="right">
+      <button class="btn ghost" bindtap="handleLogout">退出登录</button>
+    </view>
+  </view>
+
+  <loading-skeleton loading="{{loading}}" count="2"></loading-skeleton>
+
+  <block wx:if="{{!loading}}">
+    <view class="stats-grid">
+      <view class="stat-card primary">
+        <text class="label">专辑总数</text>
+        <text class="value">{{stats.totalAlbums}}</text>
+        <text class="hint">上限 {{stats.maxProducts}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="label">累计订单</text>
+        <text class="value">{{stats.totalOrders}}</text>
+        <text class="hint">含待支付订单</text>
+      </view>
+      <view class="stat-card">
+        <text class="label">累计收入</text>
+        <text class="value">¥{{stats.totalRevenue}}</text>
+        <text class="hint">已付款订单</text>
+      </view>
+    </view>
+
+    <view wx:if="{{stats.productsFull || stats.productsNearLimit}}" class="warning-card">
+      <text class="title">商品数量接近上限</text>
+      <text class="desc">当前 {{stats.totalAlbums}} / {{stats.maxProducts}}，请清理下架商品或申请扩容。</text>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        快速入口
+        <text class="subtitle">常用运营操作</text>
+      </view>
+      <view class="action-grid">
+        <view class="action-card" data-url="/pages/admin/product-list" bindtap="navigate">
+          <image class="icon" src="/images/icons/goods.png" mode="aspectFit" />
+          <text class="name">商品管理</text>
+          <text class="tip">新增 / 编辑 / 上下架</text>
+        </view>
+        <view class="action-card" data-url="/pages/admin/order-list" bindtap="navigate">
+          <image class="icon" src="/images/icons/business.png" mode="aspectFit" />
+          <text class="name">订单中心</text>
+          <text class="tip">审核与发货</text>
+        </view>
+        <view class="action-card" data-url="/pages/admin/data" bindtap="navigate">
+          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
+          <text class="name">数据看板</text>
+          <text class="tip">实时热销榜</text>
+        </view>
+        <view class="action-card" data-url="/pages/admin/reports" bindtap="navigate">
+          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
+          <text class="name">数据报表</text>
+          <text class="tip">用户/销售/通知统计</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        系统健康
+        <text class="subtitle">可用性自检</text>
+      </view>
+      <view class="health-card">
+        <view class="row">
+          <text>云函数联通</text>
+          <text class="status">正常</text>
+        </view>
+        <view class="row">
+          <text>数据库连接</text>
+          <text class="status">正常</text>
+        </view>
+        <view class="row">
+          <text>支付接口</text>
+          <text class="status warn">沙箱</text>
+        </view>
+        <button class="btn ghost small" bindtap="openChecklist">查看发布清单</button>
+      </view>
+    </view>
+  </block>
+</view>

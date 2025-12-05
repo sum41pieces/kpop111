@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "分类专辑",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "product-card": "/components/product-card/index",
+    "loading-skeleton": "/components/loading-skeleton/index"
+  }
+}
+

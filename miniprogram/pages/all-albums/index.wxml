@@ -1,0 +1,31 @@
+<view class="all-albums-page">
+  <loading-skeleton loading="{{loading && page === 1}}" count="4"></loading-skeleton>
+
+  <scroll-view
+    class="list-scroll"
+    scroll-y="true"
+    enhanced="true"
+    show-scrollbar="false"
+    lower-threshold="80"
+    bindscrolltolower="onReachBottom"
+  >
+    <view class="list-inner">
+      <block wx:for="{{albumList}}" wx:key="album_id">
+        <product-card
+          product="{{item}}"
+          bind:tapcard="onTapProduct"
+        />
+      </block>
+      <view wx:if="{{!loading && !albumList.length}}" class="empty-tip">
+        暂无专辑
+      </view>
+      <view wx:if="{{loadingMore}}" class="loading-more">
+        加载中...
+      </view>
+      <view wx:if="{{!hasMore && albumList.length}}" class="loading-more">
+        已经到底啦
+      </view>
+    </view>
+  </scroll-view>
+</view>
+

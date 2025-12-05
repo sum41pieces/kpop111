@@ -1,66 +1,123 @@
-// pages/order/list.js
+const { callFunction } = require('../../utils/request');
+
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    currentTab: 'all',
+    orderList: [],
+    page: 1,
+    pageSize: 10,
+    loading: false,
+    loadingMore: false,
+    hasMore: true,
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
   onLoad(options) {
-
+    const { tab } = options || {};
+    if (tab) {
+      this.setData({ currentTab: tab });
+    }
+    this.fetchOrders(true);
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh() {
-
+    this.fetchOrders(true);
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
   onReachBottom() {
-
+    if (!this.data.hasMore || this.data.loadingMore) return;
+    this.fetchOrders(false, true);
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  onTabChange(e) {
+    const { tab } = e.currentTarget.dataset;
+    this.setData({ currentTab: tab });
+    this.fetchOrders(true);
+  },
 
-  }
-})
+  async fetchOrders(refresh = false, loadMore = false) {
+    if (refresh) {
+      this.setData({ page: 1, orderList: [], hasMore: true });
+    }
+
+    if (this.data.loading && !loadMore) return;
+    if (this.data.loadingMore && loadMore) return;
+
+    if (loadMore) {
+      this.setData({ loadingMore: true });
+    } else {
+      this.setData({ loading: true });
+    }
+
+    try {
+      const page = refresh ? 1 : this.data.page;
+      
+      // 根据当前标签页确定状态筛选
+      let status = undefined;
+      if (this.data.currentTab === 'pending') {
+        status = 'pending';
+      } else if (this.data.currentTab === 'shipping') {
+        status = 'paid';
+      } else if (this.data.currentTab === 'delivery') {
+        status = 'shipped';
+      } else if (this.data.currentTab === 'completed') {
+        status = 'completed';
+      }
+      // 'all' 不传 status，获取所有订单
+
+      const res = await callFunction('getUserOrders', {
+        page,
+        pageSize: this.data.pageSize,
+        status,
+      });
+
+      if (res && res.success && res.data) {
+        const newList = (res.data || []).map(order => {
+          // 添加状态文本
+          let statusText = '待付款';
+          if (order.status === 'paid') statusText = '待发货';
+          else if (order.status === 'shipped') statusText = '待收货';
+          else if (order.status === 'completed') statusText = '已完成';
+          else if (order.status === 'pending') statusText = '待付款';
+
+          return {
+            ...order,
+            statusText,
+          };
+        });
+
+        const orderList = refresh ? newList : [...this.data.orderList, ...newList];
+        const total = res.total || 0;
+        const hasMore = orderList.length < total || newList.length >= this.data.pageSize;
+
+        this.setData({
+          orderList,
+          hasMore,
+          page: refresh ? 2 : this.data.page + 1,
+        });
+      } else {
+        this.setData({ hasMore: false });
+      }
+    } catch (error) {
+      console.error('fetchOrders error', error);
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none',
+      });
+      this.setData({ hasMore: false });
+    } finally {
+      this.setData({
+        loading: false,
+        loadingMore: false,
+      });
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  goOrderDetail(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!id) return;
+    wx.navigateTo({
+      url: `/pages/order/detail?id=${id}`,
+    });
+  },
+});

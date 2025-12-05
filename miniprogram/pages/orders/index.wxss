@@ -36,6 +36,42 @@ page {
   color: #888888;
 }
 
+.function-section {
+  margin: 0 32rpx 24rpx 32rpx;
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;
+}
+
+.function-card {
+  flex: 1;
+  padding: 32rpx 24rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+}
+
+.function-card:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+.function-icon {
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+.function-text {
+  font-size: 26rpx;
+  color: #111111;
+  font-weight: 500;
+}
+
 .section {
   margin: 0 32rpx;
 }
@@ -84,6 +120,15 @@ page {
   text-align: center;
   color: #aaaaaa;
   padding: 60rpx 0;
+}
+
+.view-all-orders {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  text-align: center;
+  color: #6f4bd8;
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 .admin-modal {

@@ -1,0 +1,9 @@
+<view class="notify-bell" bindtap="onTap">
+  <image class="icon" src="/images/icons/notification.png" mode="aspectFit" />
+  <view wx:if="{{unreadCount > 0}}" class="badge">
+    <text class="badge-text">{{unreadCount > 99 ? '99+' : unreadCount}}</text>
+  </view>
+</view>
+
+
+

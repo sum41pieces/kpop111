@@ -1,0 +1,33 @@
+<view class="favorites-page">
+  <loading-skeleton loading="{{loading && page === 1}}" count="4"></loading-skeleton>
+
+  <scroll-view
+    class="list-scroll"
+    scroll-y="true"
+    enhanced="true"
+    show-scrollbar="false"
+    lower-threshold="80"
+    bindscrolltolower="onReachBottom"
+  >
+    <view class="list-inner">
+      <block wx:for="{{favoriteList}}" wx:key="album_id">
+        <product-card
+          product="{{item}}"
+          bind:tapcard="onTapProduct"
+          bind:favoritechange="onFavoriteChange"
+        />
+      </block>
+      <view wx:if="{{!loading && !favoriteList.length}}" class="empty-tip">
+        <text class="empty-text">暂无收藏</text>
+        <text class="empty-hint">快去收藏你喜欢的专辑吧~</text>
+      </view>
+      <view wx:if="{{loadingMore}}" class="loading-more">
+        加载中...
+      </view>
+      <view wx:if="{{!hasMore && favoriteList.length}}" class="loading-more">
+        已经到底啦
+      </view>
+    </view>
+  </scroll-view>
+</view>
+

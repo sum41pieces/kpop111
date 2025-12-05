@@ -1,6 +1,8 @@
 {
   "usingComponents": {
-    "loading-skeleton": "/components/loading-skeleton/index"
+    "loading-skeleton": "/components/loading-skeleton/index",
+    "notify-bell": "/components/notify-bell/index",
+    "notification-toast": "/components/notification-toast/index"
   },
   "navigationBarTitleText": "我的"
 }

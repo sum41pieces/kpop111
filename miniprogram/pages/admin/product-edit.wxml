@@ -1,0 +1,63 @@
+<view class="edit-page">
+  <view class="section">
+    <view class="section-title">基础信息</view>
+    <view class="field">
+      <text class="label">专辑名称</text>
+      <input class="input" placeholder="请输入专辑名" value="{{form.title}}" bindinput="onInput" data-field="title" />
+    </view>
+    <view class="field">
+      <text class="label">艺人</text>
+      <input class="input" placeholder="请输入艺人" value="{{form.artist}}" bindinput="onInput" data-field="artist" />
+    </view>
+    <view class="field">
+      <text class="label">分类</text>
+      <picker mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{categoryOptions[categoryIndex].label}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">封面上传</view>
+    <view class="upload-box" bindtap="chooseCover">
+      <image wx:if="{{form.cover_url}}" class="preview" mode="aspectFill" src="{{form.cover_url}}" />
+      <view wx:else class="placeholder">
+        <text>点击选择封面</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">价格与库存</view>
+    <view class="field inline">
+      <view class="half">
+        <text class="label">价格（¥）</text>
+        <input class="input" type="digit" placeholder="0.00" value="{{form.price}}" bindinput="onInput" data-field="price" />
+      </view>
+      <view class="half">
+        <text class="label">库存</text>
+        <input class="input" type="number" placeholder="0" value="{{form.stock}}" bindinput="onInput" data-field="stock" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">上架状态</view>
+    <view class="switch-row">
+      <text>是否上架</text>
+      <switch checked="{{form.status === 'online'}}" bindchange="onStatusChange" />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">专辑描述</view>
+    <textarea class="textarea" placeholder="请输入详细介绍" value="{{form.description}}" bindinput="onInput" data-field="description"></textarea>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn ghost" bindtap="goBack">取消</button>
+    <button class="btn primary" loading="{{saving}}" bindtap="submit">保存</button>
+  </view>
+</view>
+
+

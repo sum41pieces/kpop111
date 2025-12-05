@@ -13,19 +13,33 @@
         bindconfirm="onSearchConfirm"
       />
     </view>
+    <notify-bell />
   </view>
 
-  <!-- 轮播 Banner（可后续替换为真实数据） -->
+  <!-- 轮播 Banner -->
   <swiper
     class="banner-swiper"
     indicator-dots="true"
     autoplay="true"
     interval="5000"
     circular="true"
+    duration="500"
+    bindchange="onBannerChange"
   >
     <block wx:for="{{banners}}" wx:key="index">
       <swiper-item>
-        <image class="banner-img" mode="aspectFill" src="{{item.image}}" />
+        <view class="banner-item" data-index="{{index}}" bindtap="onTapBanner">
+          <image
+            class="banner-img"
+            mode="aspectFill"
+            src="{{item.image || '/images/default-banner.png'}}"
+            data-index="{{index}}"
+            binderror="onBannerError"
+          />
+          <view wx:if="{{item.title}}" class="banner-overlay">
+            <text class="banner-title">{{item.title}}</text>
+          </view>
+        </view>
       </swiper-item>
     </block>
   </swiper>
@@ -34,8 +48,14 @@
   <view class="section">
     <view class="section-header">
       <view class="title-row">
-        <text class="section-title">热门推荐</text>
-        <text class="section-sub">Hot Picks</text>
+        <view class="title-left">
+          <text class="section-title">热门推荐</text>
+          <text class="section-sub">Hot Picks</text>
+        </view>
+        <view class="more-btn" bindtap="goHotList">
+          <text class="more-text">查看更多</text>
+          <text class="more-arrow">›</text>
+        </view>
       </view>
     </view>
     <loading-skeleton loading="{{loadingHot}}" count="3"></loading-skeleton>
@@ -60,11 +80,17 @@
   </view>
 
   <!-- 新品上架 -->
-  <view class="section">
+  <view class="section section-last">
     <view class="section-header">
       <view class="title-row">
-        <text class="section-title">新品上架</text>
-        <text class="section-sub">New Arrivals</text>
+        <view class="title-left">
+          <text class="section-title">新品上架</text>
+          <text class="section-sub">New Arrivals</text>
+        </view>
+        <view class="more-btn" bindtap="goNewList">
+          <text class="more-text">查看更多</text>
+          <text class="more-arrow">›</text>
+        </view>
       </view>
     </view>
     <loading-skeleton loading="{{loadingNew}}" count="3"></loading-skeleton>
@@ -76,35 +102,5 @@
     </view>
   </view>
 
-  <!-- 分类导航 -->
-  <view class="section">
-    <view class="section-header">
-      <view class="title-row">
-        <text class="section-title">精选分类</text>
-        <text class="section-sub">Categories</text>
-      </view>
-    </view>
-    <view class="category-grid">
-      <block wx:for="{{categories}}" wx:key="value">
-        <view
-          class="category-item"
-          data-category="{{item.value}}"
-          bindtap="onTapCategory"
-        >
-          <view class="category-card">
-            <text class="category-name">{{item.name}}</text>
-            <text class="category-en">{{item.en}}</text>
-          </view>
-        </view>
-      </block>
-    </view>
-  </view>
-
-  <!-- 查看全部 -->
-  <view class="section section-last">
-    <view class="all-entry" bindtap="goAllAlbums">
-      <text class="all-text">查看全部专辑</text>
-      <text class="all-arrow">›</text>
-    </view>
-  </view>
+  <notification-toast id="notificationToast" />
 </view>

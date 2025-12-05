@@ -1,2 +1,79 @@
-<!--pages/order/confirm.wxml-->
-<text>pages/order/confirm.wxml</text>
+<view class="confirm-page">
+  <loading-skeleton loading="{{loading}}" count="3"></loading-skeleton>
+
+  <block wx:if="{{!loading}}">
+    <view class="address-card">
+      <view class="address-header">
+        <text class="title">收货地址</text>
+        <text class="tag">默认</text>
+      </view>
+      <view class="address-line">
+        <text class="name">{{address.name}}</text>
+        <text class="phone">{{address.phone}}</text>
+      </view>
+      <text class="detail">{{address.detail}}</text>
+    </view>
+
+    <view class="section">
+      <view class="section-title">商品清单</view>
+      <block wx:for="{{items}}" wx:key="album_id">
+        <view class="item-card">
+          <image class="cover" mode="aspectFill" src="{{item.album.cover || item.album.cover_url || defaultCover}}" />
+          <view class="info">
+            <view class="name">{{item.album.title}}</view>
+            <view class="artist">{{item.album.artist}}</view>
+            <view class="meta">
+              <text class="price">¥{{item.album.price}}</text>
+              <text class="qty">x {{item.quantity}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view class="section">
+      <view class="section-title">订单备注</view>
+      <textarea
+        class="remark"
+        placeholder="选填，给卖家留言"
+        value="{{remark}}"
+        bindinput="onRemarkInput"
+        maxlength="120"
+      ></textarea>
+    </view>
+
+    <view class="summary-card">
+      <view class="row">
+        <text class="label">商品金额</text>
+        <text class="value">¥{{totalPrice}}</text>
+      </view>
+      <view class="row">
+        <text class="label">运费</text>
+        <text class="value">¥0.00</text>
+      </view>
+      <view class="row total">
+        <text class="label">应付总额</text>
+        <text class="value">¥{{totalPrice}}</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="action-bar">
+    <view class="payable">
+      <text>应付：</text>
+      <text class="amount">¥{{totalPrice}}</text>
+    </view>
+    <button
+      class="btn ghost"
+      bindtap="submitOrder"
+      loading="{{creating}}"
+      disabled="{{creating || !items.length}}"
+    >提交订单</button>
+    <button
+      class="btn primary"
+      bindtap="handlePay"
+      loading="{{paying}}"
+      disabled="{{paying || !items.length}}"
+    >立即支付</button>
+  </view>
+</view>

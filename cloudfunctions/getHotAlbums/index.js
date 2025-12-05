@@ -9,11 +9,13 @@ const db = cloud.database();
 /**
  * getHotAlbums
  * 计算热度：hot_score = views * α + sales * β
- * 入参：{ limit?: number, alpha?: number, beta?: number }
+ * 入参：{ limit?: number, page?: number, alpha?: number, beta?: number }
  */
 exports.main = async (event) => {
   try {
-    const { limit = 6, alpha = 1, beta = 3 } = event || {};
+    const { limit = 6, page = 1, alpha = 1, beta = 3 } = event || {};
+    const pageSize = Number(limit) || 6;
+    const skip = (Number(page) - 1) * pageSize;
 
     const albumsRes = await db
       .collection('albums')
@@ -59,9 +61,13 @@ exports.main = async (event) => {
 
     enriched.sort((a, b) => b.hot_score - a.hot_score);
 
+    // 分页处理
+    const paginated = enriched.slice(skip, skip + pageSize);
+
     return {
       success: true,
-      data: enriched.slice(0, Number(limit) || 6),
+      data: paginated,
+      total: enriched.length,
     };
   } catch (error) {
     console.error('getHotAlbums error', error);
@@ -71,5 +77,6 @@ exports.main = async (event) => {
     };
   }
 };
+
 
 

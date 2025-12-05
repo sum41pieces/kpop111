@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "通知中心",
+  "usingComponents": {
+    "loading-skeleton": "/components/loading-skeleton/index"
+  }
+}
+

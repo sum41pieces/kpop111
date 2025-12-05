@@ -1,0 +1,16 @@
+<view
+  wx:if="{{visible}}"
+  class="toast-wrapper {{animationClass}}"
+  catchtap="onTap"
+>
+  <view class="toast-card">
+    <view class="title-row">
+      <text class="title">{{title}}</text>
+      <text class="tag" wx:if="{{type}}">{{type}}</text>
+    </view>
+    <text class="content">{{content}}</text>
+  </view>
+</view>
+
+
+

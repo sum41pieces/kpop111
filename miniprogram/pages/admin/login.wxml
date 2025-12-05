@@ -1,2 +1,61 @@
-<!--pages/admin/login.wxml-->
-<text>pages/admin/login.wxml</text>
+<view class="login-page">
+  <view class="hero">
+    <text class="brand">YetiMall Admin</text>
+    <text class="desc">高端韩流唱片店控制台</text>
+  </view>
+
+  <view class="form-card">
+    <view class="field">
+      <text class="label">管理员账号</text>
+      <input
+        class="input"
+        placeholder="请输入账号"
+        value="{{username}}"
+        data-field="username"
+        bindinput="onInput"
+        confirm-type="next"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">密码</text>
+      <input
+        class="input"
+        placeholder="请输入密码"
+        password="true"
+        value="{{password}}"
+        data-field="password"
+        bindinput="onInput"
+        confirm-type="done"
+        bindconfirm="submitForm"
+      />
+    </view>
+
+    <view class="ops">
+      <label class="remember" bindtap="toggleRemember">
+        <checkbox
+          class="checkbox"
+          checked="{{rememberPassword}}"
+          color="#ff4d6a"
+        />
+        <text>记住账号</text>
+      </label>
+      <text class="helper" bindtap="showHelp">忘记密码？</text>
+    </view>
+
+    <button
+      class="btn primary"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="submitForm"
+    >
+      进入控制台
+    </button>
+    <button class="btn ghost" bindtap="backToUser">
+      返回用户端
+    </button>
+    <view wx:if="{{errorMessage}}" class="error-box">
+      {{errorMessage}}
+    </view>
+  </view>
+</view>

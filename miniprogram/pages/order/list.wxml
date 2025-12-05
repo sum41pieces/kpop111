@@ -1,2 +1,89 @@
-<!--pages/order/list.wxml-->
-<text>pages/order/list.wxml</text>
+<view class="order-list-page">
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{currentTab === 'pending' ? 'active' : ''}}"
+      data-tab="pending"
+      bindtap="onTabChange"
+    >
+      <text>待付款</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'shipping' ? 'active' : ''}}"
+      data-tab="shipping"
+      bindtap="onTabChange"
+    >
+      <text>待发货</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'delivery' ? 'active' : ''}}"
+      data-tab="delivery"
+      bindtap="onTabChange"
+    >
+      <text>待收货</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'completed' ? 'active' : ''}}"
+      data-tab="completed"
+      bindtap="onTabChange"
+    >
+      <text>已完成</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'all' ? 'active' : ''}}"
+      data-tab="all"
+      bindtap="onTabChange"
+    >
+      <text>全部</text>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <loading-skeleton loading="{{loading && page === 1}}" count="3"></loading-skeleton>
+
+  <scroll-view
+    class="list-scroll"
+    scroll-y="true"
+    enhanced="true"
+    show-scrollbar="false"
+    lower-threshold="80"
+    bindscrolltolower="onReachBottom"
+  >
+    <view class="list-inner">
+      <block wx:for="{{orderList}}" wx:key="_id">
+        <view class="order-card" bindtap="goOrderDetail" data-id="{{item._id}}">
+          <view class="order-header">
+            <text class="order-id">订单号：{{item.order_id || item._id}}</text>
+            <text class="order-status">{{item.statusText}}</text>
+          </view>
+          <view class="order-items">
+            <block wx:for="{{item.items}}" wx:key="album_id" wx:for-item="orderItem">
+              <view class="order-item">
+                <image class="item-cover" mode="aspectFill" src="{{orderItem.cover_url || '/images/default-goods-image.png'}}" />
+                <view class="item-info">
+                  <text class="item-title">{{orderItem.title}}</text>
+                  <text class="item-spec">x{{orderItem.quantity}}</text>
+                </view>
+                <text class="item-price">¥{{orderItem.price}}</text>
+              </view>
+            </block>
+          </view>
+          <view class="order-footer">
+            <text class="order-time">{{item.created_at}}</text>
+            <text class="order-total">合计：¥{{item.total_amount}}</text>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{!loading && !orderList.length}}" class="empty-state">
+        <text class="empty-text">暂无订单</text>
+        <text class="empty-hint">快去选购你喜欢的专辑吧~</text>
+      </view>
+      <view wx:if="{{loadingMore}}" class="loading-more">
+        加载中...
+      </view>
+      <view wx:if="{{!hasMore && orderList.length}}" class="loading-more">
+        已经到底啦
+      </view>
+    </view>
+  </scroll-view>
+</view>

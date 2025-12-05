@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "loading-skeleton": "/components/loading-skeleton/index"
+  },
+  "navigationBarTitleText": "数据看板",
+  "navigationBarBackgroundColor": "#ffffff"
+}

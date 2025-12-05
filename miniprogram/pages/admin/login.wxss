@@ -1,1 +1,105 @@
-/* pages/admin/login.wxss */
+page {
+  background: #f6f7fb;
+}
+
+.login-page {
+  min-height: 100vh;
+  padding: 60rpx 40rpx 120rpx;
+  background-image: linear-gradient(160deg, #fef3f4 0%, #f5f8ff 100%);
+}
+
+.hero {
+  margin-bottom: 60rpx;
+}
+
+.brand {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #111111;
+}
+
+.desc {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #777777;
+}
+
+.form-card {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 48rpx 40rpx;
+  box-shadow: 0 30rpx 80rpx rgba(20, 20, 40, 0.08);
+}
+
+.field {
+  margin-bottom: 32rpx;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.input {
+  width: 100%;
+  height: 88rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+  border: 1px solid #eeeeee;
+  background: #fdfdfd;
+  font-size: 28rpx;
+}
+
+.ops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  color: #444444;
+}
+
+.remember .checkbox {
+  margin-right: 12rpx;
+}
+
+.helper {
+  color: #999999;
+}
+
+.btn {
+  width: 100%;
+  height: 96rpx;
+  border-radius: 999rpx;
+  line-height: 96rpx;
+  font-size: 30rpx;
+  margin-bottom: 24rpx;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #ff6b6b, #ff9770);
+  color: #ffffff;
+}
+
+.btn.ghost {
+  background: #f2f2f6;
+  color: #333333;
+}
+
+.error-box {
+  margin-top: 12rpx;
+  padding: 18rpx 24rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 77, 106, 0.08);
+  color: #c0392b;
+  font-size: 24rpx;
+}

@@ -2,6 +2,10 @@
   "pages": [
     "pages/home/home",
     "pages/list/index",
+    "pages/hot-list/index",
+    "pages/new-list/index",
+    "pages/category-list/index",
+    "pages/all-albums/index",
     "pages/detail/index",
     "pages/cart/index",
     "pages/orders/index",
@@ -12,6 +16,15 @@
     "pages/result/index",
     "pages/admin/login",
     "pages/admin/dashboard",
+    "pages/admin/product-list",
+    "pages/admin/product-edit",
+    "pages/admin/order-list",
+    "pages/admin/data",
+    "pages/admin/reports",
+    "pages/notifications/center",
+    "pages/settings/notification",
+    "pages/favorites/index",
+    "pages/coupons/index",
     "pages/index/index",
     "pages/example/index"
   ],
@@ -36,7 +49,7 @@
       },
       {
         "pagePath": "pages/list/index",
-        "text": "专辑",
+        "text": "购买",
         "iconPath": "images/icons/goods.png",
         "selectedIconPath": "images/icons/goods-active.png"
       },

@@ -5,6 +5,21 @@
       <text class="nickname">欢迎回来，K-POP Lover</text>
       <text class="hint">点击头像 5 次打开管理员入口</text>
     </view>
+    <view class="bell-wrapper" catchtap="noop">
+      <notify-bell />
+    </view>
+  </view>
+
+  <!-- 功能区 -->
+  <view class="function-section">
+    <view class="function-card" bindtap="goFavorites">
+      <view class="function-icon">⭐</view>
+      <text class="function-text">我的收藏</text>
+    </view>
+    <view class="function-card" bindtap="goCoupons">
+      <view class="function-icon">🎫</view>
+      <text class="function-text">优惠券</text>
+    </view>
   </view>
 
   <view class="section">
@@ -16,7 +31,7 @@
           <view class="order-card" bindtap="goOrderDetail" data-id="{{item._id}}">
             <view class="order-row">
               <text class="label">订单号</text>
-              <text class="value">{{item._id}}</text>
+              <text class="value">{{item.order_id || item._id}}</text>
             </view>
             <view class="order-row">
               <text class="label">状态</text>
@@ -34,6 +49,9 @@
         </block>
       </view>
       <view wx:if="{{!orderList.length}}" class="empty-tip">暂无订单</view>
+      <view class="view-all-orders" bindtap="goOrderList">
+        <text>查看全部订单 →</text>
+      </view>
     </block>
   </view>
 
@@ -52,4 +70,6 @@
       </view>
     </view>
   </view>
+
+  <notification-toast id="notificationToast" />
 </view>
