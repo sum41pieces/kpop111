@@ -1,12 +1,12 @@
 <view class="list-page">
-  <!-- 顶部搜索 + 分类提示 -->
-  <view class="list-header">
+  <!-- 顶部搜索框 -->
+  <view class="search-section">
     <view class="search-bar-mini">
       <view class="search-input-wrapper">
         <text class="icon-search">🔍</text>
         <input
           class="search-input"
-          placeholder="搜索专辑 / 艺人 / 关键词"
+          placeholder="搜索所有产品 / 艺人 / 关键词"
           placeholder-style="color:#bbbbbb"
           confirm-type="search"
           value="{{keyword}}"
@@ -22,6 +22,24 @@
     </view>
   </view>
 
+  <!-- 分类导航 -->
+  <view class="categories-section">
+    <view class="category-grid">
+      <block wx:for="{{categories}}" wx:key="value">
+        <view
+          class="category-item"
+          data-category="{{item.value}}"
+          bindtap="onTapCategory"
+        >
+          <view class="category-card {{currentCategory === item.value ? 'active' : ''}}">
+            <text class="category-name">{{item.name}}</text>
+            <text class="category-en">{{item.en}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
   <loading-skeleton loading="{{loading && page === 1}}" count="4"></loading-skeleton>
 
   <scroll-view
@@ -33,14 +51,18 @@
     bindscrolltolower="onReachBottom"
   >
     <view class="list-inner">
-      <block wx:for="{{albumList}}" wx:key="album_id">
-        <product-card
-          product="{{item}}"
-          bind:tapcard="onTapProduct"
-        />
-      </block>
+      <view class="product-grid">
+        <block wx:for="{{albumList}}" wx:key="album_id">
+          <view class="product-grid-item">
+            <product-card
+              product="{{item}}"
+              bind:tapcard="onTapProduct"
+            />
+          </view>
+        </block>
+      </view>
       <view wx:if="{{!loading && !albumList.length}}" class="empty-tip">
-        暂无专辑
+        暂无产品
       </view>
       <view wx:if="{{loadingMore}}" class="loading-more">
         加载中...

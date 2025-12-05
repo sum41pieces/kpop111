@@ -8,9 +8,61 @@ page {
   flex-direction: column;
 }
 
-.list-header {
-  padding: 16rpx 32rpx 8rpx 32rpx;
+.search-section {
+  background: #ffffff;
+  padding: 16rpx 32rpx 12rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
 }
+
+.categories-section {
+  background: #ffffff;
+  padding: 20rpx 32rpx 24rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.category-item {
+  width: 30%;
+  margin-bottom: 18rpx;
+}
+
+.category-card {
+  padding: 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, #ffffff, #f6f3ff);
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.04);
+  transition: all 0.3s;
+}
+
+.category-card.active {
+  background: linear-gradient(135deg, #6f4bd8, #8b6fe8);
+  box-shadow: 0 10rpx 28rpx rgba(111, 75, 216, 0.3);
+}
+
+.category-card.active .category-name,
+.category-card.active .category-en {
+  color: #ffffff;
+}
+
+.category-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #222222;
+  display: block;
+}
+
+.category-en {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #b0a4ff;
+  display: block;
+}
+
 
 .search-bar-mini {
   margin-bottom: 8rpx;
@@ -64,7 +116,31 @@ page {
 }
 
 .list-inner {
-  padding: 8rpx 32rpx 32rpx 32rpx;
+  padding: 16rpx 24rpx 32rpx 24rpx;
+}
+
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16rpx; /* 列间距 */
+}
+
+.product-grid-item {
+  width: calc(50% - 8rpx); /* 减去一半的gap */
+  margin-bottom: 24rpx;
+}
+
+.product-grid-item .product-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .empty-tip {

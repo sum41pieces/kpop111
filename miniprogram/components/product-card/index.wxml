@@ -1,6 +1,6 @@
 <view class="product-card" bindtap="onTap">
   <view class="cover-wrapper">
-    <image class="cover" mode="aspectFill" src="{{product.cover_url || defaultCover}}" />
+    <image class="cover" mode="aspectFill" src="{{product.cover_url || defaultCover}}" binderror="onImageError" />
     <view wx:if="{{product.isOutOfStock || product.stock <= 0}}" class="badge-out">
       <text>暂时缺货</text>
     </view>
@@ -8,14 +8,12 @@
   <view class="info">
     <view class="title" wx:if="{{product.title}}">{{product.title}}</view>
     <view class="artist" wx:if="{{product.artist}}">{{product.artist}}</view>
-    <view class="meta-row">
+    <view class="meta-info">
       <text class="price">¥{{product.price}}</text>
       <text wx:if="{{product.sales !== undefined}}" class="sales">销量 {{product.sales}}</text>
     </view>
-    <view wx:if="{{product.category}}" class="category-tag">
-      <text>{{product.category}}</text>
-    </view>
   </view>
 </view>
+
 
 

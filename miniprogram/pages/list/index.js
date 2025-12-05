@@ -1,8 +1,19 @@
 // pages/list/index.js
+const { attachLocalCovers } = require('../../data/albums');
+const mockProductsModule = require('../../data/mock-products');
+const { mergeMockProducts, getAllMockProducts } = mockProductsModule;
 Page({
   data: {
     keyword: '',
     currentCategory: '',
+    categories: [
+      { name: 'K-Pop 专辑', en: 'Album', value: 'K-Pop 专辑' },
+      { name: '周边', en: 'Merch', value: '周边' },
+      { name: '应援棒', en: 'Lightstick', value: '应援棒' },
+      { name: '官方写真', en: 'Photo Book', value: '官方写真' },
+      { name: '限量版', en: 'Limited', value: '限量版' },
+      { name: '预售', en: 'Pre-Order', value: '预售' },
+    ],
     albumList: [],
     page: 1,
     pageSize: 10,
@@ -97,9 +108,14 @@ Page({
         }
       }
 
-      const newList = reset ? list : this.data.albumList.concat(list);
+      list = await attachLocalCovers(list);
+      
+      // 合并mock产品数据
+      const mergedList = mergeMockProducts(list, this.data.currentCategory || '');
+
+      const newList = reset ? mergedList : this.data.albumList.concat(mergedList);
       const total = result.total || 0;
-      const hasMore = newList.length < total;
+      const hasMore = newList.length < total || mergedList.length >= this.data.pageSize;
 
       this.setData({
         albumList: newList,
@@ -135,11 +151,27 @@ Page({
       this.setData({
         loading: true,
       });
+      // 搜索所有产品，不限制分类
       const res = await wx.cloud.callFunction({
         name: 'searchAlbums',
         data: { keyword },
       });
       let list = (res.result && res.result.data) || [];
+      
+      // 合并mock产品数据（搜索时也包含mock产品）
+      const allMockProducts = getAllMockProducts();
+      const keywordLower = keyword.toLowerCase();
+      const matchedMockProducts = allMockProducts.filter(item => {
+        const title = (item.title || '').toLowerCase();
+        const artist = (item.artist || '').toLowerCase();
+        const category = (item.category || '').toLowerCase();
+        return title.includes(keywordLower) || artist.includes(keywordLower) || category.includes(keywordLower);
+      });
+      
+      // 合并搜索结果和mock产品，去重
+      const existingIds = new Set(list.map(item => item.album_id));
+      const uniqueMockProducts = matchedMockProducts.filter(item => !existingIds.has(item.album_id));
+      list = [...list, ...uniqueMockProducts];
 
       if (list.length) {
         try {
@@ -169,6 +201,8 @@ Page({
           console.warn('getAlbumRealtimeData error', e);
         }
       }
+
+      list = await attachLocalCovers(list);
 
       this.setData({
         albumList: list,
@@ -220,4 +254,15 @@ Page({
       },
     );
   },
+
+  onTapCategory(e) {
+    const { category } = e.currentTarget.dataset;
+    this.setData({
+      currentCategory: category,
+      keyword: '',
+      isSearchMode: false,
+    });
+    this.fetchList(true);
+  },
+
 });

@@ -98,6 +98,25 @@ page {
   color: #555555;
   line-height: 1.7;
   white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.3s;
+}
+
+.desc-text.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.desc-toggle {
+  margin-top: 12rpx;
+  text-align: center;
+  color: #6f4bd8;
+  font-size: 24rpx;
+  padding: 8rpx 0;
 }
 
 .bottom-bar {
@@ -105,20 +124,77 @@ page {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 12rpx 32rpx 24rpx 32rpx;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 -8rpx 26rpx rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: row;
+  align-items: center;
   justify-content: space-between;
+  z-index: 100;
+}
+
+.left-icons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  margin-right: 16rpx;
+}
+
+.icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  min-width: 80rpx;
+  padding: 8rpx 0;
+}
+
+.icon-text {
+  font-size: 36rpx;
+  line-height: 1;
+  margin-bottom: 4rpx;
+}
+
+.icon-label {
+  font-size: 20rpx;
+  color: #666666;
+}
+
+.favorite-btn .icon-text {
+  color: #cccccc;
+  font-size: 40rpx;
+}
+
+.favorite-btn.active .icon-text {
+  color: #ffd700;
+}
+
+.cart-btn .icon-text {
+  color: #666666;
+}
+
+.share-btn .icon-text {
+  color: #666666;
+}
+
+.right-buttons {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  gap: 12rpx;
 }
 
 .btn-cart,
 .btn-buy {
   flex: 1;
-  margin: 0 8rpx;
+  min-width: 0;
   border-radius: 999rpx;
   font-size: 26rpx;
+  padding: 20rpx 0;
+  line-height: 1.2;
 }
 
 .btn-buy {

@@ -1,10 +1,14 @@
 // pages/detail/index.js
+const { attachLocalCover } = require('../../data/albums');
+const { callFunction } = require('../../utils/request');
+
 Page({
   data: {
     albumId: '',
     album: null,
     defaultCover: '/images/default-goods-image.png',
     loading: false,
+    descExpanded: false,
   },
 
   onLoad(options) {
@@ -29,7 +33,22 @@ Page({
         this.setData({ album: null });
         return;
       }
-      this.setData({ album: data });
+      const mapped = await attachLocalCover(data);
+      
+      // 检查收藏状态
+      try {
+        const favRes = await callFunction('checkFavorites', {
+          albumIds: [this.data.albumId],
+        });
+        const favorites = (favRes && favRes.data) || [];
+        const isFavorite = favorites.some(f => f.album_id === this.data.albumId);
+        mapped.isFavorite = isFavorite;
+      } catch (e) {
+        console.warn('checkFavorites error', e);
+        mapped.isFavorite = false;
+      }
+      
+      this.setData({ album: mapped });
     } catch (e) {
       console.error('fetchDetail error', e);
       wx.showToast({ title: '加载失败', icon: 'none' });
@@ -76,6 +95,51 @@ Page({
     }
   },
 
+  async toggleFavorite() {
+    const album = this.data.album;
+    if (!album || !album.album_id) return;
+    
+    const isFavorite = album.isFavorite;
+    const newAlbum = { ...album, isFavorite: !isFavorite };
+    this.setData({ album: newAlbum });
+    
+    try {
+      if (isFavorite) {
+        await callFunction('removeFavorite', { albumId: album.album_id });
+        wx.showToast({ title: '已取消收藏', icon: 'none' });
+      } else {
+        await callFunction('addFavorite', { albumId: album.album_id });
+        wx.showToast({ title: '已收藏', icon: 'success' });
+      }
+    } catch (error) {
+      console.error('toggleFavorite error', error);
+      this.setData({ album });
+      wx.showToast({
+        title: isFavorite ? '取消收藏失败' : '收藏失败',
+        icon: 'none',
+      });
+    }
+  },
+
+  goToCart() {
+    wx.switchTab({
+      url: '/pages/cart/index',
+    });
+  },
+
+  shareProduct() {
+    wx.showToast({
+      title: '分享功能开发中',
+      icon: 'none',
+    });
+  },
+
+  toggleDesc() {
+    this.setData({
+      descExpanded: !this.data.descExpanded,
+    });
+  },
+
   buyNow() {
     const album = this.data.album;
     if (!album || !album.album_id) return;
@@ -83,16 +147,19 @@ Page({
       wx.showToast({ title: '暂时缺货', icon: 'none' });
       return;
     }
-    const payload = encodeURIComponent(
-      JSON.stringify([
-        {
-          album_id: album.album_id,
-          quantity: 1,
-        },
-      ]),
-    );
-    wx.navigateTo({
-      url: `/pages/order/confirm?items=${payload}`,
+    
+    // 显示测试支付成功提示
+    wx.showModal({
+      title: '支付成功',
+      content: '支付成功（测试模式）',
+      showCancel: false,
+      confirmText: '确定',
+      success: (res) => {
+        if (res.confirm) {
+          // 可以跳转到订单页面或返回
+          wx.navigateBack();
+        }
+      },
     });
   },
 });
