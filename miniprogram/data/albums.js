@@ -33,6 +33,129 @@ function toSafeId(name = '') {
   return stripExt(name).toLowerCase().replace(/\s+/g, '-');
 }
 
+// Comprehensive keyword extraction with multiple strategies
+function extractKeyWords(name = '', artist = '') {
+  const lower = (name + ' ' + artist).toLowerCase();
+  const words = [];
+  const wordSet = new Set();
+  
+  // 1. Artist names (with variations)
+  const artistMap = {
+    'bts': ['bts', 'army'],
+    'blackpink': ['blackpink', 'bp'],
+    'seventeen': ['seventeen', 'svt', 'carat'],
+    'newjeans': ['newjeans', 'bunnies'],
+    'ateez': ['ateez', 'atez'],
+    'stray kids': ['straykids', 'stray', 'kids', 'skz'],
+    'twice': ['twice', 'once'],
+    'nct dream': ['nctdream', 'nct', 'dream'],
+    'aespa': ['aespa', 'my'],
+  };
+  
+  const artistLower = artist.toLowerCase();
+  for (const [key, variants] of Object.entries(artistMap)) {
+    if (artistLower.includes(key) || lower.includes(key)) {
+      variants.forEach(v => {
+        if (lower.includes(v)) {
+          wordSet.add(v);
+        }
+      });
+    }
+  }
+  
+  // 2. Extract year numbers (e.g., 2021, 2024)
+  const yearMatches = lower.match(/\b(20\d{2})\b/g);
+  if (yearMatches) {
+    yearMatches.forEach(y => wordSet.add(y));
+  }
+  
+  // 3. Extract version numbers (e.g., v4, ver.4, ver4, ver.2)
+  const verMatches = lower.match(/\b(ver\.?\s*[0-9]+|v[0-9]+)\b/g);
+  if (verMatches) {
+    verMatches.forEach(v => {
+      const cleaned = v.replace(/\s+/g, '').replace(/\./g, '').toLowerCase();
+      wordSet.add(cleaned);
+      // Also add just the number
+      const numMatch = cleaned.match(/(\d+)/);
+      if (numMatch) wordSet.add(numMatch[1]);
+    });
+  }
+  
+  // 4. Extract special symbols and terms
+  if (lower.includes('∞') || lower.includes('infinity')) wordSet.add('infinity');
+  if (lower.includes('∞')) wordSet.add('candybong');
+  
+  // 5. Extract product type keywords (high weight)
+  const productTypes = [
+    'photobook', 'lightstick', 'bomb', 'bong', 'vinyl', 'tote', 'bag',
+    'hoodie', 'keychain', 'plush', 'badge', 'strap', 'collector', 'holo',
+    'limited', 'edition', 'box', 'set', 'orange', 'halloween', 'seasons',
+    'greetings', 'memories', 'proof', 'world', 'istj', 'face', 'sun',
+    'young', 'forever', 'born', 'pink', 'omg', 'weverse', 'tinytan',
+    'caratland', 'nachimbong', 'hammer', 'candybong', 'army', 'carat',
+    'logo', 'official', 'phone', 'ep', 'fin', 'will'
+  ];
+  
+  productTypes.forEach(type => {
+    if (lower.includes(type)) {
+      wordSet.add(type);
+    }
+  });
+  
+  // 6. Extract all meaningful words (length >= 3, excluding common words)
+  const commonWords = new Set([
+    'the', 'of', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
+    'with', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has',
+    'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may',
+    'might', 'must', 'can', 'this', 'that', 'these', 'those', 'i', 'you', 'he',
+    'she', 'it', 'we', 'they', 'my', 'your', 'his', 'her', 'its', 'our', 'their'
+  ]);
+  
+  // Split by non-alphanumeric and extract words
+  const allWords = lower.split(/[^a-z0-9]+/).filter(w => {
+    return w.length >= 3 && !commonWords.has(w);
+  });
+  
+  allWords.forEach(w => wordSet.add(w));
+  
+  return Array.from(wordSet);
+}
+
+// Calculate match score between product and filename
+function calculateMatchScore(productWords, fileName, fileNormalized) {
+  let score = 0;
+  let matchedWords = 0;
+  const totalWords = productWords.length;
+  
+  if (totalWords === 0) return 0;
+  
+  for (const word of productWords) {
+    const normWord = normalizeName(word);
+    const lowerWord = word.toLowerCase();
+    
+    // Exact word match (highest score)
+    if (fileNormalized.includes(normWord) || fileName.includes(lowerWord)) {
+      score += 10;
+      matchedWords++;
+    }
+    // Partial match (word contains or is contained)
+    else if (normWord.length >= 4) {
+      if (fileNormalized.includes(normWord) || normWord.includes(fileNormalized.substring(0, normWord.length))) {
+        score += 5;
+        matchedWords++;
+      }
+    }
+  }
+  
+  // Bonus for high match ratio
+  const matchRatio = matchedWords / totalWords;
+  if (matchRatio >= 0.6) {
+    score += Math.floor(matchRatio * 20);
+  }
+  
+  return { score, matchedWords, matchRatio };
+}
+
 function getNameCandidates(album = {}) {
   const candidates = [
     album.title,
@@ -44,21 +167,109 @@ function getNameCandidates(album = {}) {
   ]
     .filter(Boolean)
     .map((v) => String(v).toLowerCase());
+  
+  // Add artist + title combinations with various separators
+  if (album.artist && album.title) {
+    const artistLower = album.artist.toLowerCase();
+    const titleLower = album.title.toLowerCase();
+    candidates.push(`${artistLower}-${titleLower}`);
+    candidates.push(`${artistLower}${titleLower}`);
+    candidates.push(`${titleLower}-${artistLower}`);
+    candidates.push(`${titleLower}${artistLower}`);
+  }
+  
   return candidates;
 }
 
 function findMatchImage(album, files = []) {
   const candidates = getNameCandidates(album);
   if (!candidates.length || !files.length) return '';
-  const lowerFiles = files.map((p) => ({
-    path: p,
-    name: normalizeName(stripExt(p.split('/').pop() || '')),
-  }));
+  
+  const title = album.title || album.name || '';
+  const artist = album.artist || '';
+  
+  // Prepare file data
+  const lowerFiles = files.map((p) => {
+    const fileName = stripExt(p.split('/').pop() || '');
+    return {
+      path: p,
+      name: normalizeName(fileName),
+      original: fileName.toLowerCase(),
+      fileName: fileName,
+    };
+  });
+  
+  // Strategy 1: Exact normalized match (highest priority)
   for (const candidate of candidates) {
     const norm = normalizeName(candidate);
-    const hit = lowerFiles.find((f) => norm && f.name.includes(norm));
-    if (hit) return hit.path;
+    if (!norm) continue;
+    
+    const exactHit = lowerFiles.find((f) => f.name === norm);
+    if (exactHit) return exactHit.path;
   }
+  
+  // Strategy 2: Bidirectional contains match
+  for (const candidate of candidates) {
+    const norm = normalizeName(candidate);
+    if (!norm || norm.length < 4) continue;
+    
+    const containsHit = lowerFiles.find((f) => {
+      if (!f.name || !norm) return false;
+      // Check both directions
+      if (f.name.includes(norm) || norm.includes(f.name)) {
+        // Prefer longer matches
+        const matchLength = Math.min(f.name.length, norm.length);
+        return matchLength >= Math.max(4, Math.min(f.name.length, norm.length) * 0.5);
+      }
+      return false;
+    });
+    if (containsHit) return containsHit.path;
+  }
+  
+  // Strategy 3: Comprehensive keyword matching with scoring
+  const productKeyWords = extractKeyWords(title, artist);
+  
+  if (productKeyWords.length > 0) {
+    const scoredFiles = lowerFiles.map(f => {
+      const matchResult = calculateMatchScore(productKeyWords, f.original, f.name);
+      return {
+        file: f,
+        score: matchResult.score,
+        matchedWords: matchResult.matchedWords,
+        matchRatio: matchResult.matchRatio,
+      };
+    }).filter(item => item.score > 0);
+    
+    if (scoredFiles.length > 0) {
+      // Sort by score (descending), then by match ratio
+      scoredFiles.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.matchRatio - a.matchRatio;
+      });
+      
+      // Require at least 30% keyword match or score >= 15
+      const bestMatch = scoredFiles[0];
+      if (bestMatch.matchRatio >= 0.3 || bestMatch.score >= 15) {
+        return bestMatch.file.path;
+      }
+    }
+  }
+  
+  // Strategy 4: Longest common substring matching (for complex cases)
+  for (const candidate of candidates) {
+    const norm = normalizeName(candidate);
+    if (!norm || norm.length < 6) continue;
+    
+    // Try matching significant chunks (at least 8 characters for better accuracy)
+    for (let chunkSize = Math.min(norm.length, 12); chunkSize >= 8; chunkSize--) {
+      for (let i = 0; i <= norm.length - chunkSize; i++) {
+        const chunk = norm.substring(i, i + chunkSize);
+        const chunkHit = lowerFiles.find((f) => f.name.includes(chunk));
+        if (chunkHit) return chunkHit.path;
+      }
+    }
+  }
+  
   return '';
 }
 

@@ -177,12 +177,12 @@ page {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  height: auto;
 }
 
 .product-grid-item .product-card {
   width: 100%;
-  height: auto;
-  min-height: 400rpx;
+  height: 520rpx; /* 固定高度：确保所有卡片完全一致 */
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
