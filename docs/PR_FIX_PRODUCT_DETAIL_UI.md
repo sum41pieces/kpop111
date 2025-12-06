@@ -200,3 +200,4 @@ git checkout master -- miniprogram/pages/home/home.wxss
 - 图片大小一致
 - 文本不溢出，布局整齐
 
+

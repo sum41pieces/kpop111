@@ -1,6 +1,7 @@
 // pages/detail/index.js
 const { attachLocalCover } = require('../../data/albums');
 const { callFunction } = require('../../utils/request');
+const { getAllMockProducts } = require('../../data/mock-products');
 
 Page({
   data: {
@@ -24,15 +25,57 @@ Page({
   async fetchDetail() {
     try {
       this.setData({ loading: true });
-      const res = await wx.cloud.callFunction({
-        name: 'getAlbumDetail',
-        data: { album_id: this.data.albumId },
-      });
-      const data = res.result && res.result.data;
+      let data = null;
+      
+      // 先尝试从云数据库获取
+      try {
+        const res = await wx.cloud.callFunction({
+          name: 'getAlbumDetail',
+          data: { album_id: this.data.albumId },
+        });
+        const result = res.result || {};
+        if (result.success && result.data) {
+          data = result.data;
+        }
+      } catch (e) {
+        console.warn('getAlbumDetail cloud function error', e);
+      }
+      
+      // 如果云数据库没有，尝试从mock数据中查找
+      if (!data) {
+        const allMockProducts = getAllMockProducts();
+        const mockProduct = allMockProducts.find(p => p.album_id === this.data.albumId);
+        if (mockProduct) {
+          data = { ...mockProduct };
+          // 获取实时库存和销量（如果有）
+          try {
+            const rtRes = await callFunction('getAlbumRealtimeData', {
+              albumIds: [this.data.albumId],
+            });
+            if (rtRes && rtRes.data && rtRes.data.length > 0) {
+              const rt = rtRes.data[0];
+              data.stock = typeof rt.stock === 'number' ? rt.stock : data.stock;
+              data.sales = typeof rt.sales === 'number' ? rt.sales : (data.sales || 0);
+              data.isOutOfStock = data.stock <= 0;
+            } else {
+              data.stock = data.stock || 0;
+              data.sales = data.sales || 0;
+              data.isOutOfStock = data.stock <= 0;
+            }
+          } catch (e) {
+            console.warn('getAlbumRealtimeData error', e);
+            data.stock = data.stock || 0;
+            data.sales = data.sales || 0;
+            data.isOutOfStock = data.stock <= 0;
+          }
+        }
+      }
+      
       if (!data) {
         this.setData({ album: null });
         return;
       }
+      
       const mapped = await attachLocalCover(data);
       
       // 如果没有描述，自动生成简介
