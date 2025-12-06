@@ -17,39 +17,42 @@
   </view>
 
   <!-- 轮播 Banner -->
-  <swiper
-    class="banner-swiper"
-    indicator-dots="true"
-    autoplay="true"
-    interval="5000"
-    circular="true"
-    duration="500"
-    bindchange="onBannerChange"
-  >
-    <block wx:for="{{banners}}" wx:key="index">
-      <swiper-item>
-        <view class="banner-item" data-index="{{index}}" bindtap="onTapBanner">
-          <image
-            class="banner-img"
-            mode="aspectFill"
-            src="{{item.image || '/images/default-banner.png'}}"
-            data-index="{{index}}"
-            binderror="onBannerError"
-          />
-          <view wx:if="{{item.title}}" class="banner-overlay">
-            <text class="banner-title">{{item.title}}</text>
+  <view class="banner-container">
+    <swiper
+      class="banner-swiper"
+      indicator-dots="true"
+      autoplay="true"
+      interval="5000"
+      circular="true"
+      duration="500"
+      bindchange="onBannerChange"
+      indicator-color="rgba(255, 255, 255, 0.5)"
+      indicator-active-color="#ffffff"
+    >
+      <block wx:for="{{banners}}" wx:key="index">
+        <swiper-item>
+          <view class="banner-item" data-index="{{index}}" bindtap="onTapBanner" data-banner="{{item}}">
+            <image
+              class="banner-img"
+              mode="aspectFill"
+              src="{{item.image || '/images/default-banner.png'}}"
+              data-index="{{index}}"
+              binderror="onBannerError"
+            />
+            <view wx:if="{{item.title}}" class="banner-overlay">
+              <text class="banner-title">{{item.title}}</text>
+            </view>
           </view>
-        </view>
-      </swiper-item>
-    </block>
-  </swiper>
+        </swiper-item>
+      </block>
+    </swiper>
+  </view>
 
   <!-- 热门推荐 -->
   <view class="section">
     <view class="section-header">
       <view class="title-row">
         <view class="title-left">
-          <text class="section-title">热门推荐</text>
           <text class="section-sub">Hot Picks</text>
         </view>
         <view class="more-btn" bindtap="goHotList">

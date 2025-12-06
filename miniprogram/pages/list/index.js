@@ -42,6 +42,32 @@ Page({
     }
   },
 
+  onShow() {
+    // 检查是否有默认分类（从首页轮播图跳转过来）
+    const defaultCategory = wx.getStorageSync('defaultCategory');
+    if (defaultCategory) {
+      wx.removeStorageSync('defaultCategory');
+      this.setData({
+        currentCategory: defaultCategory,
+        isSearchMode: false,
+        keyword: '',
+      });
+      this.fetchList(true);
+      return;
+    }
+    
+    // 如果没有选中分类，默认选中第一个分类
+    if (!this.data.currentCategory && !this.data.isSearchMode && this.data.albumList.length === 0) {
+      const firstCategory = this.data.categories[0]?.value;
+      if (firstCategory) {
+        this.setData({
+          currentCategory: firstCategory,
+        });
+        this.fetchList(true);
+      }
+    }
+  },
+
   onPullDownRefresh() {
     if (this.data.isSearchMode) {
       this.fetchBySearch(true);

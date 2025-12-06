@@ -219,9 +219,11 @@ Page({
   },
 
   onTapBanner(e) {
-    const index = e.currentTarget.dataset.index;
-    const banner = this.data.banners[index];
-    if (banner && banner.link_page) {
+    const banner = e.currentTarget.dataset.banner;
+    if (!banner) return;
+    
+    // 如果有点击链接，优先使用链接
+    if (banner.link_page) {
       let url = banner.link_page;
       if (banner.link_params) {
         const params = Object.keys(banner.link_params)
@@ -230,6 +232,26 @@ Page({
         url += `?${params}`;
       }
       wx.navigateTo({ url });
+      return;
+    }
+    
+    // 如果指定了产品ID，跳转到产品详情
+    if (banner.album_id) {
+      wx.navigateTo({
+        url: `/pages/detail/index?album_id=${banner.album_id}`,
+      });
+      return;
+    }
+    
+    // 如果指定了分类，跳转到购买页面的对应分类
+    if (banner.category) {
+      wx.switchTab({
+        url: '/pages/list/index',
+      });
+      // 注意：switchTab后无法传递参数，需要在list页面onShow时处理
+      // 或者使用全局变量
+      wx.setStorageSync('defaultCategory', banner.category);
+      return;
     }
   },
 
