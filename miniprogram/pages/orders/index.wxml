@@ -2,11 +2,63 @@
   <view class="profile-card" bindtap="handleProfileTap">
     <image class="avatar" src="/images/icons/avatar.png" />
     <view class="info">
-      <text class="nickname">欢迎回来，K-POP Lover</text>
+      <view class="nickname-row">
+        <text class="nickname">欢迎回来，K-POP Lover</text>
+        <view class="vip-badge">VIP1</view>
+      </view>
       <text class="hint">点击头像 5 次打开管理员入口</text>
     </view>
     <view class="bell-wrapper" catchtap="noop">
       <notify-bell />
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-section">
+    <view class="stats-card" bindtap="goOrderList">
+      <view class="stats-value">{{orderCount}}</view>
+      <view class="stats-label">我的订单</view>
+    </view>
+    <view class="stats-card" bindtap="goFavorites">
+      <view class="stats-value">{{favoriteCount}}</view>
+      <view class="stats-label">商品收藏</view>
+    </view>
+    <view class="stats-card" bindtap="goCoupons">
+      <view class="stats-value">{{couponCount}}</view>
+      <view class="stats-label">优惠券</view>
+    </view>
+    <view class="stats-card">
+      <view class="stats-value">{{points}}</view>
+      <view class="stats-label">积分</view>
+    </view>
+  </view>
+
+  <!-- 订单状态快捷入口 -->
+  <view class="order-status-section">
+    <view class="status-header">
+      <text class="status-title">我的订单</text>
+      <text class="view-all" bindtap="goOrderList">全部 ></text>
+    </view>
+    <view class="status-grid">
+      <view class="status-item" bindtap="goOrderList" data-status="pending">
+        <view class="status-icon">💳</view>
+        <text class="status-text">待付款</text>
+      </view>
+      <view class="status-item" bindtap="goOrderList" data-status="shipping">
+        <view class="status-icon">🚚</view>
+        <text class="status-text">待发货</text>
+      </view>
+      <view class="status-item" bindtap="goOrderList" data-status="delivering">
+        <view class="status-icon-wrapper">
+          <view class="status-icon">📦</view>
+          <view wx:if="{{deliveringCount > 0}}" class="status-badge">{{deliveringCount}}</view>
+        </view>
+        <text class="status-text">待收货</text>
+      </view>
+      <view class="status-item" bindtap="goOrderList" data-status="completed">
+        <view class="status-icon">✅</view>
+        <text class="status-text">已完成</text>
+      </view>
     </view>
   </view>
 

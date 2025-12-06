@@ -37,16 +37,29 @@
       </block>
     </view>
 
-    <view wx:if="{{!cartList.length}}" class="empty-tip">
-      购物车空空如也
+    <view wx:if="{{!cartList.length}}" class="empty-state">
+      <view class="empty-icon">🛒</view>
+      <view class="empty-text">暂无内容</view>
+      <view class="empty-hint">快去选购心仪的商品吧</view>
     </view>
 
     <view class="bottom-bar" wx:if="{{cartList.length}}">
-      <view class="total">
-        <text class="total-label">合计：</text>
+      <view class="select-all-wrapper">
+        <checkbox-group bindchange="onSelectAllChange">
+          <label class="select-all-label">
+            <checkbox value="all" checked="{{selectAll}}" />
+            <text class="select-all-text">全选</text>
+          </label>
+        </checkbox-group>
+      </view>
+      <view class="total-info">
+        <text class="total-label">共{{cartList.length}}件 合计:</text>
         <text class="total-value">¥{{totalPrice}}</text>
       </view>
-      <button class="btn-checkout" bindtap="checkout">去结算</button>
+      <view class="action-buttons">
+        <button class="btn-delete" bindtap="deleteSelected">删除</button>
+        <button class="btn-checkout" bindtap="checkout">下单</button>
+      </view>
     </view>
   </block>
 </view>

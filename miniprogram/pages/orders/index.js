@@ -7,10 +7,16 @@ Page({
     adminTapTimer: null,
     showAdminInput: false,
     adminCode: '',
+    orderCount: 0,
+    favoriteCount: 0,
+    couponCount: 0,
+    points: 0,
+    deliveringCount: 0,
   },
 
   onShow() {
     this.fetchOrders();
+    this.fetchStats();
   },
 
   async fetchOrders() {
@@ -33,6 +39,38 @@ Page({
     } finally {
       this.setData({ loading: false });
       wx.stopPullDownRefresh();
+    }
+  },
+
+  async fetchStats() {
+    try {
+      // 获取订单统计
+      const orderRes = await wx.cloud.callFunction({
+        name: 'getUserOrders',
+        data: { page: 1, pageSize: 100 },
+      });
+      const orders = (orderRes.result && orderRes.result.data) || [];
+      const deliveringCount = orders.filter(o => o.status === 'delivering' || o.status === 'shipping').length;
+      
+      // 获取收藏统计
+      let favoriteCount = 0;
+      try {
+        const favRes = await wx.cloud.callFunction({ name: 'getFavorites' });
+        const favorites = (favRes.result && favRes.result.data) || [];
+        favoriteCount = favorites.length;
+      } catch (e) {
+        console.warn('getFavorites error', e);
+      }
+      
+      this.setData({
+        orderCount: orders.length,
+        favoriteCount,
+        couponCount: 0, // 可以后续接入优惠券接口
+        points: 0, // 可以后续接入积分接口
+        deliveringCount,
+      });
+    } catch (e) {
+      console.warn('fetchStats error', e);
     }
   },
 

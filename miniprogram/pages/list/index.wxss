@@ -16,32 +16,60 @@ page {
 
 .categories-section {
   background: #ffffff;
-  padding: 20rpx 32rpx 24rpx 32rpx;
+  padding: 20rpx 0 24rpx 0;
   border-bottom: 1rpx solid #f0f0f0;
 }
 
+.category-scroll {
+  white-space: nowrap;
+  padding: 0 32rpx;
+}
+
 .category-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: inline-flex;
+  flex-direction: row;
+  gap: 16rpx;
 }
 
 .category-item {
-  width: 30%;
-  margin-bottom: 18rpx;
+  display: inline-block;
+  flex-shrink: 0;
+  width: auto;
+  margin-bottom: 0;
 }
 
 .category-card {
-  padding: 24rpx;
-  border-radius: 22rpx;
-  background: linear-gradient(135deg, #ffffff, #f6f3ff);
-  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.04);
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: #f8f8f8;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.06);
   transition: all 0.3s;
+  min-width: 140rpx;
+  text-align: center;
 }
 
 .category-card.active {
   background: linear-gradient(135deg, #6f4bd8, #8b6fe8);
-  box-shadow: 0 10rpx 28rpx rgba(111, 75, 216, 0.3);
+  box-shadow: 0 6rpx 20rpx rgba(111, 75, 216, 0.3);
+}
+
+.category-icon-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 8rpx;
+}
+
+.category-icon {
+  font-size: 40rpx;
+  display: block;
+}
+
+.hot-badge {
+  position: absolute;
+  top: -4rpx;
+  right: -8rpx;
+  font-size: 20rpx;
+  line-height: 1;
 }
 
 .category-card.active .category-name,
@@ -50,16 +78,17 @@ page {
 }
 
 .category-name {
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: #222222;
   display: block;
+  margin-top: 4rpx;
 }
 
 .category-en {
-  margin-top: 4rpx;
-  font-size: 20rpx;
-  color: #b0a4ff;
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  color: #999999;
   display: block;
 }
 
@@ -72,19 +101,32 @@ page {
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 12rpx 18rpx;
+  padding: 12rpx 18rpx 12rpx 20rpx;
   border-radius: 999rpx;
-  background: #ffffff;
+  background: #f5f5f5;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
 }
 
 .icon-search {
   font-size: 24rpx;
-  margin-right: 10rpx;
+  margin-right: 12rpx;
+  color: #999999;
 }
 
 .search-input {
   flex: 1;
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.search-btn {
+  margin-left: 12rpx;
+  padding: 8rpx 20rpx;
+  background: #6f4bd8;
+  color: #ffffff;
+  border-radius: 999rpx;
   font-size: 24rpx;
+  font-weight: 500;
 }
 
 .category-chip {

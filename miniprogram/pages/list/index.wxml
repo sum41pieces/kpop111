@@ -6,13 +6,16 @@
         <text class="icon-search">🔍</text>
         <input
           class="search-input"
-          placeholder="搜索所有产品 / 艺人 / 关键词"
+          placeholder="请输入搜索的内容"
           placeholder-style="color:#bbbbbb"
           confirm-type="search"
           value="{{keyword}}"
           bindinput="onSearchInput"
           bindconfirm="onSearchConfirm"
         />
+        <view class="search-btn" bindtap="onSearchConfirm">
+          <text>搜索</text>
+        </view>
       </view>
     </view>
     <view wx:if="{{currentCategory}}" class="category-chip">
@@ -24,20 +27,26 @@
 
   <!-- 分类导航 -->
   <view class="categories-section">
-    <view class="category-grid">
-      <block wx:for="{{categories}}" wx:key="value">
-        <view
-          class="category-item"
-          data-category="{{item.value}}"
-          bindtap="onTapCategory"
-        >
-          <view class="category-card {{currentCategory === item.value ? 'active' : ''}}">
-            <text class="category-name">{{item.name}}</text>
-            <text class="category-en">{{item.en}}</text>
+    <scroll-view class="category-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="category-grid">
+        <block wx:for="{{categories}}" wx:key="value">
+          <view
+            class="category-item"
+            data-category="{{item.value}}"
+            bindtap="onTapCategory"
+          >
+            <view class="category-card {{currentCategory === item.value ? 'active' : ''}}">
+              <view class="category-icon-wrapper">
+                <text class="category-icon">{{item.icon || '📦'}}</text>
+                <view wx:if="{{item.hot}}" class="hot-badge">🔥</view>
+              </view>
+              <text class="category-name">{{item.name}}</text>
+              <text class="category-en">{{item.en}}</text>
+            </view>
           </view>
-        </view>
-      </block>
-    </view>
+        </block>
+      </view>
+    </scroll-view>
   </view>
 
   <loading-skeleton loading="{{loading && page === 1}}" count="4"></loading-skeleton>

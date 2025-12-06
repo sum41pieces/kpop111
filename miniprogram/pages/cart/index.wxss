@@ -79,11 +79,30 @@ page {
   font-size: 26rpx;
 }
 
-.empty-tip {
-  padding: 80rpx 0;
-  text-align: center;
-  color: #aaaaaa;
-  font-size: 26rpx;
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 32rpx;
+  min-height: 60vh;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999999;
+  margin-bottom: 16rpx;
+}
+
+.empty-hint {
+  font-size: 24rpx;
+  color: #bbbbbb;
 }
 
 .bottom-bar {
@@ -91,30 +110,79 @@ page {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16rpx 32rpx 36rpx 32rpx;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 -8rpx 26rpx rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+.select-all-wrapper {
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+
+.select-all-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.select-all-text {
+  font-size: 26rpx;
+  color: #333333;
+  margin-left: 8rpx;
+}
+
+.total-info {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-right: 16rpx;
 }
 
 .total-label {
   font-size: 24rpx;
-  color: #999999;
+  color: #666666;
 }
 
 .total-value {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
-  margin-left: 6rpx;
+  color: #e03e3e;
+  margin-left: 4rpx;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.btn-delete {
+  border-radius: 999rpx;
+  background: #f5f5f5;
+  color: #666666;
+  font-size: 26rpx;
+  padding: 0 24rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border: none;
 }
 
 .btn-checkout {
   border-radius: 999rpx;
-  background: linear-gradient(135deg, #ff6b6b, #ff9770);
+  background: linear-gradient(135deg, #6f4bd8, #8b6fe8);
   color: #ffffff;
   font-size: 26rpx;
   padding: 0 30rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border: none;
 }

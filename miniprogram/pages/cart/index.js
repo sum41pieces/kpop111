@@ -5,6 +5,8 @@ Page({
     loading: false,
     totalPrice: '0.00',
     defaultCover: '/images/default-goods-image.png',
+    selectAll: false,
+    selectedItems: [],
   },
 
   onShow() {
@@ -63,6 +65,28 @@ Page({
       console.error('updateQuantity error', err);
       wx.showToast({ title: '更新失败', icon: 'none' });
     }
+  },
+
+  onSelectAllChange(e) {
+    const checked = e.detail.value.includes('all');
+    this.setData({ selectAll: checked });
+  },
+
+  deleteSelected() {
+    if (!this.data.selectedItems.length) {
+      wx.showToast({ title: '请选择要删除的商品', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '确认删除',
+      content: `确定要删除选中的${this.data.selectedItems.length}件商品吗？`,
+      success: (res) => {
+        if (res.confirm) {
+          // 这里可以添加删除逻辑
+          wx.showToast({ title: '删除功能开发中', icon: 'none' });
+        }
+      },
+    });
   },
 
   checkout() {
