@@ -1,12 +1,11 @@
 <view class="orders-page">
-  <view class="profile-card" bindtap="handleProfileTap">
+  <view class="profile-card">
     <image class="avatar" src="/images/icons/avatar.png" />
     <view class="info">
       <view class="nickname-row">
         <text class="nickname">欢迎回来，K-POP Lover</text>
         <view class="vip-badge">VIP1</view>
       </view>
-      <text class="hint">点击头像 5 次打开管理员入口</text>
     </view>
     <view class="bell-wrapper" catchtap="noop">
       <notify-bell />
@@ -105,22 +104,6 @@
         <text>查看全部订单 →</text>
       </view>
     </block>
-  </view>
-
-  <view wx:if="{{showAdminInput}}" class="admin-modal">
-    <view class="modal-content">
-      <text class="modal-title">输入管理员暗号</text>
-      <input
-        class="modal-input"
-        placeholder="请输入暗号"
-        value="{{adminCode}}"
-        bindinput="onAdminCodeInput"
-      />
-      <view class="modal-actions">
-        <button class="btn-cancel" bindtap="closeAdminInput">取消</button>
-        <button class="btn-confirm" bindtap="submitAdminCode">确认</button>
-      </view>
-    </view>
   </view>
 
   <notification-toast id="notificationToast" />

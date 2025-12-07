@@ -98,14 +98,92 @@ Page({
   },
 
   onLoad() {
+    // 优先使用新的 getHomeData 云函数
+    this.fetchHomeData();
+    // 向后兼容：如果新接口失败，使用旧接口
     this.fetchBanners();
     this.fetchHotAlbums();
     this.fetchNewAlbums();
   },
 
+  onShow() {
+    // 更新自定义 tabBar 选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({
+        selected: 0,
+      });
+      this.getTabBar().updateTabList();
+    }
+  },
+
+
   onPullDownRefresh() {
+    this.fetchHomeData(true);
     this.fetchHotAlbums(true);
     this.fetchNewAlbums(true);
+  },
+
+  /**
+   * 获取首页数据（新接口）
+   */
+  async fetchHomeData(isRefresh = false) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getHomeData',
+        data: {},
+      });
+
+      const result = res.result || {};
+      if (result.success && result.data) {
+        const { banners, hot_picks, new_releases } = result.data;
+
+        // 处理 banners
+        if (banners && banners.length > 0) {
+          const normalizedBanners = banners.map(banner => ({
+            image: banner.imageUrl || banner.image || DEFAULT_BANNER,
+            title: banner.title || '',
+            link_page: banner.link_page || banner.redirect || '',
+            link_params: banner.link_params || {},
+          }));
+          this.setData({ banners: normalizedBanners });
+        }
+
+        // 处理 hot_picks
+        if (hot_picks && hot_picks.length > 0) {
+          const hotList = hot_picks.map(pick => {
+            const product = pick.product || {};
+            return {
+              ...product,
+              album_id: product._id || product.album_id,
+              cover_url: pick.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+              image: pick.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+            };
+          });
+          this.setData({ hotList });
+        }
+
+        // 处理 new_releases
+        if (new_releases && new_releases.length > 0) {
+          const newList = new_releases.map(release => {
+            const product = release.product || {};
+            return {
+              ...product,
+              album_id: product._id || product.album_id,
+              cover_url: release.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+              image: release.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+            };
+          });
+          this.setData({ newList });
+        }
+      }
+    } catch (e) {
+      console.error('fetchHomeData error', e);
+      // 如果新接口失败，继续使用旧接口（已在 onLoad 中调用）
+    } finally {
+      if (isRefresh) {
+        wx.stopPullDownRefresh();
+      }
+    }
   },
 
   async fetchHotAlbums(isRefresh = false) {

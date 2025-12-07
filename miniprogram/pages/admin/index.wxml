@@ -1,0 +1,34 @@
+<view class="admin-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">后台管理</text>
+  </view>
+
+  <!-- 功能按钮网格 -->
+  <view class="function-grid">
+    <!-- 上传图片 -->
+    <view class="function-item" bindtap="goToUpload">
+      <view class="function-icon">📤</view>
+      <text class="function-label">上传图片</text>
+    </view>
+
+    <!-- 商品管理 -->
+    <view class="function-item" bindtap="goToProductManage">
+      <view class="function-icon">📦</view>
+      <text class="function-label">商品管理</text>
+    </view>
+
+    <!-- 订单管理 -->
+    <view class="function-item" bindtap="goToOrderManage">
+      <view class="function-icon">📋</view>
+      <text class="function-label">订单管理</text>
+    </view>
+
+    <!-- 系统设置 -->
+    <view class="function-item" bindtap="goToSettings">
+      <view class="function-icon">⚙️</view>
+      <text class="function-label">系统设置</text>
+    </view>
+  </view>
+</view>
+

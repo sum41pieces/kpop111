@@ -14,6 +14,9 @@
     "pages/order/detail",
     "pages/order/list",
     "pages/result/index",
+    "pages/admin/index",
+    "pages/admin/upload",
+    "pages/admin/image-manager",
     "pages/admin/login",
     "pages/admin/dashboard",
     "pages/admin/product-list",
@@ -36,6 +39,7 @@
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
+    "custom": true,
     "color": "#808080",
     "selectedColor": "#111111",
     "borderStyle": "black",
@@ -64,6 +68,12 @@
         "text": "我的",
         "iconPath": "images/icons/usercenter.png",
         "selectedIconPath": "images/icons/usercenter-active.png"
+      },
+      {
+        "pagePath": "pages/admin/index",
+        "text": "后台",
+        "iconPath": "images/icons/admin.png",
+        "selectedIconPath": "images/icons/admin-active.png"
       }
     ]
   },

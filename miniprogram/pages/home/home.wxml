@@ -13,7 +13,9 @@
         bindconfirm="onSearchConfirm"
       />
     </view>
-    <notify-bell />
+    <view class="search-bar-right">
+      <notify-bell />
+    </view>
   </view>
 
   <!-- 轮播 Banner -->

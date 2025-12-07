@@ -82,7 +82,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  height: 140rpx; /* 固定高度，确保信息区域完全统一 */
+  height: 240rpx; /* 以两行名称产品为基准，确保完全展示：两行名称(78) + 间距(10) + 两行团名(62) + 间距(12) + 价格(40) + 内边距(32) */
   overflow: hidden;
   position: relative;
   box-sizing: border-box;
@@ -92,25 +92,32 @@
   font-size: 26rpx;
   font-weight: 600;
   color: #111111;
-  line-height: 1.4;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2; /* 最多两行 */
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 8rpx;
+  margin-bottom: 10rpx;
   margin-top: 0;
   word-break: break-word;
-  max-height: 72rpx; /* 限制最大高度为两行 */
+  max-height: 78rpx; /* 两行产品名称的完整高度：26rpx * 1.5 * 2 = 78rpx */
+  min-height: 36rpx; /* 确保至少一行的高度 */
 }
 
 .artist {
   font-size: 22rpx;
   color: #888888;
   margin-bottom: 12rpx;
-  white-space: nowrap;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* 允许最多两行显示团名 */
+  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  word-break: break-word;
+  max-height: 62rpx; /* 两行团名的完整高度：22rpx * 1.4 * 2 = 61.6rpx ≈ 62rpx */
+  min-height: 30rpx; /* 确保至少一行的高度 */
 }
 
 .meta-info {

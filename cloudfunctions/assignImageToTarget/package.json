@@ -1,0 +1,10 @@
+{
+  "name": "assignImageToTarget",
+  "version": "1.0.0",
+  "description": "分配图片到不同用途",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

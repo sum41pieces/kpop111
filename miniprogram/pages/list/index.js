@@ -43,6 +43,13 @@ Page({
   },
 
   onShow() {
+    // 更新自定义 tabBar 选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({
+        selected: 1,
+      });
+      this.getTabBar().updateTabList();
+    }
     // 检查是否有默认分类（从首页轮播图跳转过来）
     const defaultCategory = wx.getStorageSync('defaultCategory');
     if (defaultCategory) {

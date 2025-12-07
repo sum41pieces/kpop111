@@ -3,10 +3,6 @@ Page({
   data: {
     orderList: [],
     loading: false,
-    profileTapCount: 0,
-    adminTapTimer: null,
-    showAdminInput: false,
-    adminCode: '',
     orderCount: 0,
     favoriteCount: 0,
     couponCount: 0,
@@ -15,6 +11,13 @@ Page({
   },
 
   onShow() {
+    // 更新自定义 tabBar 选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({
+        selected: 3,
+      });
+      this.getTabBar().updateTabList();
+    }
     this.fetchOrders();
     this.fetchStats();
   },
@@ -103,77 +106,5 @@ Page({
     wx.navigateTo({
       url: '/pages/order/list?tab=all',
     });
-  },
-
-  handleProfileTap() {
-    let count = this.data.profileTapCount + 1;
-    if (this.data.adminTapTimer) {
-      clearTimeout(this.data.adminTapTimer);
-    }
-    const timer = setTimeout(() => {
-      this.setData({
-        profileTapCount: 0,
-        adminTapTimer: null,
-      });
-    }, 1500);
-    if (count >= 5) {
-      this.setData({
-        showAdminInput: true,
-        profileTapCount: 0,
-      });
-      clearTimeout(timer);
-      return;
-    }
-    this.setData({
-      profileTapCount: count,
-      adminTapTimer: timer,
-    });
-  },
-
-  onAdminCodeInput(e) {
-    this.setData({
-      adminCode: e.detail.value || '',
-    });
-  },
-
-  closeAdminInput() {
-    this.setData({
-      showAdminInput: false,
-      adminCode: '',
-    });
-  },
-
-  async submitAdminCode() {
-    const code = (this.data.adminCode || '').trim();
-    if (!code) {
-      wx.showToast({ title: '请输入暗号', icon: 'none' });
-      return;
-    }
-    try {
-      wx.showLoading({ title: '验证中', mask: true });
-      const res = await wx.cloud.callFunction({
-        name: 'verifyAdminCode',
-        data: { code },
-      });
-      const result = res.result || {};
-      if (result.valid) {
-        wx.setStorageSync('adminMode', true);
-        this.closeAdminInput();
-        wx.hideLoading();
-        wx.navigateTo({
-          url: '/pages/admin/login',
-        });
-      } else {
-        wx.hideLoading();
-        wx.showToast({
-          title: result.message || '暗号无效',
-          icon: 'none',
-        });
-      }
-    } catch (e) {
-      wx.hideLoading();
-      console.error('submitAdminCode error', e);
-      wx.showToast({ title: '验证失败', icon: 'none' });
-    }
   },
 });

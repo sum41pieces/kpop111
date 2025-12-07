@@ -1,0 +1,48 @@
+<view class="upload-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">上传图片</text>
+  </view>
+
+  <!-- 选择图片区域 -->
+  <view class="upload-section">
+    <view class="section-title">选择图片</view>
+    <view class="select-btn-wrapper">
+      <button class="select-btn" bindtap="chooseImage">选择图片</button>
+    </view>
+    
+    <!-- 预览区域 -->
+    <view wx:if="{{selectedImage}}" class="preview-section">
+      <view class="preview-title">图片预览</view>
+      <image class="preview-image" src="{{selectedImage}}" mode="aspectFit"></image>
+      <view class="image-info">
+        <text class="info-text">文件名: {{fileName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 上传按钮区域 -->
+  <view class="upload-section">
+    <view class="section-title">上传操作</view>
+    <button 
+      class="upload-btn" 
+      bindtap="uploadImage"
+      disabled="{{!selectedImage || uploading}}"
+    >
+      {{uploading ? '上传中...' : '上传图片'}}
+    </button>
+  </view>
+
+  <!-- 上传结果提示 -->
+  <view wx:if="{{uploadResult}}" class="result-section">
+    <view class="result-title">上传结果</view>
+    <view class="result-content {{uploadResult.success ? 'success' : 'error'}}">
+      <text class="result-text">{{uploadResult.message}}</text>
+      <view wx:if="{{uploadResult.success && uploadResult.fileID}}" class="file-id">
+        <text class="file-id-label">文件ID:</text>
+        <text class="file-id-value" selectable>{{uploadResult.fileID}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+

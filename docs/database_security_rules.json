@@ -35,6 +35,26 @@
     "favorites": {
       ".read": "auth.uid != null && doc._openid == auth.uid",
       ".write": "auth.uid != null && doc._openid == auth.uid"
+    },
+    "images": {
+      ".read": false,
+      ".write": false
+    },
+    "banners": {
+      ".read": false,
+      ".write": false
+    },
+    "hot_picks": {
+      ".read": false,
+      ".write": false
+    },
+    "new_arrivals": {
+      ".read": false,
+      ".write": false
+    },
+    "products": {
+      ".read": false,
+      ".write": false
     }
   },
   "notes": [
@@ -44,6 +64,11 @@
     "notifications 集合：用户只能读取自己的通知，不能写入（通过云函数发送）",
     "notification_settings 集合：用户只能读写自己的设置",
     "favorites 集合：用户只能读写自己的收藏记录",
+    "images 集合：禁止前端直接读写，只能通过云函数写入（云函数有管理员权限）",
+    "banners 集合：禁止前端直接读写，只能通过云函数写入（云函数有管理员权限）",
+    "hot_picks 集合：禁止前端直接读写，只能通过云函数写入（云函数有管理员权限）",
+    "new_arrivals 集合：禁止前端直接读写，只能通过云函数写入（云函数有管理员权限）",
+    "products 集合：禁止前端直接读写，只能通过云函数写入（云函数有管理员权限）",
     "所有后台管理操作必须通过云函数校验 token"
   ]
 }

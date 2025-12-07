@@ -1,0 +1,10 @@
+{
+  "name": "adminGetHotPicks",
+  "version": "1.0.0",
+  "description": "管理员获取 Hot Picks 数据",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

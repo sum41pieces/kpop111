@@ -8,7 +8,7 @@ const db = cloud.database();
 
 /**
  * getNewAlbums
- * 获取最新上架专辑，缺货自动下沉或标记
+ * 优先从 new_arrivals 集合获取，如果没有则从 albums 集合获取最新上架
  * 入参：{ limit?: number, page?: number }
  */
 exports.main = async (event) => {
@@ -17,6 +17,69 @@ exports.main = async (event) => {
     const pageSize = Number(limit) || 6;
     const skip = (Number(page) - 1) * pageSize;
 
+    // 优先从 new_arrivals 集合获取
+    try {
+      const newArrivalsRes = await db
+        .collection('new_arrivals')
+        .where({ enabled: true })
+        .orderBy('order', 'asc')
+        .orderBy('createdAt', 'desc')
+        .limit(pageSize * 2) // 多取一些，因为可能有些产品不存在
+        .get();
+
+      if (newArrivalsRes.data && newArrivalsRes.data.length > 0) {
+        const newArrivals = newArrivalsRes.data;
+        const result = [];
+
+        for (const arrival of newArrivals) {
+          try {
+            // 获取产品信息
+            const productRes = await db.collection('products').doc(arrival.productId).get();
+            if (!productRes.data || productRes.data.status !== 'published') {
+              continue;
+            }
+
+            let product = productRes.data;
+
+            // 如果 new_arrivals 有 imageRef，使用它；否则使用产品的默认图片
+            if (arrival.imageRef) {
+              try {
+                const imageRes = await db.collection('images').doc(arrival.imageRef).get();
+                if (imageRes.data && !imageRes.data.deleted) {
+                  product.cover_url = imageRes.data.fileID;
+                  product.cover = imageRes.data.fileID;
+                }
+              } catch (e) {
+                console.error('获取图片失败:', e);
+              }
+            }
+
+            // 兼容 albums 集合的字段名
+            if (!product.album_id) {
+              product.album_id = product._id;
+            }
+
+            result.push(product);
+            if (result.length >= pageSize) break;
+          } catch (e) {
+            console.error('获取产品失败:', e);
+            continue;
+          }
+        }
+
+        if (result.length > 0) {
+          return {
+            success: true,
+            data: result,
+            total: result.length,
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('从 new_arrivals 获取失败，回退到 albums:', e);
+    }
+
+    // 回退到原来的逻辑：从 albums 集合获取最新上架
     const albumsRes = await db
       .collection('albums')
       .orderBy('created_at', 'desc')

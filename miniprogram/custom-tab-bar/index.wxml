@@ -1,0 +1,24 @@
+<view class="custom-tab-bar">
+  <view
+    wx:for="{{list}}"
+    wx:key="index"
+    class="tab-bar-item"
+    data-path="{{item.pagePath}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <image
+      class="tab-bar-icon"
+      src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
+      mode="aspectFit"
+      binderror="onImageError"
+      data-index="{{index}}"
+    />
+    <text
+      class="tab-bar-text {{selected === index ? 'tab-bar-text-selected' : ''}}"
+    >
+      {{item.text}}
+    </text>
+  </view>
+</view>
+

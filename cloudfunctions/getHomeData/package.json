@@ -1,0 +1,10 @@
+{
+  "name": "getHomeData",
+  "version": "1.0.0",
+  "description": "获取首页数据（banners, hot_picks, new_releases）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
