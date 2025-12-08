@@ -48,6 +48,11 @@ page {
   background: #fafbff;
 }
 
+.picker {
+  display: flex;
+  align-items: center;
+}
+
 .textarea {
   min-height: 200rpx;
   padding: 20rpx 24rpx;
