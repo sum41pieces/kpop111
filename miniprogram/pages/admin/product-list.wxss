@@ -52,11 +52,16 @@ page {
 }
 
 .category-scroll {
+  width: 100%;
   white-space: nowrap;
   padding: 0 24rpx 16rpx 24rpx;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+.category-container {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
 }
 
 .category-chip {
@@ -72,6 +77,7 @@ page {
   border: 1px solid transparent;
   box-sizing: border-box;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .category-chip.active {

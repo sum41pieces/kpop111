@@ -16,19 +16,21 @@
     <button class="btn primary" bindtap="handleAdd">+ 新建专辑</button>
   </view>
 
-  <scroll-view class="category-scroll" scroll-x enable-flex>
-    <view
-      class="category-chip {{category === '' ? 'active' : ''}}"
-      data-value=""
-      bindtap="switchCategory"
-    >全部</view>
-    <block wx:for="{{categories}}" wx:key="value">
+  <scroll-view class="category-scroll" scroll-x>
+    <view class="category-container">
       <view
-        class="category-chip {{category === item.value ? 'active' : ''}}"
-        data-value="{{item.value}}"
+        class="category-chip {{category === '' ? 'active' : ''}}"
+        data-value=""
         bindtap="switchCategory"
-      >{{item.label}}</view>
-    </block>
+      >全部</view>
+      <block wx:for="{{categories}}" wx:key="value">
+        <view
+          class="category-chip {{category === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="switchCategory"
+        >{{item.label}}</view>
+      </block>
+    </view>
   </scroll-view>
 
   <view wx:if="{{!list.length && !loading}}" class="empty-box">
