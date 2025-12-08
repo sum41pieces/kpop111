@@ -9,8 +9,9 @@ const db = cloud.database();
 
 // 管理员权限验证（内联，避免模块引用问题）
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-function requireAdmin(context) {
-  const wxContext = context || {};
+function requireAdmin() {
+  // 使用 cloud.getWXContext() 获取 openid（正确方式）
+  const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
   if (!openid || openid !== ADMIN_OPENID) {
     const error = new Error('无权限访问：需要管理员权限');
@@ -30,7 +31,7 @@ function requireAdmin(context) {
 exports.main = async (event, context) => {
   try {
     // 验证管理员权限
-    requireAdmin(context);
+    requireAdmin();
 
     // 获取所有 banners（管理员可以看到所有，包括未启用的）
     const res = await db.collection('banners')

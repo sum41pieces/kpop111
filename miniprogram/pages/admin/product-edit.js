@@ -1,73 +1,84 @@
 const { callFunction } = require('../../utils/request');
-const { isAdminAuthed } = require('../../utils/auth');
+const { checkIsAdmin } = require('../../utils/admin');
 
 const CATEGORY_OPTIONS = [
-  { label: '韩专', value: 'kr' },
-  { label: '日专', value: 'jp' },
-  { label: '限定', value: 'limited' },
-  { label: '周边', value: 'merch' },
+  { label: '专辑', value: '专辑' },
+  { label: '周边', value: '周边' },
+  { label: 'K-Pop', value: 'K-Pop' },
 ];
 
 Page({
   data: {
     mode: 'create',
-    albumId: '',
+    productId: '',
     form: {
       title: '',
-      artist: '',
-      category: 'kr',
-      cover_url: '',
-      price: '',
-      stock: '',
+      subtitle: '',
       description: '',
-      status: 'online',
+      categories: [],
+      tags: [],
+      price: '',  // 单位：元（前端显示）
+      cost: '',
+      stock: '',
+      is_presale: false,
+      presale_date: '',
+      published: false,
     },
     categoryOptions: CATEGORY_OPTIONS,
-    categoryIndex: 0,
+    selectedCategories: [],
     saving: false,
   },
 
   onLoad(options = {}) {
-    if (!isAdminAuthed()) {
-      wx.redirectTo({ url: '/pages/admin/login' });
+    if (!checkIsAdmin()) {
+      wx.showToast({
+        title: '无权限访问',
+        icon: 'none',
+      });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/home/home' });
+      }, 1500);
       return;
     }
-    const { albumId, mode = 'create' } = options;
+    const { productId, mode = 'create' } = options;
     this.setData({
       mode,
-      albumId: albumId || '',
+      productId: productId || '',
     });
-    if (albumId) {
-      wx.setNavigationBarTitle({ title: '编辑专辑' });
-      this.fetchDetail(albumId);
+    if (productId) {
+      wx.setNavigationBarTitle({ title: '编辑商品' });
+      this.fetchDetail(productId);
     } else {
-      wx.setNavigationBarTitle({ title: '新建专辑' });
+      wx.setNavigationBarTitle({ title: '新建商品' });
     }
   },
 
-  async fetchDetail(albumId) {
+  async fetchDetail(productId) {
     try {
       wx.showLoading({ title: '加载中', mask: true });
-      const res = await callFunction('getAlbumDetail', { album_id: albumId });
+      const res = await callFunction('public_getProduct', { productId });
       wx.hideLoading();
-      if (!res.success || !res.data) {
+      if (!res.success || !res.product) {
         wx.showToast({ title: '获取失败', icon: 'none' });
         return;
       }
+      const product = res.product;
       const form = {
-        title: res.data.title || '',
-        artist: res.data.artist || '',
-        category: res.data.category || 'kr',
-        cover_url: res.data.cover_url || res.data.cover || '',
-        price: String(res.data.price || ''),
-        stock: String(res.data.stock || ''),
-        description: res.data.description || '',
-        status: res.data.status || 'online',
+        title: product.title || '',
+        subtitle: product.subtitle || '',
+        description: product.description || '',
+        categories: product.categories || [],
+        tags: product.tags || [],
+        price: product.price ? String(product.price / 100) : '', // 分转元
+        cost: product.cost ? String(product.cost / 100) : '',
+        stock: String(product.stock || ''),
+        is_presale: product.is_presale || false,
+        presale_date: product.presale_date || '',
+        published: product.published || false,
       };
-      const index = CATEGORY_OPTIONS.findIndex((item) => item.value === form.category);
       this.setData({
         form,
-        categoryIndex: index >= 0 ? index : 0,
+        selectedCategories: form.categories,
       });
     } catch (error) {
       wx.hideLoading();
@@ -86,18 +97,18 @@ Page({
   },
 
   onCategoryChange(e) {
+    // 多选分类（简化版，先支持单选）
     const index = Number(e.detail.value || 0);
     const category = this.data.categoryOptions[index].value;
     this.setData({
-      categoryIndex: index,
-      'form.category': category,
+      'form.categories': [category],
+      selectedCategories: [category],
     });
   },
 
-  onStatusChange(e) {
-    const status = e.detail.value ? 'online' : 'offline';
+  onPublishedChange(e) {
     this.setData({
-      'form.status': status,
+      'form.published': e.detail.value,
     });
   },
 
@@ -110,15 +121,26 @@ Page({
       });
       const filePath = chooseRes.tempFilePaths[0];
       wx.showLoading({ title: '上传中', mask: true });
-      const cloudPath = `album_covers/${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
+      
+      // 上传到云存储
+      const productId = this.data.productId || 'temp';
+      const cloudPath = `products/${productId}/${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
       const uploadRes = await wx.cloud.uploadFile({
         cloudPath,
         filePath,
       });
       wx.hideLoading();
+
+      // 更新 images 数组（Sprint 1 简化版：只支持单张封面图）
+      const images = [{
+        fileID: uploadRes.fileID,
+        type: 'cover',
+        order: 0,
+      }];
       this.setData({
-        'form.cover_url': uploadRes.fileID,
+        'form.images': images,
       });
+      wx.showToast({ title: '上传成功', icon: 'success' });
     } catch (error) {
       wx.hideLoading();
       console.error('chooseCover error', error);
@@ -127,17 +149,9 @@ Page({
   },
 
   validate() {
-    const { title, artist, cover_url, price, stock } = this.data.form;
-    if (!title.trim()) {
-      wx.showToast({ title: '请输入专辑名称', icon: 'none' });
-      return false;
-    }
-    if (!artist.trim()) {
-      wx.showToast({ title: '请输入艺人', icon: 'none' });
-      return false;
-    }
-    if (!cover_url) {
-      wx.showToast({ title: '请上传封面', icon: 'none' });
+    const { title, price, stock } = this.data.form;
+    if (!title || !title.trim()) {
+      wx.showToast({ title: '请输入商品标题', icon: 'none' });
       return false;
     }
     if (price === '' || Number(price) < 0) {
@@ -154,21 +168,45 @@ Page({
   async submit() {
     if (this.data.saving) return;
     if (!this.validate()) return;
-    const payload = {
-      ...this.data.form,
-      price: Number(this.data.form.price),
-      stock: Number(this.data.form.stock),
-    };
+
     try {
       this.setData({ saving: true });
-      const funcName = this.data.albumId ? 'updateProduct' : 'addProduct';
-      const data = this.data.albumId
-        ? { album_id: this.data.albumId, ...payload }
-        : payload;
-      const res = await callFunction(funcName, data, { loading: true, loadingText: '保存中' });
+
+      // 构建商品数据（符合新Schema）
+      const productData = {
+        title: this.data.form.title.trim(),
+        subtitle: this.data.form.subtitle || '',
+        description: this.data.form.description || '',
+        categories: this.data.form.categories || [],
+        tags: this.data.form.tags || [],
+        price: Math.round(Number(this.data.form.price) * 100), // 元转分
+        cost: this.data.form.cost ? Math.round(Number(this.data.form.cost) * 100) : 0,
+        stock: Number(this.data.form.stock) || 0,
+        is_presale: this.data.form.is_presale || false,
+        presale_date: this.data.form.presale_date || null,
+        images: this.data.form.images || [],
+        sku: [],
+        published: this.data.form.published || false,
+      };
+
+      let res;
+      if (this.data.productId) {
+        // 更新商品
+        res = await callFunction('admin_updateProduct', {
+          productId: this.data.productId,
+          productData: productData,
+        }, { loading: true, loadingText: '保存中' });
+      } else {
+        // 创建商品
+        res = await callFunction('admin_createProduct', {
+          productData: productData,
+        }, { loading: true, loadingText: '保存中' });
+      }
+
       if (!res.success) {
         throw new Error(res.message || '保存失败');
       }
+
       wx.showToast({ title: '保存成功', icon: 'success' });
       setTimeout(() => {
         wx.navigateBack();

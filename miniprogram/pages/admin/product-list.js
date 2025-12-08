@@ -1,12 +1,12 @@
 const { callFunction } = require('../../utils/request');
 const { formatDate } = require('../../utils/common');
-const { isAdminAuthed } = require('../../utils/auth');
+const { checkIsAdmin } = require('../../utils/admin');
 
 const CATEGORY_MAP = [
-  { label: '韩专', value: 'kr' },
-  { label: '日专', value: 'jp' },
-  { label: '限定', value: 'limited' },
-  { label: '周边', value: 'merch' },
+  { label: '全部', value: '' },
+  { label: '专辑', value: '专辑' },
+  { label: '周边', value: '周边' },
+  { label: 'K-Pop', value: 'K-Pop' },
 ];
 
 Page({
@@ -24,7 +24,7 @@ Page({
   },
 
   onLoad() {
-    this.ensureAuth();
+    this.checkAdminPermission();
     this.fetchList(true);
   },
 
@@ -42,9 +42,15 @@ Page({
     this.fetchList(false);
   },
 
-  ensureAuth() {
-    if (!isAdminAuthed()) {
-      wx.redirectTo({ url: '/pages/admin/login' });
+  checkAdminPermission() {
+    if (!checkIsAdmin()) {
+      wx.showToast({
+        title: '无权限访问',
+        icon: 'none',
+      });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/home/home' });
+      }, 1500);
     }
   },
 
@@ -72,23 +78,8 @@ Page({
       this.fetchList(true);
       return;
     }
-    try {
-      wx.showLoading({ title: '搜索中', mask: true });
-      const res = await callFunction('searchAlbums', { keyword });
-      const data = res.data || [];
-      const merged = await this.attachRealtime(data);
-      this.setData({
-        list: this.decorateList(merged),
-        hasMore: false,
-        total: data.length,
-        loading: false,
-      });
-    } catch (error) {
-      console.error('handleSearch error', error);
-      wx.showToast({ title: '搜索失败', icon: 'none' });
-    } finally {
-      wx.hideLoading();
-    }
+    // 搜索也走 fetchList，通过 filters.keyword 传递
+    this.fetchList(true);
   },
 
   async fetchList(refresh = false) {
@@ -99,32 +90,44 @@ Page({
       if (refresh) {
         this.setData({ loading: true });
       }
-      const res = await callFunction('getAlbumList', {
-        page: this.data.page,
+
+      const filters = {};
+      if (this.data.keyword) {
+        filters.keyword = this.data.keyword.trim();
+      }
+      if (this.data.category) {
+        filters.category = this.data.category;
+      }
+
+      const res = await callFunction('admin_listProducts', {
+        page: refresh ? 1 : this.data.page,
         pageSize: this.data.pageSize,
-        category: this.data.category || undefined,
+        filters: filters,
       });
+
       if (!res.success) {
         throw new Error(res.message || '加载失败');
       }
-      const data = res.data || [];
-      const merged = refresh ? data : this.data.list.concat(data);
-      const decorated = await this.attachRealtime(merged);
-      const finalList = this.decorateList(decorated);
-      const total = res.total || finalList.length;
-      const nextPage = this.data.page + 1;
-      const hasMore = finalList.length < total;
+
+      const products = res.products || [];
+      const total = res.total || 0;
+      const currentPage = refresh ? 1 : this.data.page;
+      const nextPage = currentPage + 1;
+      const hasMore = products.length < total;
+
+      const list = refresh ? products : this.data.list.concat(products);
+      const decorated = this.decorateList(list);
 
       this.setData({
-        list: finalList,
+        list: decorated,
         total,
         hasMore,
-        page: refresh ? 2 : nextPage,
+        page: nextPage,
         loading: false,
       });
     } catch (error) {
       console.error('fetchList error', error);
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -142,42 +145,26 @@ Page({
     return true;
   },
 
-  async attachRealtime(list) {
-    const ids = list
-      .map((item) => item.album_id || item._id || item.id)
-      .filter(Boolean);
-    if (!ids.length) {
-      return list;
-    }
-    try {
-      const res = await callFunction('getAlbumRealtimeData', {
-        albumIds: ids,
-      });
-      if (!res.success || !Array.isArray(res.data)) {
-        return list;
-      }
-      const map = {};
-      res.data.forEach((entry) => {
-        map[entry.album_id] = entry;
-      });
-      return list.map((item) => {
-        const id = item.album_id || item._id || item.id;
-        return {
-          ...item,
-          realtime: map[id] || {},
-        };
-      });
-    } catch (error) {
-      console.warn('attachRealtime error', error);
-      return list;
-    }
-  },
-
   decorateList(list) {
-    return list.map((item) => ({
-      ...item,
-      created_display: item.created_at ? formatDate(item.created_at) : '',
-    }));
+    return list.map((item) => {
+      // 获取封面图（优先使用 images[0]）
+      const coverImage = item.images && item.images.length > 0
+        ? item.images.find(img => img.type === 'cover') || item.images[0]
+        : null;
+      const coverUrl = coverImage ? coverImage.fileID : this.data.defaultCover;
+
+      return {
+        ...item,
+        cover_url: coverUrl,
+        title: item.title || '',
+        subtitle: item.subtitle || '',
+        price: item.price ? (item.price / 100).toFixed(2) : '0.00', // 价格单位：分转元
+        stock: item.stock || 0,
+        category: item.categories && item.categories.length > 0 ? item.categories[0] : '',
+        status: item.published ? 'online' : 'offline',
+        created_display: item.created_at ? formatDate(item.created_at) : '',
+      };
+    });
   },
 
   loadMore() {
@@ -194,42 +181,49 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({
-      url: `/pages/admin/product-edit?albumId=${id}`,
+      url: `/pages/admin/product-edit?productId=${id}`,
     });
   },
 
-  async viewRealtime(e) {
+  async togglePublished(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
+
+    const product = this.data.list.find(item => item._id === id);
+    if (!product) return;
+
+    const newPublished = !product.published;
     try {
-      wx.showLoading({ title: '刷新中', mask: true });
-      const res = await callFunction('getAlbumRealtimeData', {
-        albumIds: [id],
+      wx.showLoading({ title: '更新中', mask: true });
+      const res = await callFunction('admin_updateProduct', {
+        productId: id,
+        productData: {
+          published: newPublished,
+        },
       });
       wx.hideLoading();
-      if (!res.success || !res.data || !res.data.length) {
-        wx.showToast({ title: '刷新失败', icon: 'none' });
-        return;
+
+      if (!res.success) {
+        throw new Error(res.message || '更新失败');
       }
-      const { stock = 0, sales = 0 } = res.data[0];
+
       wx.showToast({
-        title: `库存 ${stock} / 销量 ${sales}`,
-        icon: 'none',
+        title: newPublished ? '已上架' : '已下架',
+        icon: 'success',
       });
+
+      // 更新列表
       const list = this.data.list.map((item) => {
-        if ((item.album_id || item._id) === id) {
-          return {
-            ...item,
-            realtime: { stock, sales },
-          };
+        if (item._id === id) {
+          return { ...item, published: newPublished, status: newPublished ? 'online' : 'offline' };
         }
         return item;
       });
       this.setData({ list });
     } catch (error) {
       wx.hideLoading();
-      console.error('viewRealtime error', error);
-      wx.showToast({ title: '刷新失败', icon: 'none' });
+      console.error('togglePublished error', error);
+      wx.showToast({ title: error.message || '更新失败', icon: 'none' });
     }
   },
 });

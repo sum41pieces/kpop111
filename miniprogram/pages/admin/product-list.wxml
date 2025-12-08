@@ -36,19 +36,19 @@
   </view>
 
   <view class="card-list">
-    <block wx:for="{{list}}" wx:key="album_id">
+    <block wx:for="{{list}}" wx:key="_id">
       <view class="card">
-        <image class="cover" mode="aspectFill" src="{{item.cover_url || item.cover || defaultCover}}" />
+        <image class="cover" mode="aspectFill" src="{{item.cover_url || defaultCover}}" />
         <view class="content">
           <view class="title-row">
             <text class="title">{{item.title}}</text>
             <text class="status {{item.status}}">{{item.status === 'online' ? '上架中' : '已下架'}}</text>
           </view>
-          <view class="artist">{{item.artist}}</view>
+          <view class="subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
           <view class="info-row">
             <view>
-              <text class="label">编号</text>
-              <text class="value">{{item.album_id || item._id}}</text>
+              <text class="label">ID</text>
+              <text class="value">{{item._id}}</text>
             </view>
             <view>
               <text class="label">价格</text>
@@ -58,11 +58,7 @@
           <view class="info-row">
             <view>
               <text class="label">库存</text>
-              <text class="value">{{item.realtime.stock || item.stock || 0}}</text>
-            </view>
-            <view>
-              <text class="label">销量</text>
-              <text class="value">{{item.realtime.sales || 0}}</text>
+              <text class="value">{{item.stock || 0}}</text>
             </view>
             <view>
               <text class="label">分类</text>
@@ -71,8 +67,10 @@
           </view>
           <view class="time">创建时间：{{item.created_display}}</view>
           <view class="actions">
-            <button class="btn ghost" size="mini" data-id="{{item.album_id || item._id}}" bindtap="openEdit">编辑</button>
-            <button class="btn" size="mini" data-id="{{item.album_id || item._id}}" bindtap="viewRealtime">刷新实时</button>
+            <button class="btn ghost" size="mini" data-id="{{item._id}}" bindtap="openEdit">编辑</button>
+            <button class="btn" size="mini" data-id="{{item._id}}" bindtap="togglePublished">
+              {{item.published ? '下架' : '上架'}}
+            </button>
           </view>
         </view>
       </view>

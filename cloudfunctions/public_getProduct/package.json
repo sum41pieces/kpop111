@@ -1,0 +1,10 @@
+{
+  "name": "public_getProduct",
+  "version": "1.0.0",
+  "description": "公开获取商品详情",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

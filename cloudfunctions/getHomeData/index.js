@@ -87,10 +87,19 @@ exports.main = async (event) => {
       };
     }).filter(release => release.product !== null); // 过滤掉产品不存在的
 
+    // 确保 banners 数据格式正确
+    const banners = (bannersRes.data || []).map(banner => ({
+      ...banner,
+      imageUrl: banner.imageUrl || banner.image || '', // 确保有 imageUrl 字段
+    }));
+
+    console.log('getHomeData banners count:', banners.length);
+    console.log('getHomeData banners sample:', banners[0]);
+
     return {
       success: true,
       data: {
-        banners: bannersRes.data || [],
+        banners: banners,
         hot_picks: hotPicksWithProducts,
         new_releases: newReleasesWithProducts,
       },

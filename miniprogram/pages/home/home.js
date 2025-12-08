@@ -98,10 +98,10 @@ Page({
   },
 
   onLoad() {
-    // 优先使用新的 getHomeData 云函数
+    // 优先使用新的 getHomeData 云函数（包含 banners, hot_picks, new_releases）
     this.fetchHomeData();
     // 向后兼容：如果新接口失败，使用旧接口
-    this.fetchBanners();
+    // this.fetchBanners(); // 已由 fetchHomeData 处理，不再需要
     this.fetchHotAlbums();
     this.fetchNewAlbums();
   },
@@ -137,48 +137,49 @@ Page({
       if (result.success && result.data) {
         const { banners, hot_picks, new_releases } = result.data;
 
-        // 处理 banners
-        if (banners && banners.length > 0) {
-          const normalizedBanners = banners.map(banner => ({
-            image: banner.imageUrl || banner.image || DEFAULT_BANNER,
-            title: banner.title || '',
-            link_page: banner.link_page || banner.redirect || '',
-            link_params: banner.link_params || {},
-          }));
-          this.setData({ banners: normalizedBanners });
-        }
+        // 处理 banners（即使为空也要设置，避免显示旧数据）
+        const normalizedBanners = (banners || []).map(banner => ({
+          image: banner.imageUrl || banner.image || DEFAULT_BANNER,
+          title: banner.title || '',
+          link_page: banner.link_page || banner.redirect || '',
+          link_params: banner.link_params || {},
+        }));
+        this.setData({ banners: normalizedBanners });
 
-        // 处理 hot_picks
-        if (hot_picks && hot_picks.length > 0) {
-          const hotList = hot_picks.map(pick => {
-            const product = pick.product || {};
-            return {
-              ...product,
-              album_id: product._id || product.album_id,
-              cover_url: pick.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
-              image: pick.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
-            };
-          });
-          this.setData({ hotList });
-        }
+        // 处理 hot_picks（即使为空也要设置）
+        const hotList = (hot_picks || []).map(pick => {
+          const product = pick.product || {};
+          return {
+            ...product,
+            album_id: product._id || product.album_id,
+            cover_url: pick.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+            image: pick.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+          };
+        });
+        this.setData({ hotList });
 
-        // 处理 new_releases
-        if (new_releases && new_releases.length > 0) {
-          const newList = new_releases.map(release => {
-            const product = release.product || {};
-            return {
-              ...product,
-              album_id: product._id || product.album_id,
-              cover_url: release.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
-              image: release.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
-            };
-          });
-          this.setData({ newList });
-        }
+        // 处理 new_releases（即使为空也要设置）
+        const newList = (new_releases || []).map(release => {
+          const product = release.product || {};
+          return {
+            ...product,
+            album_id: product._id || product.album_id,
+            cover_url: release.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+            image: release.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+          };
+        });
+        this.setData({ newList });
       }
     } catch (e) {
       console.error('fetchHomeData error', e);
-      // 如果新接口失败，继续使用旧接口（已在 onLoad 中调用）
+      // 如果新接口失败，使用默认数据
+      const localPaths = await readLocalBannerPaths();
+      const localList = buildLocalBannerList(localPaths);
+      this.setData({
+        banners: normalizeBanners([], localList),
+        hotList: [],
+        newList: [],
+      });
     } finally {
       if (isRefresh) {
         wx.stopPullDownRefresh();

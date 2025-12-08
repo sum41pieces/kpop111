@@ -1,6 +1,19 @@
 // cloudfunctions/assignImageToTarget/index.js
 const cloud = require('wx-server-sdk');
-const requireAdmin = require('../common/adminCheck').requireAdmin;
+
+// 内联管理员权限验证（避免跨目录模块引用问题）
+const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
+function requireAdmin() {
+  // 使用 cloud.getWXContext() 获取 openid（正确方式）
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
+  if (!openid || openid !== ADMIN_OPENID) {
+    const error = new Error("Not admin");
+    error.code = 401;
+    throw error;
+  }
+  return { isAdmin: true, openid };
+}
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -16,7 +29,7 @@ const db = cloud.database();
 exports.main = async (event, context) => {
   try {
     // 验证管理员权限
-    const adminCheck = requireAdmin(context);
+    const adminCheck = requireAdmin();
 
     const { imageId, target, options = {} } = event || {};
 
