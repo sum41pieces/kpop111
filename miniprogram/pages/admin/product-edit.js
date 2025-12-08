@@ -33,23 +33,8 @@ Page({
     categoryIndex: 0, // picker的value
     categoryLabel: '请选择分类', // picker显示的文本
     saving: false,
-  },
-
-  normalizeImages(images = []) {
-    if (!Array.isArray(images)) return [];
-    const cover = images.find(img => img && img.type === 'cover');
-    if (!cover) return images;
-    const rest = images.filter(img => img && img !== cover);
-    return [cover, ...rest];
-  },
-
-  normalizeImages(images = []) {
-    if (!Array.isArray(images)) return [];
-    // 让 cover 在最前，其余顺序保持
-    const cover = images.find(img => img && img.type === 'cover');
-    if (!cover) return images;
-    const rest = images.filter(img => img && img !== cover);
-    return [cover, ...rest];
+    coverImages: [],
+    detailImages: [],
   },
 
   onLoad(options = {}) {
@@ -86,6 +71,8 @@ Page({
         return;
       }
       const product = res.product;
+      const normalizedImages = this.normalizeImages(product.images || []);
+      const { coverImages, detailImages } = this.splitImages(normalizedImages);
       const form = {
         title: product.title || '',
         subtitle: product.subtitle || '',
@@ -98,7 +85,7 @@ Page({
         is_presale: product.is_presale || false,
         presale_date: product.presale_date || '',
         published: product.published || false,
-        images: this.normalizeImages(product.images || []),
+        images: normalizedImages,
       };
       // 计算分类索引和标签
       const categoryIndex = form.categories.length > 0
@@ -113,6 +100,8 @@ Page({
         selectedCategories: form.categories,
         categoryIndex: categoryIndex >= 0 ? categoryIndex : 0,
         categoryLabel: categoryLabel,
+        coverImages,
+        detailImages,
       });
     } catch (error) {
       wx.hideLoading();
@@ -149,44 +138,60 @@ Page({
     });
   },
 
-  async chooseCover() {
-    try {
-      const chooseRes = await wx.chooseImage({
-        count: 1,
-        sizeType: ['compressed'],
-        sourceType: ['album', 'camera'],
-      });
-      const filePath = chooseRes.tempFilePaths[0];
-      wx.showLoading({ title: '上传中', mask: true });
-      
-      // 上传到云存储
-      const productId = this.data.productId || 'temp';
-      const cloudPath = `products/${productId}/${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
-      const uploadRes = await wx.cloud.uploadFile({
-        cloudPath,
-        filePath,
-      });
-      wx.hideLoading();
+  normalizeImages(images = []) {
+    if (!Array.isArray(images)) return [];
+    return images
+      .filter(img => img && (img.fileID || img.fileId))
+      .map((img, idx) => ({
+        fileID: img.fileID || img.fileId,
+        type: img.type === 'cover' ? 'cover' : 'detail',
+        order: img.order !== undefined ? img.order : idx,
+        createdAt: img.createdAt || Date.now(),
+      }))
+      .sort((a, b) => a.order - b.order);
+  },
 
-      // 更新 images 数组（Sprint 1 简化版：只支持单张封面图）
-      const images = [{
-        fileID: uploadRes.fileID,
-        type: 'cover',
-        order: 0,
-      }];
-      this.setData({
-        'form.images': images,
-      });
-      wx.showToast({ title: '上传成功', icon: 'success' });
-    } catch (error) {
-      wx.hideLoading();
-      console.error('chooseCover error', error);
-      wx.showToast({ title: '上传失败', icon: 'none' });
+  splitImages(images = []) {
+    const coverImages = images.filter(i => i.type === 'cover');
+    const detailImages = images.filter(i => i.type !== 'cover');
+    return { coverImages, detailImages };
+  },
+
+  onCoverChange(e) {
+    const { images = [], action, fileID } = e.detail || {};
+    if (action === 'delete' && this.data.productId && fileID) {
+      this.safeDeleteProductImage(fileID);
+    }
+    this.setData({ coverImages: images });
+  },
+
+  onCoverOnlyChange(e) {
+    const fileID = e.detail;
+    if (fileID) {
+      this.setData({ coverImages: [{ fileID, type: 'cover', order: 0, createdAt: Date.now() }] });
+    }
+  },
+
+  onDetailImagesChange(e) {
+    const { images = [], action, fileID } = e.detail || {};
+    if (action === 'delete' && this.data.productId && fileID) {
+      this.safeDeleteProductImage(fileID);
+    }
+    this.setData({ detailImages: images });
+  },
+
+  onDetailImagesSort(e) {
+    const images = e.detail.images || [];
+    this.setData({ detailImages: images });
+    if (this.data.productId) {
+      const payload = this.mergeImages(images);
+      this.safeSortImages(payload);
     }
   },
 
   validate() {
     const { title, price, stock } = this.data.form;
+    const hasCover = (this.data.coverImages || []).length === 1;
     if (!title || !title.trim()) {
       wx.showToast({ title: '请输入商品标题', icon: 'none' });
       return false;
@@ -197,6 +202,10 @@ Page({
     }
     if (stock === '' || Number(stock) < 0) {
       wx.showToast({ title: '请填写正确库存', icon: 'none' });
+      return false;
+    }
+    if (!hasCover) {
+      wx.showToast({ title: '请上传封面图', icon: 'none' });
       return false;
     }
     return true;
@@ -210,6 +219,7 @@ Page({
       this.setData({ saving: true });
 
       // 构建商品数据（符合新Schema）
+      const imagesCombined = this.mergeImages();
       const productData = {
         title: this.data.form.title.trim(),
         subtitle: this.data.form.subtitle || '',
@@ -221,7 +231,7 @@ Page({
         stock: Number(this.data.form.stock) || 0,
         is_presale: this.data.form.is_presale || false,
         presale_date: this.data.form.presale_date || null,
-        images: this.data.form.images || [],
+        images: imagesCombined,
         sku: [],
         published: this.data.form.published || false,
       };
@@ -244,6 +254,13 @@ Page({
         throw new Error(res.message || '保存失败');
       }
 
+      // 新建成功后补充 markUsed
+      if (!this.data.productId && res.id) {
+        await this.markAllUsed(res.id, imagesCombined);
+      } else if (this.data.productId) {
+        await this.markAllUsed(this.data.productId, imagesCombined);
+      }
+
       wx.showToast({ title: '保存成功', icon: 'success' });
       setTimeout(() => {
         wx.navigateBack();
@@ -253,6 +270,60 @@ Page({
       wx.showToast({ title: error.message || '保存失败', icon: 'none' });
     } finally {
       this.setData({ saving: false });
+    }
+  },
+
+  mergeImages(detailOverride) {
+    const cover = (this.data.coverImages || []).slice(0, 1).map((item) => ({
+      fileID: item.fileID,
+      type: 'cover',
+      order: 0,
+      createdAt: item.createdAt || Date.now(),
+    }));
+    const sourceDetails = detailOverride || this.data.detailImages || [];
+    const details = sourceDetails.map((item, index) => ({
+      fileID: item.fileID,
+      type: 'detail',
+      order: item.order !== undefined ? item.order : index,
+      createdAt: item.createdAt || Date.now(),
+    }));
+    const merged = cover.concat(details.map((item, idx) => ({ ...item, order: idx + cover.length })));
+    return merged;
+  },
+
+  async markAllUsed(productId, images = []) {
+    const tasks = images.map(img => callFunction('image_markUsed', {
+      fileId: img.fileID,
+      type: 'products',
+      id: productId,
+    }));
+    try {
+      await Promise.all(tasks);
+    } catch (err) {
+      console.warn('markAllUsed warn', err);
+    }
+  },
+
+  async safeDeleteProductImage(fileID) {
+    try {
+      await callFunction('admin_deleteProductImage', {
+        productId: this.data.productId,
+        fileID,
+        deleteFromStorage: false,
+      });
+    } catch (err) {
+      console.warn('safeDeleteProductImage warn', err);
+    }
+  },
+
+  async safeSortImages(images) {
+    try {
+      await callFunction('admin_sortProductImages', {
+        productId: this.data.productId,
+        images,
+      });
+    } catch (err) {
+      console.warn('safeSortImages warn', err);
     }
   },
 

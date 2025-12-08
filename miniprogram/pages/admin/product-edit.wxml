@@ -19,12 +19,14 @@
 
   <view class="section">
     <view class="section-title">封面图片</view>
-    <view class="upload-box" bindtap="chooseCover">
-      <image wx:if="{{form.images && form.images.length > 0}}" class="preview" mode="aspectFill" src="{{form.images[0].fileID}}" />
-      <view wx:else class="placeholder">
-        <text>点击选择封面</text>
-      </view>
-    </view>
+    <image-picker
+      mode="cover"
+      module="products"
+      bizId="{{productId}}"
+      value="{{coverImages}}"
+      bind:change="onCoverChange"
+      bind:coverchange="onCoverOnlyChange"
+    />
   </view>
 
   <view class="section">
@@ -56,6 +58,18 @@
   <view class="section">
     <view class="section-title">商品描述</view>
     <textarea class="textarea" placeholder="请输入详细介绍" value="{{form.description}}" bindinput="onInput" data-field="description"></textarea>
+  </view>
+
+  <view class="section">
+    <view class="section-title">商品图片</view>
+    <image-picker
+      mode="detail"
+      module="products"
+      bizId="{{productId}}"
+      value="{{detailImages}}"
+      bind:change="onDetailImagesChange"
+      bind:sort="onDetailImagesSort"
+    />
   </view>
 
   <view class="bottom-bar">

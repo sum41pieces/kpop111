@@ -10,6 +10,19 @@ cloud.init({
 const db = cloud.database();
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
+function normalizeImages(images = [], nowTs) {
+  if (!Array.isArray(images)) return [];
+  return images
+    .filter(img => img && img.fileID)
+    .map((img, index) => ({
+      fileID: img.fileID,
+      type: img.type === 'cover' ? 'cover' : 'detail',
+      order: img.order !== undefined ? Number(img.order) : index,
+      createdAt: img.createdAt || nowTs || Date.now(),
+    }))
+    .sort((a, b) => a.order - b.order);
+}
+
 /**
  * 验证管理员权限
  */
@@ -85,6 +98,7 @@ exports.main = async (event) => {
 
     // 构建商品数据
     const now = new Date();
+    const nowTs = now.getTime();
     const product = {
       title: productData.title.trim(),
       subtitle: productData.subtitle || '',
@@ -96,7 +110,7 @@ exports.main = async (event) => {
       stock: productData.stock !== undefined ? Number(productData.stock) || 0 : 0,
       is_presale: Boolean(productData.is_presale),
       presale_date: productData.presale_date || null,
-      images: Array.isArray(productData.images) ? productData.images : [],
+      images: normalizeImages(productData.images, nowTs),
       sku: Array.isArray(productData.sku) ? productData.sku : [],
       created_at: now,
       updated_at: now,

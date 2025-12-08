@@ -1,0 +1,20 @@
+<view class="image-picker">
+  <view class="images">
+    <block wx:for="{{list}}" wx:key="fileID">
+      <view class="image-item">
+        <image class="thumb" mode="aspectFill" src="{{item.fileID}}" />
+        <view class="actions">
+          <button class="act-btn" size="mini" bindtap="handleReplace" data-fileid="{{item.fileID}}">替换</button>
+          <button class="act-btn warn" size="mini" bindtap="handleDelete" data-fileid="{{item.fileID}}">删除</button>
+        </view>
+        <view wx:if="{{mode === 'detail'}}" class="sort-actions">
+          <button class="act-btn" size="mini" bindtap="moveUp" data-index="{{index}}">上移</button>
+          <button class="act-btn" size="mini" bindtap="moveDown" data-index="{{index}}">下移</button>
+        </view>
+      </view>
+    </block>
+    <button class="upload-btn" bindtap="handleAdd">+ 上传{{mode === 'cover' ? '封面' : '图片'}}</button>
+    <button class="upload-btn ghost" bindtap="handleSelectCenter">从图片中心选择</button>
+  </view>
+</view>
+

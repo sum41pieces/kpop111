@@ -10,6 +10,19 @@ cloud.init({
 const db = cloud.database();
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
+function normalizeImages(images = []) {
+  if (!Array.isArray(images)) return [];
+  return images
+    .filter(img => img && img.fileID)
+    .map((img, index) => ({
+      fileID: img.fileID,
+      type: img.type === 'cover' ? 'cover' : 'detail',
+      order: img.order !== undefined ? Number(img.order) : index,
+      createdAt: img.createdAt || Date.now(),
+    }))
+    .sort((a, b) => a.order - b.order);
+}
+
 /**
  * 验证管理员权限
  */
@@ -120,7 +133,7 @@ exports.main = async (event) => {
       updateData.presale_date = productData.presale_date || null;
     }
     if (productData.images !== undefined) {
-      updateData.images = Array.isArray(productData.images) ? productData.images : [];
+      updateData.images = normalizeImages(productData.images);
     }
     if (productData.sku !== undefined) {
       updateData.sku = Array.isArray(productData.sku) ? productData.sku : [];
