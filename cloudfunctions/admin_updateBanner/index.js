@@ -1,0 +1,131 @@
+// cloudfunctions/admin_updateBanner/index.js
+// 管理员更新Banner
+
+const cloud = require('wx-server-sdk');
+
+cloud.init({
+  env: cloud.DYNAMIC_CURRENT_ENV,
+});
+
+const db = cloud.database();
+const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
+
+/**
+ * 验证管理员权限
+ */
+function requireAdmin() {
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
+  if (!openid || openid !== ADMIN_OPENID) {
+    const error = new Error('无权限访问：需要管理员权限');
+    error.code = 401;
+    error.statusCode = 401;
+    throw error;
+  }
+  return { isAdmin: true, openid };
+}
+
+/**
+ * admin_updateBanner
+ * 更新Banner
+ * 入参：{
+ *   bannerId: string,
+ *   image?: string,
+ *   type?: string,
+ *   target?: Object,
+ *   order?: number
+ * }
+ * 返回：{
+ *   success: boolean,
+ *   message: string
+ * }
+ */
+exports.main = async (event) => {
+  try {
+    requireAdmin();
+
+    const { bannerId, image, type, target, order } = event || {};
+
+    if (!bannerId) {
+      return {
+        success: false,
+        message: 'bannerId 不能为空',
+        code: 'INVALID_PARAM',
+      };
+    }
+
+    // 检查Banner是否存在
+    const bannerRes = await db.collection('banners').doc(bannerId).get();
+    if (!bannerRes.data) {
+      return {
+        success: false,
+        message: 'Banner不存在',
+        code: 'BANNER_NOT_FOUND',
+      };
+    }
+
+    // 构建更新数据
+    const updateData = {};
+
+    if (image !== undefined) {
+      updateData.image = image;
+    }
+
+    if (type !== undefined) {
+      if (!['hot', 'new', 'promotion', 'custom'].includes(type)) {
+        return {
+          success: false,
+          message: 'type 必须是 "hot"、"new"、"promotion" 或 "custom" 之一',
+          code: 'INVALID_PARAM',
+        };
+      }
+      updateData.type = type;
+    }
+
+    if (target !== undefined) {
+      if (!target.targetType || !['product', 'category', 'url', 'none'].includes(target.targetType)) {
+        return {
+          success: false,
+          message: 'target.targetType 必须是 "product"、"category"、"url" 或 "none" 之一',
+          code: 'INVALID_PARAM',
+        };
+      }
+      updateData.target = {
+        targetType: target.targetType,
+        value: target.value || '',
+      };
+    }
+
+    if (order !== undefined) {
+      updateData.order = Number(order);
+    }
+
+    // 更新Banner
+    await db.collection('banners').doc(bannerId).update({
+      data: updateData,
+    });
+
+    return {
+      success: true,
+      message: 'Banner更新成功',
+    };
+  } catch (error) {
+    console.error('admin_updateBanner error', error);
+
+    if (error.code === 401) {
+      return {
+        success: false,
+        message: error.message || '无权限访问',
+        code: 'UNAUTHORIZED',
+        statusCode: 401,
+      };
+    }
+
+    return {
+      success: false,
+      message: error.message || '更新Banner失败',
+      code: 'UPDATE_BANNER_ERROR',
+    };
+  }
+};
+

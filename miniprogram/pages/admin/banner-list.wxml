@@ -1,0 +1,78 @@
+<view class="banner-list-page">
+  <view class="toolbar">
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{filterType === '' ? 'active' : ''}}"
+        data-type=""
+        bindtap="onFilterTypeChange"
+      >
+        全部
+      </view>
+      <view
+        class="filter-tab {{filterType === 'hot' ? 'active' : ''}}"
+        data-type="hot"
+        bindtap="onFilterTypeChange"
+      >
+        热门
+      </view>
+      <view
+        class="filter-tab {{filterType === 'new' ? 'active' : ''}}"
+        data-type="new"
+        bindtap="onFilterTypeChange"
+      >
+        新品
+      </view>
+      <view
+        class="filter-tab {{filterType === 'promotion' ? 'active' : ''}}"
+        data-type="promotion"
+        bindtap="onFilterTypeChange"
+      >
+        促销
+      </view>
+      <view
+        class="filter-tab {{filterType === 'custom' ? 'active' : ''}}"
+        data-type="custom"
+        bindtap="onFilterTypeChange"
+      >
+        自定义
+      </view>
+    </view>
+    <view class="actions">
+      <button class="btn" size="mini" bindtap="sortBanners">排序</button>
+      <button class="btn primary" size="mini" bindtap="createBanner">+ 新建</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:if="{{!loading && banners.length === 0}}" class="empty">
+    暂无Banner，请点击"新建"创建
+  </view>
+
+  <view class="banner-list">
+    <view
+      wx:for="{{banners}}"
+      wx:key="_id"
+      class="banner-item"
+    >
+      <image class="banner-image" mode="aspectFill" src="{{item.image}}" />
+      <view class="banner-info">
+        <view class="info-row">
+          <text class="type-tag">{{getTypeLabel(item.type)}}</text>
+          <text class="order">排序: {{item.order}}</text>
+        </view>
+        <view class="info-row">
+          <text class="target-desc">{{getTargetDesc(item.target)}}</text>
+        </view>
+        <view class="info-row">
+          <text class="time">创建: {{item.createTime ? new Date(item.createTime).toLocaleDateString() : '-'}}</text>
+        </view>
+        <view class="item-actions">
+          <button class="action-btn" size="mini" data-id="{{item._id}}" bindtap="editBanner">编辑</button>
+          <button class="action-btn delete" size="mini" data-id="{{item._id}}" bindtap="deleteBanner">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+

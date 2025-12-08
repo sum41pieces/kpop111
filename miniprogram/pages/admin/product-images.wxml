@@ -1,0 +1,100 @@
+<view class="product-images-page">
+  <view class="header">
+    <text class="title">{{productTitle || '商品图片管理'}}</text>
+    <text class="product-id">商品ID: {{productId}}</text>
+  </view>
+
+  <!-- 上传类型选择 -->
+  <view class="upload-type-section">
+    <view class="type-tabs">
+      <view
+        class="type-tab {{currentUploadType === 'cover' ? 'active' : ''}}"
+        data-type="cover"
+        bindtap="onUploadTypeChange"
+      >
+        封面图
+      </view>
+      <view
+        class="type-tab {{currentUploadType === 'detail' ? 'active' : ''}}"
+        data-type="detail"
+        bindtap="onUploadTypeChange"
+      >
+        详情图
+      </view>
+    </view>
+    <button class="upload-btn" bindtap="chooseImages" disabled="{{uploading}}">
+      {{uploading ? '上传中...' : '选择图片上传'}}
+    </button>
+  </view>
+
+  <!-- 封面图展示 -->
+  <view class="section" wx:if="{{coverImage}}">
+    <view class="section-title">封面图</view>
+    <view class="cover-container">
+      <image class="cover-image" mode="aspectFill" src="{{coverImage.fileID}}" />
+      <view class="cover-actions">
+        <button class="action-btn delete" size="mini" data-fileid="{{coverImage.fileID}}" bindtap="deleteImage">
+          删除
+        </button>
+      </view>
+    </view>
+  </view>
+  <view class="section" wx:else>
+    <view class="section-title">封面图</view>
+    <view class="empty-tip">暂无封面图，请上传</view>
+  </view>
+
+  <!-- 详情图列表 -->
+  <view class="section">
+    <view class="section-title">详情图（{{detailImages.length}}张）</view>
+    <view class="detail-images-list">
+      <view
+        wx:for="{{detailImages}}"
+        wx:key="fileID"
+        wx:for-index="index"
+        class="detail-item"
+      >
+        <image class="detail-image" mode="aspectFill" src="{{item.fileID}}" />
+        <view class="item-actions">
+          <button
+            class="action-btn"
+            size="mini"
+            data-index="{{index}}"
+            bindtap="moveImageUp"
+            disabled="{{index === 0}}"
+          >
+            上移
+          </button>
+          <button
+            class="action-btn"
+            size="mini"
+            data-index="{{index}}"
+            bindtap="moveImageDown"
+            disabled="{{index === detailImages.length - 1}}"
+          >
+            下移
+          </button>
+          <button
+            class="action-btn set-cover"
+            size="mini"
+            data-fileid="{{item.fileID}}"
+            bindtap="setCoverImage"
+          >
+            设封面
+          </button>
+          <button
+            class="action-btn delete"
+            size="mini"
+            data-fileid="{{item.fileID}}"
+            bindtap="deleteImage"
+          >
+            删除
+          </button>
+        </view>
+        <view class="item-order">排序: {{item.order || index + 1}}</view>
+      </view>
+    </view>
+    <view wx:if="{{detailImages.length === 0}}" class="empty-tip">暂无详情图，请上传</view>
+  </view>
+</view>
+

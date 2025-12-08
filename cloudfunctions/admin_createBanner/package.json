@@ -1,0 +1,10 @@
+{
+  "name": "admin_createBanner",
+  "version": "1.0.0",
+  "description": "管理员创建Banner",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

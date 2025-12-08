@@ -1,0 +1,57 @@
+<view class="order-list-page">
+  <view class="filter-section">
+    <view class="filter-tabs">
+      <view
+        wx:for="{{statusOptions}}"
+        wx:key="value"
+        class="filter-tab {{filterStatus === item.value ? 'active' : ''}}"
+        data-status="{{item.value}}"
+        bindtap="onStatusFilterChange"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading && orders.length === 0}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && orders.length === 0}}" class="empty">暂无订单</view>
+
+  <view class="order-list">
+    <view
+      wx:for="{{orders}}"
+      wx:key="_id"
+      class="order-item"
+      data-id="{{item._id}}"
+      bindtap="viewOrderDetail"
+    >
+      <view class="order-header">
+        <text class="order-id">订单ID: {{item._id}}</text>
+        <text class="status {{item.status}}">{{getStatusLabel(item.status)}}</text>
+      </view>
+      <view class="order-info">
+        <text class="info-label">商品ID:</text>
+        <text class="info-value">{{item.productId}}</text>
+      </view>
+      <view class="order-info">
+        <text class="info-label">数量:</text>
+        <text class="info-value">{{item.count}}</text>
+      </view>
+      <view class="order-info">
+        <text class="info-label">金额:</text>
+        <text class="info-value price">¥{{formatPrice(item.price * item.count)}}</text>
+      </view>
+      <view class="order-info">
+        <text class="info-label">创建时间:</text>
+        <text class="info-value">{{formatTime(item.createTime)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadOrders">
+    加载更多
+  </view>
+  <view wx:if="{{!hasMore && orders.length > 0}}" class="load-more done">
+    已显示全部
+  </view>
+</view>
+
