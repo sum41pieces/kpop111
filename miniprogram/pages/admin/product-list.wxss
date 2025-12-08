@@ -54,16 +54,16 @@ page {
 .category-scroll {
   width: 100%;
   white-space: nowrap;
-  padding: 0 24rpx 20rpx 24rpx;
+  padding: 12rpx 24rpx 20rpx 24rpx;
   box-sizing: border-box;
-  height: 60rpx;
+  min-height: 68rpx;
 }
 
 .category-container {
   display: inline-flex;
   white-space: nowrap;
   align-items: center;
-  height: 100%;
+  min-height: 44rpx;
 }
 
 .category-chip {
@@ -80,8 +80,9 @@ page {
   box-sizing: border-box;
   flex-shrink: 0;
   white-space: nowrap;
-  height: 44rpx;
-  line-height: 44rpx;
+  min-height: 44rpx;
+  line-height: 1.5;
+  vertical-align: middle;
 }
 
 .category-chip.active {
@@ -89,6 +90,7 @@ page {
   border-color: #ff4d6a;
   background: rgba(255, 77, 106, 0.1);
   border-width: 1px;
+  border-style: solid;
 }
 
 .empty-box {

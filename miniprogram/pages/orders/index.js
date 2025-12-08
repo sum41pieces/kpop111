@@ -1,6 +1,4 @@
 // pages/orders/index.js
-const { checkIsAdmin } = require('../../utils/admin');
-
 Page({
   data: {
     orderList: [],
@@ -10,7 +8,6 @@ Page({
     couponCount: 0,
     points: 0,
     deliveringCount: 0,
-    isAdmin: false, // 是否是管理员
   },
 
   onShow() {
