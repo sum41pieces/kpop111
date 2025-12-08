@@ -13,7 +13,7 @@
       />
       <text class="clear" wx:if="{{keyword}}" bindtap="clearKeyword">清除</text>
     </view>
-    <button class="btn primary" bindtap="handleAdd">+ 新建专辑</button>
+    <button class="btn primary" bindtap="handleAdd">+ 新建商品</button>
   </view>
 
   <scroll-view class="category-scroll" scroll-x>
@@ -29,7 +29,7 @@
   </scroll-view>
 
   <view wx:if="{{!list.length && !loading}}" class="empty-box">
-    暂无商品，请点击“新建专辑”
+    暂无商品，请点击“新建商品”
   </view>
 
   <view class="card-list">

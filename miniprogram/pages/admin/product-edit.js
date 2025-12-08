@@ -2,9 +2,12 @@ const { callFunction } = require('../../utils/request');
 const { checkIsAdmin } = require('../../utils/admin');
 
 const CATEGORY_OPTIONS = [
-  { label: '专辑', value: '专辑' },
+  { label: 'K-pop专辑', value: 'K-pop专辑' },
   { label: '周边', value: '周边' },
-  { label: 'K-Pop', value: 'K-Pop' },
+  { label: '应援棒', value: '应援棒' },
+  { label: '官方写真', value: '官方写真' },
+  { label: '限量版', value: '限量版' },
+  { label: '预售', value: '预售' },
 ];
 
 Page({
