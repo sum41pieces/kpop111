@@ -2,6 +2,7 @@ const { callFunction } = require('../../utils/request');
 const { formatDate } = require('../../utils/common');
 const { checkIsAdmin } = require('../../utils/admin');
 const { getMockProductsByCategory, getAllMockProducts } = require('../../data/mock-products');
+const { parseImage, DEFAULT_IMAGE } = require('../../utils/image');
 
 const MOCK_SYNC_KEY = 'admin_mock_synced';
 
@@ -26,7 +27,7 @@ Page({
     category: '',
     categories: CATEGORY_MAP,
     keyword: '',
-    defaultCover: '/images/default-goods-image.png',
+    defaultCover: DEFAULT_IMAGE,
   },
 
   onLoad() {
@@ -178,7 +179,7 @@ Page({
       const coverImage = item.images && item.images.length > 0
         ? item.images.find(img => img.type === 'cover') || item.images[0]
         : null;
-      const coverUrl = coverImage ? coverImage.fileID : this.data.defaultCover;
+      const coverUrl = parseImage(coverImage) || this.data.defaultCover;
 
       return {
         ...item,

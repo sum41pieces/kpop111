@@ -35,6 +35,7 @@ Page({
     saving: false,
     coverImages: [],
     detailImages: [],
+    originalImages: [],
   },
 
   onLoad(options = {}) {
@@ -102,6 +103,7 @@ Page({
         categoryLabel: categoryLabel,
         coverImages,
         detailImages,
+        originalImages: normalizedImages,
       });
     } catch (error) {
       wx.hideLoading();
@@ -258,7 +260,7 @@ Page({
       if (!this.data.productId && res.id) {
         await this.markAllUsed(res.id, imagesCombined);
       } else if (this.data.productId) {
-        await this.markAllUsed(this.data.productId, imagesCombined);
+        await this.markNewUsed(this.data.productId, imagesCombined, this.data.originalImages || []);
       }
 
       wx.showToast({ title: '保存成功', icon: 'success' });
@@ -301,6 +303,21 @@ Page({
       await Promise.all(tasks);
     } catch (err) {
       console.warn('markAllUsed warn', err);
+    }
+  },
+
+  async markNewUsed(productId, newImages = [], oldImages = []) {
+    const oldSet = new Set((oldImages || []).map(img => img.fileID));
+    const needMark = (newImages || []).filter(img => img && img.fileID && !oldSet.has(img.fileID));
+    if (!needMark.length) return;
+    try {
+      await Promise.all(needMark.map(img => callFunction('image_markUsed', {
+        fileId: img.fileID,
+        type: 'products',
+        id: productId,
+      })));
+    } catch (err) {
+      console.warn('markNewUsed warn', err);
     }
   },
 

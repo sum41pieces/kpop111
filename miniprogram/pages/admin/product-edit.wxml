@@ -24,6 +24,8 @@
       module="products"
       bizId="{{productId}}"
       value="{{coverImages}}"
+      autoMarkUsed="{{false}}"
+      autoRemoveUsed="{{false}}"
       bind:change="onCoverChange"
       bind:coverchange="onCoverOnlyChange"
     />
@@ -67,6 +69,8 @@
       module="products"
       bizId="{{productId}}"
       value="{{detailImages}}"
+      autoMarkUsed="{{false}}"
+      autoRemoveUsed="{{false}}"
       bind:change="onDetailImagesChange"
       bind:sort="onDetailImagesSort"
     />

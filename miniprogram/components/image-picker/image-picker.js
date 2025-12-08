@@ -19,6 +19,14 @@ Component({
       type: String,
       value: '',
     },
+    autoMarkUsed: {
+      type: Boolean,
+      value: true,
+    },
+    autoRemoveUsed: {
+      type: Boolean,
+      value: true,
+    },
   },
 
   data: {
@@ -59,8 +67,8 @@ Component({
         const fileID = uploadRes.fileID;
         // 登记
         await callFunction('image_upload', { fileId: fileID, type: this.properties.module, ownerId: this.properties.bizId || null });
-        // markUsed 仅在有 bizId 时
-        if (this.properties.bizId) {
+        // markUsed 仅在有 bizId 且允许自动标记时
+        if (this.properties.bizId && this.properties.autoMarkUsed) {
           await callFunction('image_markUsed', { fileId: fileID, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });
         }
 
@@ -74,7 +82,7 @@ Component({
         if (this.properties.mode === 'cover') {
           const replaced = list.length ? list[0].fileID : null;
           list.splice(0, list.length, newItem);
-          if (replaced && this.properties.bizId) {
+          if (replaced && this.properties.bizId && this.properties.autoRemoveUsed) {
             await callFunction('image_removeUsed', { fileId: replaced, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });
           }
           this.triggerEvent('coverchange', newItem.fileID);
@@ -104,8 +112,10 @@ Component({
         const newFileID = uploadRes.fileID;
 
         await callFunction('image_upload', { fileId: newFileID, type: this.properties.module, ownerId: this.properties.bizId || null });
-        if (this.properties.bizId) {
+        if (this.properties.bizId && this.properties.autoMarkUsed) {
           await callFunction('image_markUsed', { fileId: newFileID, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });
+        }
+        if (this.properties.bizId && this.properties.autoRemoveUsed) {
           await callFunction('image_removeUsed', { fileId, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });
         }
 
@@ -131,7 +141,8 @@ Component({
       const fileID = e.currentTarget.dataset.fileid;
       const list = this.data.list.filter(i => i.fileID !== fileID).map((item, idx) => ({ ...item, order: idx }));
       this.setData({ list });
-      if (this.properties.bizId) {
+      // 删除引用：仅在允许自动处理时调用，产品页由父组件先行调用 admin_deleteProductImage
+      if (this.properties.bizId && this.properties.autoRemoveUsed) {
         try {
           await callFunction('image_removeUsed', { fileId: fileID, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });
         } catch (err) {

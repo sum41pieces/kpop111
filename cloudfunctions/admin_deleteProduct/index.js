@@ -33,6 +33,12 @@ async function removeImageRefs(productId, images = []) {
   await Promise.all(tasks);
 }
 
+async function cleanupRelatedData(productId) {
+  // 预留：如果有 product_logs / order_items 等关联数据，可在此处清理
+  // 当前无额外关联表，保持空实现
+  return;
+}
+
 exports.main = async (event) => {
   try {
     requireAdmin();
@@ -49,6 +55,9 @@ exports.main = async (event) => {
 
     const images = Array.isArray(productRes.data.images) ? productRes.data.images : [];
     await removeImageRefs(productId, images);
+
+    // 二次校验（可扩展更多检查）
+    await cleanupRelatedData(productId);
 
     await db.collection('products').doc(productId).remove();
 
