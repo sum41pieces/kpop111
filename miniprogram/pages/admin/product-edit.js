@@ -26,12 +26,22 @@ Page({
       is_presale: false,
       presale_date: '',
       published: false,
+      images: [],
     },
     categoryOptions: CATEGORY_OPTIONS,
     selectedCategories: [],
     categoryIndex: 0, // picker的value
     categoryLabel: '请选择分类', // picker显示的文本
     saving: false,
+  },
+
+  normalizeImages(images = []) {
+    if (!Array.isArray(images)) return [];
+    // 让 cover 在最前，其余顺序保持
+    const cover = images.find(img => img && img.type === 'cover');
+    if (!cover) return images;
+    const rest = images.filter(img => img && img !== cover);
+    return [cover, ...rest];
   },
 
   onLoad(options = {}) {
@@ -80,6 +90,7 @@ Page({
         is_presale: product.is_presale || false,
         presale_date: product.presale_date || '',
         published: product.published || false,
+        images: this.normalizeImages(product.images || []),
       };
       // 计算分类索引和标签
       const categoryIndex = form.categories.length > 0
