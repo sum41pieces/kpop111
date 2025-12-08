@@ -146,39 +146,42 @@ Page({
         }));
         this.setData({ banners: normalizedBanners });
 
-        // 处理 hot_picks（即使为空也要设置）
-        const hotList = (hot_picks || []).map(pick => {
-          const product = pick.product || {};
-          return {
-            ...product,
-            album_id: product._id || product.album_id,
-            cover_url: pick.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
-            image: pick.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
-          };
-        });
-        this.setData({ hotList });
+        // 处理 hot_picks（只有有数据时才设置，避免覆盖fetchHotAlbums的结果）
+        if (hot_picks && hot_picks.length > 0) {
+          const hotList = hot_picks.map(pick => {
+            const product = pick.product || {};
+            return {
+              ...product,
+              album_id: product._id || product.album_id,
+              cover_url: pick.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+              image: pick.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+            };
+          });
+          this.setData({ hotList });
+        }
 
-        // 处理 new_releases（即使为空也要设置）
-        const newList = (new_releases || []).map(release => {
-          const product = release.product || {};
-          return {
-            ...product,
-            album_id: product._id || product.album_id,
-            cover_url: release.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
-            image: release.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
-          };
-        });
-        this.setData({ newList });
+        // 处理 new_releases（只有有数据时才设置，避免覆盖fetchNewAlbums的结果）
+        if (new_releases && new_releases.length > 0) {
+          const newList = new_releases.map(release => {
+            const product = release.product || {};
+            return {
+              ...product,
+              album_id: product._id || product.album_id,
+              cover_url: release.imageUrl || product.imageUrl || product.cover_url || DEFAULT_BANNER,
+              image: release.imageUrl || product.imageUrl || product.image || DEFAULT_BANNER,
+            };
+          });
+          this.setData({ newList });
+        }
       }
     } catch (e) {
       console.error('fetchHomeData error', e);
-      // 如果新接口失败，使用默认数据
+      // 如果新接口失败，使用默认数据（但不覆盖hotList和newList，让旧接口处理）
       const localPaths = await readLocalBannerPaths();
       const localList = buildLocalBannerList(localPaths);
       this.setData({
         banners: normalizeBanners([], localList),
-        hotList: [],
-        newList: [],
+        // 不设置 hotList 和 newList，让 fetchHotAlbums 和 fetchNewAlbums 处理
       });
     } finally {
       if (isRefresh) {
