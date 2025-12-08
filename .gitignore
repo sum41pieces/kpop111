@@ -12,3 +12,15 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# 私密文件
+project.private.config.json
+*.pem
+.env
+.env.local
+*.key
+*.secret
+
+# 构建输出
+release/
+repo-clean/
