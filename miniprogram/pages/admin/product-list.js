@@ -86,7 +86,7 @@ Page({
     this.fetchList(true);
   },
 
-  async fetchList(refresh = false) {
+  async fetchList(refresh = false, allowSyncMock = true) {
     if (!this.ensureScroll(refresh)) {
       return;
     }
@@ -116,15 +116,20 @@ Page({
       let products = res.products || [];
       let total = res.total || 0;
 
-      // 同步“购买”页的商品（mock 数据），与六大分类保持一致
+      // 如果云端缺少示例商品，则自动写入云端后重新拉取
       const normalizedCategory = this.normalizeCategoryValue(this.data.category);
       const mockList = normalizedCategory
         ? getMockProductsByCategory(normalizedCategory)
         : getAllMockProducts();
-      if (mockList && mockList.length) {
-        const normalizedMock = this.normalizeMockProducts(mockList, products);
-        products = products.concat(normalizedMock);
-        total += normalizedMock.length;
+      if (allowSyncMock && mockList && mockList.length) {
+        const missingMocks = this.findMissingMockProducts(mockList, products);
+        if (missingMocks.length) {
+          wx.showLoading({ title: '同步示例商品', mask: true });
+          await this.syncMockProductsToCloud(missingMocks);
+          wx.hideLoading();
+          // 同步完成后重新拉取云端数据，避免使用本地 mock
+          return this.fetchList(true, false);
+        }
       }
 
       const currentPage = refresh ? 1 : this.data.page;
@@ -171,7 +176,6 @@ Page({
 
       return {
         ...item,
-        isMock: !!item.isMock,
         cover_url: coverUrl,
         title: item.title || '',
         subtitle: item.subtitle || '',
@@ -193,24 +197,46 @@ Page({
     return map[category] || category;
   },
 
-  normalizeMockProducts(mockList = [], existing = []) {
+  findMissingMockProducts(mockList = [], existing = []) {
     const existingIds = new Set(existing.map(item => item._id || item.album_id));
-    return mockList
-      .filter(item => item && !existingIds.has(item.album_id))
-      .map(item => ({
-        _id: item.album_id,
-        album_id: item.album_id,
-        title: item.title,
-        subtitle: item.artist || '',
-        images: item.cover_url ? [{ fileID: item.cover_url, type: 'cover', order: 0 }] : [],
-        categories: [item.category || ''],
-        price: Math.round((item.price || 0) * 100), // 元转分
-        cost: 0,
-        stock: item.stock || 0,
-        published: item.status !== 'offline',
-        created_at: item.created_at || Date.now(),
-        isMock: true, // 标记为本地示例数据，禁止编辑/上下架
-      }));
+    return mockList.filter(item => item && !existingIds.has(item.album_id));
+  },
+
+  async syncMockProductsToCloud(mockList = []) {
+    const todayTs = this.getTodayTimestamp();
+    for (const item of mockList) {
+      const payload = this.buildProductPayloadFromMock(item, todayTs);
+      try {
+        await callFunction('admin_createProduct', { productData: payload });
+      } catch (err) {
+        console.error('sync mock to cloud failed', item, err);
+      }
+    }
+  },
+
+  buildProductPayloadFromMock(item, ts) {
+    return {
+      title: item.title || '',
+      subtitle: item.artist || '',
+      description: item.description || '',
+      categories: [item.category || ''],
+      tags: [],
+      price: Math.round((item.price || 0) * 100),
+      cost: 0,
+      stock: item.stock || 0,
+      is_presale: false,
+      presale_date: null,
+      images: item.cover_url ? [{ fileID: item.cover_url, type: 'cover', order: 0 }] : [],
+      sku: [],
+      published: item.status !== 'offline',
+      created_at: ts,
+      updated_at: ts,
+    };
+  },
+
+  getTodayTimestamp() {
+    // 固定为 2025-12-08 00:00:00
+    return new Date('2025-12-08').getTime();
   },
 
   loadMore() {
@@ -226,11 +252,6 @@ Page({
   openEdit(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
-    const product = this.data.list.find(item => item._id === id || item.album_id === id);
-    if (product && product.isMock) {
-      wx.showToast({ title: '本地示例商品不可编辑', icon: 'none' });
-      return;
-    }
     wx.navigateTo({
       url: `/pages/admin/product-edit?productId=${id}`,
     });
@@ -242,10 +263,6 @@ Page({
 
     const product = this.data.list.find(item => item._id === id || item.album_id === id);
     if (!product) return;
-    if (product.isMock) {
-      wx.showToast({ title: '本地示例商品不可上下架', icon: 'none' });
-      return;
-    }
 
     const newPublished = !product.published;
     try {
