@@ -12,7 +12,7 @@ const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
 function normalizeImages(images = []) {
   if (!Array.isArray(images)) return [];
-  return images
+  const normalized = images
     .filter(img => img && img.fileID)
     .map((img, index) => ({
       fileID: img.fileID,
@@ -21,6 +21,7 @@ function normalizeImages(images = []) {
       createdAt: img.createdAt || Date.now(),
     }))
     .sort((a, b) => a.order - b.order);
+  return normalized.map((img, idx) => ({ ...img, order: idx }));
 }
 
 /**
@@ -133,7 +134,15 @@ exports.main = async (event) => {
       updateData.presale_date = productData.presale_date || null;
     }
     if (productData.images !== undefined) {
-      updateData.images = normalizeImages(productData.images);
+      const normalizedImages = normalizeImages(productData.images);
+      if (!normalizedImages.find(img => img.type === 'cover')) {
+        return {
+          success: false,
+          code: 400,
+          message: '商品必须至少包含一张封面图',
+        };
+      }
+      updateData.images = normalizedImages;
     }
     if (productData.sku !== undefined) {
       updateData.sku = Array.isArray(productData.sku) ? productData.sku : [];

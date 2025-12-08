@@ -12,7 +12,7 @@ const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
 function normalizeImages(images = [], nowTs) {
   if (!Array.isArray(images)) return [];
-  return images
+  const normalized = images
     .filter(img => img && img.fileID)
     .map((img, index) => ({
       fileID: img.fileID,
@@ -21,6 +21,8 @@ function normalizeImages(images = [], nowTs) {
       createdAt: img.createdAt || nowTs || Date.now(),
     }))
     .sort((a, b) => a.order - b.order);
+  // 重新连续排序
+  return normalized.map((img, idx) => ({ ...img, order: idx }));
 }
 
 /**
@@ -99,6 +101,15 @@ exports.main = async (event) => {
     // 构建商品数据
     const now = new Date();
     const nowTs = now.getTime();
+    const normalizedImages = normalizeImages(productData.images, nowTs);
+    if (!normalizedImages.find(img => img.type === 'cover')) {
+      return {
+        success: false,
+        code: 400,
+        message: '商品必须至少包含一张封面图',
+      };
+    }
+
     const product = {
       title: productData.title.trim(),
       subtitle: productData.subtitle || '',
@@ -110,7 +121,7 @@ exports.main = async (event) => {
       stock: productData.stock !== undefined ? Number(productData.stock) || 0 : 0,
       is_presale: Boolean(productData.is_presale),
       presale_date: productData.presale_date || null,
-      images: normalizeImages(productData.images, nowTs),
+      images: normalizedImages,
       sku: Array.isArray(productData.sku) ? productData.sku : [],
       created_at: now,
       updated_at: now,
