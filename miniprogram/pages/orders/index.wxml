@@ -71,6 +71,10 @@
       <view class="function-icon">🎫</view>
       <text class="function-text">优惠券</text>
     </view>
+    <view wx:if="{{isAdmin}}" class="function-card admin" bindtap="goToAdmin">
+      <view class="function-icon">⚙️</view>
+      <text class="function-text">进入后台</text>
+    </view>
   </view>
 
   <view class="section">

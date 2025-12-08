@@ -7,6 +7,10 @@ Page({
   onLoad(options) {
     // 进入页面时检查是否为管理员
     this.checkAdminPermission();
+    // 直接跳转到新的Dashboard
+    wx.redirectTo({
+      url: '/pages/admin/dashboard/index',
+    });
   },
 
   onShow() {
@@ -14,6 +18,10 @@ Page({
     this.checkAdminPermission();
     // 更新自定义 tabBar 选中状态
     this.updateTabBar();
+    // 直接跳转到新的Dashboard
+    wx.redirectTo({
+      url: '/pages/admin/dashboard/index',
+    });
   },
 
   /**

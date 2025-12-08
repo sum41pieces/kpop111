@@ -1,4 +1,6 @@
 // pages/orders/index.js
+const { checkIsAdmin } = require('../../utils/admin');
+
 Page({
   data: {
     orderList: [],
@@ -8,6 +10,7 @@ Page({
     couponCount: 0,
     points: 0,
     deliveringCount: 0,
+    isAdmin: false, // 是否是管理员
   },
 
   onShow() {
@@ -18,6 +21,10 @@ Page({
       });
       this.getTabBar().updateTabList();
     }
+    // 检查是否是管理员
+    this.setData({
+      isAdmin: checkIsAdmin(),
+    });
     this.fetchOrders();
     this.fetchStats();
   },
@@ -105,6 +112,13 @@ Page({
   goOrderList() {
     wx.navigateTo({
       url: '/pages/order/list?tab=all',
+    });
+  },
+
+  // 进入后台管理
+  goToAdmin() {
+    wx.navigateTo({
+      url: '/pages/admin/dashboard/index',
     });
   },
 });

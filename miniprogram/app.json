@@ -19,6 +19,7 @@
     "pages/admin/image-manager",
     "pages/admin/login",
     "pages/admin/dashboard",
+    "pages/admin/dashboard/index",
     "pages/admin/product-list",
     "pages/admin/product-edit",
     "pages/admin/product-images",
