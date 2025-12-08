@@ -1,127 +1,122 @@
 <view class="image-manager-page">
-  <!-- 上传区域 -->
-  <view class="upload-section">
-    <view class="section-title">上传图片</view>
-    
-    <!-- 选择图片按钮 -->
-    <button class="select-btn" bindtap="chooseImages">选择图片（1-6张）</button>
-    
-    <!-- 图片预览 -->
-    <view wx:if="{{selectedImages.length > 0}}" class="preview-grid">
-      <view wx:for="{{selectedImages}}" wx:key="index" class="preview-item">
-        <image class="preview-image" src="{{item.path}}" mode="aspectFill"></image>
-        <view class="preview-remove" bindtap="removeSelectedImage" data-index="{{index}}">×</view>
+  <view class="toolbar">
+    <view class="filter-section">
+      <view class="filter-title">筛选条件</view>
+      <view class="filter-tabs">
+        <view
+          class="filter-tab {{filterRefCount === 0 ? 'active' : ''}}"
+          bindtap="onFilterRefCountZero"
+        >
+          未使用 (refCount=0)
+        </view>
+        <view
+          class="filter-tab {{filterStatus === 'unused' ? 'active' : ''}}"
+          data-status="unused"
+          bindtap="onFilterStatusChange"
+        >
+          未使用
+        </view>
+        <view
+          class="filter-tab {{filterStatus === 'orphan' ? 'active' : ''}}"
+          data-status="orphan"
+          bindtap="onFilterStatusChange"
+        >
+          孤儿图片
+        </view>
+        <view
+          class="filter-tab {{filterStatus === 'active' ? 'active' : ''}}"
+          data-status="active"
+          bindtap="onFilterStatusChange"
+        >
+          使用中
+        </view>
+        <view
+          class="filter-tab {{filterType === 'products' ? 'active' : ''}}"
+          data-type="products"
+          bindtap="onFilterTypeChange"
+        >
+          商品图片
+        </view>
+        <view
+          class="filter-tab {{filterType === 'banners' ? 'active' : ''}}"
+          data-type="banners"
+          bindtap="onFilterTypeChange"
+        >
+          Banner图片
+        </view>
+        <view
+          class="filter-tab {{filterStatus === '' && filterType === '' && filterRefCount === null ? 'active' : ''}}"
+          data-status=""
+          data-type=""
+          bindtap="onFilterStatusChange"
+        >
+          全部
+        </view>
       </view>
     </view>
+  </view>
 
-    <!-- 用途选择 -->
-    <view wx:if="{{selectedImages.length > 0}}" class="target-selector">
-      <view class="selector-label">选择用途：</view>
-      <picker mode="selector" range="{{targetOptions}}" range-key="label" value="{{targetIndex}}" bindchange="onTargetChange">
-        <view class="picker-view">{{targetOptions[targetIndex].label}}</view>
-      </picker>
-      
-      <!-- Banner 选项 -->
-      <view wx:if="{{targetType === 'banner'}}" class="banner-options">
-        <input class="option-input" placeholder="标题（可选）" value="{{bannerTitle}}" bindinput="onBannerTitleInput" />
-        <input class="option-input" placeholder="跳转路径（可选）" value="{{bannerLinkPage}}" bindinput="onBannerLinkPageInput" />
-        <input class="option-input" type="number" placeholder="排序（数字，越小越前）" value="{{bannerSort}}" bindinput="onBannerSortInput" />
-      </view>
+  <view wx:if="{{loading && mediaList.length === 0}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && mediaList.length === 0}}" class="empty">
+    暂无图片
+  </view>
 
-      <!-- 产品选择（当选择产品相关时显示） -->
-      <view wx:if="{{targetType === 'hot_pick' || targetType === 'new_release' || targetType === 'product_main' || targetType === 'product_detail'}}" class="product-selector">
-        <input 
-          class="product-input" 
-          placeholder="输入产品ID或搜索产品名" 
-          value="{{productSearchKeyword}}"
-          bindinput="onProductSearchInput"
-        />
-        <button class="search-btn" bindtap="searchProduct">搜索产品</button>
-        <view wx:if="{{searchedProducts.length > 0}}" class="product-list">
-          <view 
-            wx:for="{{searchedProducts}}" 
-            wx:key="_id" 
-            class="product-item {{selectedProductId === item._id ? 'selected' : ''}}"
-            bindtap="selectProduct"
+  <view class="media-list">
+    <view
+      wx:for="{{mediaList}}"
+      wx:key="_id"
+      class="media-item"
+    >
+      <image
+        class="media-image"
+        mode="aspectFill"
+        src="{{parseImage(item.fileID)}}"
+        data-fileid="{{item.fileID}}"
+        bindtap="previewImage"
+      />
+      <view class="media-info">
+        <view class="info-row">
+          <text class="label">文件ID:</text>
+          <text class="value fileid">{{item.fileID}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">引用数:</text>
+          <text class="value {{item.refCount === 0 ? 'warn' : ''}}">{{item.refCount}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">状态:</text>
+          <text class="value status-{{item.status}}">{{item.status}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">使用情况:</text>
+          <text class="value">{{item.usedBySummary}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">创建时间:</text>
+          <text class="value">{{item.createdAtFormatted}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">最后使用:</text>
+          <text class="value">{{item.lastUsedAtFormatted}}</text>
+        </view>
+        <view class="item-actions">
+          <button
+            wx:if="{{item.refCount === 0}}"
+            class="action-btn delete"
+            size="mini"
             data-id="{{item._id}}"
-            data-name="{{item.name}}"
+            data-fileid="{{item.fileID}}"
+            data-refcount="{{item.refCount}}"
+            bindtap="deleteImage"
           >
-            {{item.name}} (ID: {{item._id}})
-          </view>
-        </view>
-        <view wx:if="{{selectedProductId}}" class="selected-product">
-          已选择：{{selectedProductName}}
+            删除
+          </button>
+          <text wx:else class="action-hint">无法删除（有引用）</text>
         </view>
       </view>
-
-      <!-- 上传按钮 -->
-      <button 
-        class="upload-submit-btn" 
-        bindtap="uploadAndAssign" 
-        disabled="{{uploading || ((targetType === 'hot_pick' || targetType === 'new_release' || targetType === 'product_main' || targetType === 'product_detail') && !selectedProductId)}}"
-      >
-        {{uploading ? '上传中...' : '上传并保存'}}
-      </button>
     </view>
   </view>
 
-  <!-- 管理 Tabs -->
-  <view class="management-tabs">
-    <view class="tab-header">
-      <view 
-        wx:for="{{managementTabs}}" 
-        wx:key="index"
-        class="tab-item {{currentTab === index ? 'active' : ''}}"
-        bindtap="switchTab"
-        data-index="{{index}}"
-      >
-        {{item}}
-      </view>
-    </view>
-
-    <!-- Banners 管理 -->
-    <view wx:if="{{currentTab === 0}}" class="tab-content">
-      <view wx:for="{{bannersList}}" wx:key="_id" class="banner-item">
-        <image class="banner-thumb" src="{{item.imageUrl || item.imageRef}}" mode="aspectFill"></image>
-        <view class="banner-info">
-          <text class="banner-title">{{item.title || '无标题'}}</text>
-          <text class="banner-link">{{item.link_page || item.redirect || '无跳转'}}</text>
-          <text class="banner-sort">排序: {{item.sort || item.order || 0}}</text>
-        </view>
-      </view>
-      <view wx:if="{{bannersList.length === 0}}" class="empty-tip">暂无数据</view>
-    </view>
-
-    <!-- Hot Picks 管理 -->
-    <view wx:if="{{currentTab === 1}}" class="tab-content">
-      <view wx:for="{{hotPicksList}}" wx:key="_id" class="pick-item">
-        <text>产品ID: {{item.productId}}</text>
-        <text class="status-text">{{item.enabled ? '已启用' : '已禁用'}}</text>
-      </view>
-      <view wx:if="{{hotPicksList.length === 0}}" class="empty-tip">暂无数据</view>
-    </view>
-
-    <!-- 新品推荐管理 -->
-    <view wx:if="{{currentTab === 2}}" class="tab-content">
-      <view wx:for="{{newReleasesList}}" wx:key="_id" class="release-item">
-        <text>产品ID: {{item.productId}}</text>
-        <text class="status-text">{{item.enabled ? '已启用' : '已禁用'}}</text>
-      </view>
-      <view wx:if="{{newReleasesList.length === 0}}" class="empty-tip">暂无数据</view>
-    </view>
-
-    <!-- 产品管理 -->
-    <view wx:if="{{currentTab === 3}}" class="tab-content">
-      <view wx:for="{{productsList}}" wx:key="_id" class="product-manage-item">
-        <image wx:if="{{item.imageUrl}}" class="product-thumb" src="{{item.imageUrl}}" mode="aspectFill"></image>
-        <view class="product-info">
-          <text class="product-name">{{item.name}}</text>
-          <text class="product-price">¥{{item.price}}</text>
-          <text class="product-status">{{item.isActive ? '已上架' : '已下架'}}</text>
-        </view>
-        <switch checked="{{item.isActive}}" bindchange="toggleProductStatus" data-id="{{item._id}}" />
-      </view>
-      <view wx:if="{{productsList.length === 0}}" class="empty-tip">暂无数据</view>
-    </view>
-  </view>
+  <view wx:if="{{loading && mediaList.length > 0}}" class="loading-more">加载更多...</view>
+  <view wx:if="{{!hasMore && mediaList.length > 0}}" class="no-more">没有更多了</view>
 </view>

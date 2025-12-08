@@ -50,20 +50,90 @@
           <text class="name">商品管理</text>
           <text class="tip">新增 / 编辑 / 上下架</text>
         </view>
+        <view class="action-card" data-url="/pages/admin/banner-list" bindtap="navigate">
+          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
+          <text class="name">Banner管理</text>
+          <text class="tip">轮播图设置</text>
+        </view>
+        <view class="action-card" data-url="/pages/admin/image-manager" bindtap="navigate">
+          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
+          <text class="name">图片库</text>
+          <text class="tip">媒体库管理</text>
+        </view>
         <view class="action-card" data-url="/pages/admin/order-list" bindtap="navigate">
           <image class="icon" src="/images/icons/business.png" mode="aspectFit" />
           <text class="name">订单中心</text>
           <text class="tip">审核与发货</text>
         </view>
-        <view class="action-card" data-url="/pages/admin/data" bindtap="navigate">
-          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
-          <text class="name">数据看板</text>
-          <text class="tip">实时热销榜</text>
+      </view>
+    </view>
+
+    <!-- 最近订单 -->
+    <view class="section">
+      <view class="section-title">
+        最近订单（{{recentOrders.length}}）
+        <navigator url="/pages/admin/order-list" class="view-more-link">查看全部 →</navigator>
+      </view>
+      <view wx:if="{{recentOrders.length === 0}}" class="empty">暂无订单</view>
+      <view wx:if="{{recentOrders.length > 0}}" class="order-list">
+        <view
+          wx:for="{{recentOrders}}"
+          wx:key="_id"
+          class="order-item"
+          data-id="{{item._id}}"
+          bindtap="viewOrderDetail"
+        >
+          <view class="order-info">
+            <text class="order-id">订单: {{item._id}}</text>
+            <text class="order-status {{item.status}}">{{item.statusLabel}}</text>
+          </view>
+          <view class="order-meta">
+            <text class="order-amount">¥{{item.total_amount || 0}}</text>
+            <text class="order-time">{{item.createTimeFormatted}}</text>
+          </view>
         </view>
-        <view class="action-card" data-url="/pages/admin/reports" bindtap="navigate">
-          <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
-          <text class="name">数据报表</text>
-          <text class="tip">用户/销售/通知统计</text>
+      </view>
+    </view>
+
+    <!-- 最近商品 -->
+    <view class="section">
+      <view class="section-title">
+        最近新增商品（{{recentProducts.length}}）
+        <navigator url="/pages/admin/product-list" class="view-more-link">查看全部 →</navigator>
+      </view>
+      <view wx:if="{{recentProducts.length === 0}}" class="empty">暂无商品</view>
+      <view wx:if="{{recentProducts.length > 0}}" class="product-list">
+        <view
+          wx:for="{{recentProducts}}"
+          wx:key="_id"
+          class="product-item"
+          data-id="{{item._id}}"
+          bindtap="viewProductDetail"
+        >
+          <text class="product-title">{{item.title}}</text>
+          <text class="product-time">{{item.createdAtFormatted}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 媒体库统计 -->
+    <view class="section">
+      <view class="section-title">
+        媒体库统计
+        <navigator url="/pages/admin/image-manager" class="view-more-link">管理 →</navigator>
+      </view>
+      <view class="media-stats">
+        <view class="stat-item">
+          <text class="label">总图片数</text>
+          <text class="value">{{mediaStats.total}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="label">未使用</text>
+          <text class="value warn">{{mediaStats.unused}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="label">孤儿图片</text>
+          <text class="value error">{{mediaStats.orphan}}</text>
         </view>
       </view>
     </view>

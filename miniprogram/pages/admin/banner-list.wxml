@@ -59,7 +59,17 @@
       <view class="banner-info">
         <view class="info-row">
           <text class="type-tag">{{item.typeLabel}}</text>
-          <text class="order">排序: {{item.order}}</text>
+          <view class="order-edit">
+            <text class="order-label">排序:</text>
+            <input
+              class="order-input"
+              type="number"
+              value="{{item.order}}"
+              data-id="{{item._id}}"
+              bindblur="onOrderBlur"
+              bindconfirm="onOrderConfirm"
+            />
+          </view>
         </view>
         <view class="info-row">
           <text class="target-desc">{{item.targetDesc}}</text>

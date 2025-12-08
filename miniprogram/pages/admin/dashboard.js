@@ -13,6 +13,13 @@ Page({
       productsNearLimit: false,
       productsFull: false,
     },
+    recentOrders: [],
+    recentProducts: [],
+    mediaStats: {
+      total: 0,
+      unused: 0,
+      orphan: 0,
+    },
     adminInfo: {},
   },
 
@@ -48,23 +55,44 @@ Page({
   async fetchDashboard() {
     try {
       this.setData({ loading: true });
-      const res = await callFunction(
-        'fetchAdminDashboard',
-        {},
-        { loading: true, loadingText: '刷新中' },
-      );
-      if (!res.success || !res.data) {
-        throw new Error(res.message || '获取失败');
-      }
+      
+      // 并行加载所有数据
+      const [dashboardRes, ordersRes, productsRes, mediaRes] = await Promise.all([
+        callFunction('fetchAdminDashboard', {}, { loading: false }),
+        callFunction('admin_listOrders', { page: 1, pageSize: 5 }, { loading: false }),
+        callFunction('admin_listProducts', { page: 1, pageSize: 5 }, { loading: false }),
+        callFunction('admin_getMediaStats', {}, { loading: false }),
+      ]);
+
       const stats = {
-        totalAlbums: res.data.totalAlbums || 0,
-        totalOrders: res.data.totalOrders || 0,
-        totalRevenue: formatPrice(res.data.totalRevenue || 0),
-        maxProducts: res.data.maxProducts || 9999,
-        productsNearLimit: !!res.data.productsNearLimit,
-        productsFull: !!res.data.productsFull,
+        totalAlbums: dashboardRes.data?.totalAlbums || 0,
+        totalOrders: dashboardRes.data?.totalOrders || 0,
+        totalRevenue: formatPrice(dashboardRes.data?.totalRevenue || 0),
+        maxProducts: dashboardRes.data?.maxProducts || 9999,
+        productsNearLimit: !!dashboardRes.data?.productsNearLimit,
+        productsFull: !!dashboardRes.data?.productsFull,
       };
-      this.setData({ stats, loading: false });
+
+      const recentOrders = (ordersRes.orders || []).slice(0, 5).map(order => ({
+        ...order,
+        createTimeFormatted: this.formatTime(order.createTime),
+        statusLabel: this.getOrderStatusLabel(order.status),
+      }));
+
+      const recentProducts = (productsRes.products || []).slice(0, 5).map(product => ({
+        ...product,
+        createdAtFormatted: this.formatTime(product.created_at),
+      }));
+
+      const mediaStats = mediaRes.stats || { total: 0, unused: 0, orphan: 0 };
+
+      this.setData({
+        stats,
+        recentOrders,
+        recentProducts,
+        mediaStats,
+        loading: false,
+      });
     } catch (error) {
       console.error('fetchDashboard error', error);
       wx.showToast({ title: '刷新失败', icon: 'none' });
@@ -72,6 +100,28 @@ Page({
     } finally {
       wx.stopPullDownRefresh();
     }
+  },
+
+  formatTime(timestamp) {
+    if (!timestamp) return '-';
+    const date = new Date(timestamp);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}`;
+  },
+
+  getOrderStatusLabel(status) {
+    const map = {
+      pending: '待支付',
+      paid: '已支付',
+      shipped: '已发货',
+      completed: '已完成',
+      canceled: '已取消',
+    };
+    return map[status] || status;
   },
 
   navigate(e) {
@@ -104,5 +154,23 @@ Page({
         }
       },
     });
+  },
+
+  viewOrderDetail(e) {
+    const orderId = e.currentTarget.dataset.id;
+    if (orderId) {
+      wx.navigateTo({
+        url: `/pages/admin/order-detail-new?id=${orderId}`,
+      });
+    }
+  },
+
+  viewProductDetail(e) {
+    const productId = e.currentTarget.dataset.id;
+    if (productId) {
+      wx.navigateTo({
+        url: `/pages/admin/product-edit?productId=${productId}&mode=edit`,
+      });
+    }
   },
 });

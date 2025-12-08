@@ -196,5 +196,49 @@ Page({
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   },
+
+  /**
+   * 排序值输入失焦
+   */
+  async onOrderBlur(e) {
+    const bannerId = e.currentTarget.dataset.id;
+    const newOrder = Number(e.detail.value) || 0;
+    await this.updateBannerOrder(bannerId, newOrder);
+  },
+
+  /**
+   * 排序值确认
+   */
+  async onOrderConfirm(e) {
+    const bannerId = e.currentTarget.dataset.id;
+    const newOrder = Number(e.detail.value) || 0;
+    await this.updateBannerOrder(bannerId, newOrder);
+  },
+
+  /**
+   * 更新Banner排序
+   */
+  async updateBannerOrder(bannerId, order) {
+    try {
+      const res = await callFunction('admin_updateBanner', {
+        bannerId,
+        order,
+      });
+      if (res.success) {
+        // 更新本地数据
+        const banners = this.data.banners.map(b => 
+          b._id === bannerId ? { ...b, order } : b
+        );
+        this.setData({ banners });
+      } else {
+        wx.showToast({ title: res.message || '更新失败', icon: 'none' });
+        this.loadBanners(true); // 重新加载
+      }
+    } catch (error) {
+      console.error('updateBannerOrder error', error);
+      wx.showToast({ title: '更新失败', icon: 'none' });
+      this.loadBanners(true);
+    }
+  },
 });
 
