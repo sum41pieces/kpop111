@@ -26,6 +26,8 @@ Page({
     },
     categoryOptions: CATEGORY_OPTIONS,
     selectedCategories: [],
+    categoryIndex: 0, // picker的value
+    categoryLabel: '请选择分类', // picker显示的文本
     saving: false,
   },
 
@@ -76,9 +78,19 @@ Page({
         presale_date: product.presale_date || '',
         published: product.published || false,
       };
+      // 计算分类索引和标签
+      const categoryIndex = form.categories.length > 0
+        ? CATEGORY_OPTIONS.findIndex(opt => opt.value === form.categories[0])
+        : 0;
+      const categoryLabel = form.categories.length > 0 && categoryIndex >= 0
+        ? CATEGORY_OPTIONS[categoryIndex].label
+        : '请选择分类';
+
       this.setData({
         form,
         selectedCategories: form.categories,
+        categoryIndex: categoryIndex >= 0 ? categoryIndex : 0,
+        categoryLabel: categoryLabel,
       });
     } catch (error) {
       wx.hideLoading();
@@ -100,9 +112,12 @@ Page({
     // 多选分类（简化版，先支持单选）
     const index = Number(e.detail.value || 0);
     const category = this.data.categoryOptions[index].value;
+    const categoryLabel = this.data.categoryOptions[index].label;
     this.setData({
       'form.categories': [category],
       selectedCategories: [category],
+      categoryIndex: index,
+      categoryLabel: categoryLabel,
     });
   },
 

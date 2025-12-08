@@ -11,8 +11,8 @@
     </view>
     <view class="field">
       <text class="label">分类</text>
-      <picker mode="selector" range="{{categoryOptions}}" range-key="label" value="{{selectedCategories.length > 0 ? categoryOptions.findIndex(c => c.value === selectedCategories[0]) : 0}}" bindchange="onCategoryChange">
-        <view class="picker">{{selectedCategories.length > 0 ? categoryOptions.find(c => c.value === selectedCategories[0]).label : '请选择分类'}}</view>
+      <picker mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{categoryLabel}}</view>
       </picker>
     </view>
   </view>
