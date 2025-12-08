@@ -2,7 +2,7 @@ const { callFunction } = require('../../utils/request');
 const { checkIsAdmin } = require('../../utils/admin');
 
 const CATEGORY_OPTIONS = [
-  { label: 'K-pop专辑', value: 'K-pop专辑' },
+  { label: 'K-Pop 专辑', value: 'K-Pop 专辑' },
   { label: '周边', value: '周边' },
   { label: '应援棒', value: '应援棒' },
   { label: '官方写真', value: '官方写真' },

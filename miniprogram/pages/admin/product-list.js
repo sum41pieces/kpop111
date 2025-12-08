@@ -1,10 +1,11 @@
 const { callFunction } = require('../../utils/request');
 const { formatDate } = require('../../utils/common');
 const { checkIsAdmin } = require('../../utils/admin');
+const { getMockProductsByCategory, getAllMockProducts } = require('../../data/mock-products');
 
 const CATEGORY_MAP = [
   { label: '全部', value: '' },
-  { label: 'K-pop专辑', value: 'K-pop专辑' },
+  { label: 'K-Pop 专辑', value: 'K-Pop 专辑' },
   { label: '周边', value: '周边' },
   { label: '应援棒', value: '应援棒' },
   { label: '官方写真', value: '官方写真' },
@@ -112,8 +113,20 @@ Page({
         throw new Error(res.message || '加载失败');
       }
 
-      const products = res.products || [];
-      const total = res.total || 0;
+      let products = res.products || [];
+      let total = res.total || 0;
+
+      // 同步“购买”页的商品（mock 数据），与六大分类保持一致
+      const normalizedCategory = this.normalizeCategoryValue(this.data.category);
+      const mockList = normalizedCategory
+        ? getMockProductsByCategory(normalizedCategory)
+        : getAllMockProducts();
+      if (mockList && mockList.length) {
+        const normalizedMock = this.normalizeMockProducts(mockList, products);
+        products = products.concat(normalizedMock);
+        total += normalizedMock.length;
+      }
+
       const currentPage = refresh ? 1 : this.data.page;
       const nextPage = currentPage + 1;
       const hasMore = products.length < total;
@@ -168,6 +181,34 @@ Page({
         created_display: item.created_at ? formatDate(item.created_at) : '',
       };
     });
+  },
+
+  normalizeCategoryValue(category = '') {
+    // 兼容“购买”页的分类命名
+    const map = {
+      'K-pop专辑': 'K-Pop 专辑',
+      'K-Pop 专辑': 'K-Pop 专辑',
+    };
+    return map[category] || category;
+  },
+
+  normalizeMockProducts(mockList = [], existing = []) {
+    const existingIds = new Set(existing.map(item => item._id || item.album_id));
+    return mockList
+      .filter(item => item && !existingIds.has(item.album_id))
+      .map(item => ({
+        _id: item.album_id,
+        album_id: item.album_id,
+        title: item.title,
+        subtitle: item.artist || '',
+        images: item.cover_url ? [{ fileID: item.cover_url, type: 'cover', order: 0 }] : [],
+        categories: [item.category || ''],
+        price: Math.round((item.price || 0) * 100), // 元转分
+        cost: 0,
+        stock: item.stock || 0,
+        published: item.status !== 'offline',
+        created_at: item.created_at || Date.now(),
+      }));
   },
 
   loadMore() {
