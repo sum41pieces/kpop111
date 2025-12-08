@@ -55,7 +55,7 @@
       wx:key="_id"
       class="banner-item"
     >
-      <image class="banner-image" mode="aspectFill" src="{{item.image}}" />
+      <image class="banner-image" mode="aspectFill" src="{{item.image || '/images/default-banner.png'}}" />
       <view class="banner-info">
         <view class="info-row">
           <text class="type-tag">{{item.typeLabel}}</text>

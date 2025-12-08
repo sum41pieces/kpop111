@@ -44,11 +44,19 @@ page {
   border-radius: 999rpx;
   height: 80rpx;
   padding: 0 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .category-scroll {
   white-space: nowrap;
   padding: 0 24rpx 16rpx 24rpx;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .category-chip {
@@ -62,6 +70,8 @@ page {
   font-size: 24rpx;
   color: #666666;
   border: 1px solid transparent;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .category-chip.active {

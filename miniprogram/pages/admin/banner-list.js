@@ -58,11 +58,14 @@ Page({
       // 格式化数据
       const banners = (res.banners || []).map(banner => ({
         ...banner,
+        // 处理图片URL：兼容 image.fileID 和 image 字符串
+        image: banner.image?.fileID || banner.image || '',
         createTimeFormatted: banner.createTime
           ? this.formatTime(banner.createTime)
           : '-',
         typeLabel: this.getTypeLabel(banner.type),
         targetDesc: this.getTargetDesc(banner.target),
+        order: banner.order || 0, // 确保order字段存在
       }));
 
       this.setData({
