@@ -39,7 +39,7 @@
         <view class="content">
           <view class="title-row">
             <text class="title">{{item.title}}</text>
-            <text class="status {{item.status}}">{{item.status === 'online' ? '上架中' : '已下架'}}</text>
+            <text class="status {{item.status}}">{{item.status === 'online' ? '已上架' : '已下架'}}</text>
           </view>
           <view class="subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
           <view class="info-row">

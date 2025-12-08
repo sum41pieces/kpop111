@@ -124,7 +124,7 @@ Page({
       if (allowSyncMock && mockList && mockList.length) {
         const missingMocks = this.findMissingMockProducts(mockList, products);
         if (missingMocks.length) {
-          wx.showLoading({ title: '同步示例商品', mask: true });
+          wx.showLoading({ title: '同步商品中', mask: true });
           await this.syncMockProductsToCloud(missingMocks);
           wx.hideLoading();
           // 同步完成后重新拉取云端数据，避免使用本地 mock
