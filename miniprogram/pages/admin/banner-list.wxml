@@ -58,14 +58,14 @@
       <image class="banner-image" mode="aspectFill" src="{{item.image}}" />
       <view class="banner-info">
         <view class="info-row">
-          <text class="type-tag">{{getTypeLabel(item.type)}}</text>
+          <text class="type-tag">{{item.typeLabel}}</text>
           <text class="order">排序: {{item.order}}</text>
         </view>
         <view class="info-row">
-          <text class="target-desc">{{getTargetDesc(item.target)}}</text>
+          <text class="target-desc">{{item.targetDesc}}</text>
         </view>
         <view class="info-row">
-          <text class="time">创建: {{item.createTime ? new Date(item.createTime).toLocaleDateString() : '-'}}</text>
+          <text class="time">创建: {{item.createTimeFormatted}}</text>
         </view>
         <view class="item-actions">
           <button class="action-btn" size="mini" data-id="{{item._id}}" bindtap="editBanner">编辑</button>

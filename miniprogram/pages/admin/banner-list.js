@@ -55,8 +55,18 @@ Page({
         throw new Error(res.message || '加载失败');
       }
 
+      // 格式化数据
+      const banners = (res.banners || []).map(banner => ({
+        ...banner,
+        createTimeFormatted: banner.createTime
+          ? this.formatTime(banner.createTime)
+          : '-',
+        typeLabel: this.getTypeLabel(banner.type),
+        targetDesc: this.getTargetDesc(banner.target),
+      }));
+
       this.setData({
-        banners: res.banners || [],
+        banners: banners,
         loading: false,
       });
     } catch (error) {
@@ -168,6 +178,18 @@ Page({
       none: '无',
     };
     return `${typeMap[targetType] || targetType}${value ? `: ${value}` : ''}`;
+  },
+
+  /**
+   * 格式化时间
+   */
+  formatTime(timestamp) {
+    if (!timestamp) return '-';
+    const date = new Date(timestamp);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   },
 });
 
