@@ -18,19 +18,19 @@
       </view>
       <view class="info-row">
         <text class="label">数量:</text>
-        <text class="value">{{order.count}}</text>
+        <text class="value">{{order.count || 0}}</text>
       </view>
       <view class="info-row">
         <text class="label">单价:</text>
-        <text class="value price">¥{{formatPrice(order.price)}}</text>
+        <text class="value price">¥{{order.priceFormatted || '0.00'}}</text>
       </view>
       <view class="info-row">
         <text class="label">总金额:</text>
-        <text class="value price">¥{{formatPrice(order.price * order.count)}}</text>
+        <text class="value price">¥{{order.totalAmountFormatted || '0.00'}}</text>
       </view>
       <view class="info-row">
         <text class="label">创建时间:</text>
-        <text class="value">{{formatTime(order.createTime)}}</text>
+        <text class="value">{{order.createTimeFormatted}}</text>
       </view>
     </view>
 
@@ -42,7 +42,7 @@
       </view>
       <view class="info-row">
         <text class="label">商品价格:</text>
-        <text class="value price">¥{{formatPrice(order.product.price)}}</text>
+        <text class="value price">¥{{order.productPriceFormatted}}</text>
       </view>
     </view>
 

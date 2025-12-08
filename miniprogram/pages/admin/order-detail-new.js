@@ -68,8 +68,24 @@ Page({
       const order = res.order;
       const statusIndex = STATUS_OPTIONS.findIndex(opt => opt.value === order.status);
 
+      // 预处理订单数据，格式化价格和时间（WXML不支持直接调用函数）
+      // 兼容多种字段名：userId/user_id, productId/product_id, createTime/created_at
+      const formattedOrder = {
+        ...order,
+        userId: order.userId || order.user_id || '-',
+        productId: order.productId || order.product_id || '-',
+        count: order.count || (order.items && order.items.length > 0 ? order.items[0].qty : 0) || 0,
+        price: order.price || (order.items && order.items.length > 0 ? order.items[0].price : 0) || 0,
+        totalAmount: order.total || (order.price || 0) * (order.count || 0),
+        createTime: order.createTime || order.created_at || Date.now(),
+        priceFormatted: this.formatPrice(order.price || (order.items && order.items.length > 0 ? order.items[0].price : 0) || 0),
+        totalAmountFormatted: this.formatPrice(order.total || ((order.price || 0) * (order.count || 0))),
+        createTimeFormatted: this.formatTime(order.createTime || order.created_at),
+        productPriceFormatted: order.product ? this.formatPrice(order.product.price || 0) : '-',
+      };
+
       this.setData({
-        order: order,
+        order: formattedOrder,
         statusIndex: statusIndex >= 0 ? statusIndex : 0,
         loading: false,
       });
