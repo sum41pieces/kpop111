@@ -1,0 +1,9 @@
+{
+  "name": "image_removeUsed",
+  "version": "1.0.0",
+  "description": "Remove media usage reference",
+  "main": "index.js",
+  "dependencies": {},
+  "devDependencies": {}
+}
+

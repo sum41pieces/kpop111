@@ -1,0 +1,12 @@
+{
+  "name": "image_upload",
+  "version": "1.0.0",
+  "description": "Unified image upload register",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "npm run lint"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
+

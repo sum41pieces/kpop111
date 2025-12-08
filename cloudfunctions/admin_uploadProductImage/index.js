@@ -112,6 +112,42 @@ exports.main = async (event) => {
       },
     });
 
+    // 写入 media_library 记录
+    try {
+      const now = Date.now();
+      const usedBy = [{ module: 'product', productId, type: imageType }];
+      const mediaRes = await db.collection('media_library').where({ fileID }).get();
+      if (mediaRes.data && mediaRes.data.length) {
+        const existing = mediaRes.data[0];
+        const list = Array.isArray(existing.usedBy) ? existing.usedBy : [];
+        const merged = list.some(u => u.productId === productId && u.type === imageType)
+          ? list
+          : list.concat(usedBy);
+        await db.collection('media_library').doc(existing._id).update({
+          data: {
+            type: 'product',
+            ownerId: productId,
+            usedBy: merged,
+            updatedAt: now,
+          },
+        });
+      } else {
+        await db.collection('media_library').add({
+          data: {
+            fileID,
+            type: 'product',
+            ownerId: productId,
+            usedBy,
+            status: 'normal',
+            createdAt: now,
+            updatedAt: now,
+          },
+        });
+      }
+    } catch (err) {
+      console.warn('media_library upsert warn', err);
+    }
+
     return {
       success: true,
       message: '图片上传成功',

@@ -1,0 +1,9 @@
+{
+  "name": "image_markUsed",
+  "version": "1.0.0",
+  "description": "Mark media usage reference",
+  "main": "index.js",
+  "dependencies": {},
+  "devDependencies": {}
+}
+

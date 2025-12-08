@@ -1,0 +1,9 @@
+{
+  "name": "image_delete",
+  "version": "1.0.0",
+  "description": "Delete image and remove media_library record",
+  "main": "index.js",
+  "dependencies": {},
+  "devDependencies": {}
+}
+
