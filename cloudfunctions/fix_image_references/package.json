@@ -1,0 +1,8 @@
+{
+  "name": "fix_image_references",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {},
+  "devDependencies": {}
+}
+
