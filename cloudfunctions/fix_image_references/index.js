@@ -53,10 +53,11 @@ async function fetchAll(collection) {
   return result;
 }
 
-exports.main = async () => {
+exports.main = async (event) => {
   const log = [];
   try {
     requireAdmin();
+    const { dryRun = true, apply = false } = event || {};
     const nowTs = Date.now();
 
     // 1) 归一化 product.images
@@ -65,8 +66,10 @@ exports.main = async () => {
       const normalized = normalizeProductImages(p.images, nowTs);
       const needUpdate = JSON.stringify(normalized) !== JSON.stringify(p.images || []);
       if (needUpdate) {
-        await db.collection('products').doc(p._id).update({ data: { images: normalized, updated_at: new Date() } });
-        log.push(`product ${p._id}: images normalized (${normalized.length})`);
+        if (!dryRun && apply) {
+          await db.collection('products').doc(p._id).update({ data: { images: normalized, updated_at: new Date() } });
+        }
+        log.push(`product ${p._id}: images normalized (${normalized.length})${dryRun ? ' [DRY-RUN]' : ''}`);
       }
     }
 
@@ -75,8 +78,10 @@ exports.main = async () => {
     for (const b of banners) {
       const normalized = normalizeBannerImage(b.image || b.img, nowTs);
       if (normalized && JSON.stringify(normalized) !== JSON.stringify(b.image)) {
-        await db.collection('banners').doc(b._id).update({ data: { image: normalized } });
-        log.push(`banner ${b._id}: image normalized`);
+        if (!dryRun && apply) {
+          await db.collection('banners').doc(b._id).update({ data: { image: normalized } });
+        }
+        log.push(`banner ${b._id}: image normalized${dryRun ? ' [DRY-RUN]' : ''}`);
       }
     }
 
@@ -129,12 +134,33 @@ exports.main = async () => {
       }
 
       if (needUpdate) {
-        await db.collection('media_library').doc(m._id).update({ data: updates });
-        log.push(`media ${m._id}: refCount ${m.refCount} -> ${expectedRefCount}`);
+        if (!dryRun && apply) {
+          await db.collection('media_library').doc(m._id).update({ data: updates });
+        }
+        log.push(`media ${m._id}: refCount ${m.refCount} -> ${expectedRefCount}${dryRun ? ' [DRY-RUN]' : ''}`);
       }
     }
 
-    return { success: true, message: '修复完成', log };
+    // 记录到 fix_logs
+    if (!dryRun && apply) {
+      await db.collection('fix_logs').add({
+        data: {
+          executedAt: nowTs,
+          executedBy: requireAdmin(),
+          dryRun: false,
+          logCount: log.length,
+          log: log.slice(0, 100), // 最多保存100条日志
+        },
+      });
+    }
+
+    return {
+      success: true,
+      message: dryRun ? '修复预览完成（dry-run模式）' : '修复完成',
+      dryRun,
+      logCount: log.length,
+      log: log.slice(0, 200), // 返回最多200条日志
+    };
   } catch (error) {
     console.error('fix_image_references error', error);
     return { success: false, message: error.message || '修复失败', log };
