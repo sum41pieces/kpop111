@@ -1,0 +1,168 @@
+K-pop 小程序 Admin 系统 v1.0 (A4 收尾版本)
+==========================================
+
+发布日期: 2024年12月
+分支: feature/admin-rework
+
+## 主要功能
+
+### 1. 图片中心（Media Library）
+- 统一图片上传与管理
+- Hash 去重，避免重复上传
+- 引用计数（refCount）自动管理
+- 支持多模块引用（商品、Banner、帖子等）
+- 图片生命周期管理（active/unused/orphan）
+
+### 2. 商品管理
+- 商品 CRUD 完整功能
+- 图片上传/删除/排序
+- 封面图必填校验（前端+后端）
+- 搜索、筛选、分页
+- 上架/下架管理
+
+### 3. Banner 管理
+- Banner CRUD 完整功能
+- 图片上传/删除
+- Inline 编辑（order 快速编辑）
+- 类型筛选（热门/新品/促销/自定义）
+
+### 4. 媒体库管理
+- 媒体库列表（支持筛选）
+- 引用计数显示
+- 未使用图片统计
+- 强制删除（仅当 refCount=0）
+- 孤儿文件检测
+
+### 5. Dashboard
+- 最近订单展示（5条）
+- 最近商品展示（5条）
+- 媒体库统计
+- 快捷入口
+
+## 云函数
+
+### 图片中心
+- image_upload - 上传图片并登记
+- image_markUsed - 标记图片使用
+- image_removeUsed - 移除图片使用
+- image_delete - 删除图片（仅当 refCount=0）
+
+### 商品管理
+- admin_createProduct - 创建商品
+- admin_updateProduct - 更新商品
+- admin_deleteProduct - 删除商品
+- admin_listProducts - 商品列表
+- admin_uploadProductImage - 上传商品图片
+- admin_deleteProductImage - 删除商品图片
+- admin_sortProductImages - 排序商品图片
+
+### Banner 管理
+- admin_createBanner - 创建 Banner
+- admin_updateBanner - 更新 Banner
+- admin_deleteBanner - 删除 Banner
+- admin_listBanners - Banner 列表
+
+### 媒体库管理
+- admin_listMediaLibrary - 媒体库列表
+- admin_getMediaStats - 媒体库统计
+- admin_forceDeleteImage - 强制删除图片
+- admin_listOrphans - 列出孤儿文件
+
+### 工具函数
+- fix_image_references - 修复图片引用（dry-run/apply）
+- image_gc - 图片垃圾回收（清理未使用图片）
+
+## 前端组件
+
+### ImagePicker（通用图片选择器）
+- 位置: miniprogram/components/image-picker/
+- 功能: 上传、删除、排序、预览
+- 模式: 封面模式、详情图模式
+
+### 工具函数
+- parseImage - 统一图片 URL 解析
+- 位置: miniprogram/utils/image.js
+
+## 数据库集合
+
+### 新增集合
+- media_library - 媒体库
+- admin_logs - 管理员操作日志
+- gc_logs - 垃圾回收日志
+- fix_logs - 修复脚本日志
+
+### 更新集合
+- products - 图片字段统一为 {fileID, type, order, createdAt}
+- banners - 图片字段统一为 {fileID, type, order, createdAt}
+
+## 数据一致性
+
+### 引用计数规则
+1. 上传图片 → refCount = 0
+2. 使用图片 → refCount++
+3. 移除使用 → refCount--
+4. 删除图片 → 仅当 refCount === 0
+
+### 修复工具
+- fix_image_references: 扫描并修复引用计数不一致
+- 支持 dry-run 模式预览修复项
+- 支持 apply 模式执行修复
+
+## 测试
+
+### 测试脚本
+- scripts/tests/test_image_mark_remove.sh
+- scripts/tests/test_fix_image_references_dryrun.sh
+
+### 测试文档
+- docs/TESTING.md
+
+## 文档
+
+- docs/SPRINT1_SUMMARY.md - Sprint 1 完成总结
+- docs/SPRINT1_6_SUMMARY.md - Media Library 数据模型说明
+- docs/TESTING.md - 测试指南
+- docs/DATABASE_SCHEMA.md - 数据库 Schema 设计
+
+## 已知问题
+
+1. 微信云开发不支持传统事务，使用 try-catch 确保一致性
+2. 文件存在性检测依赖 getTempFileURL，可能不够准确
+3. 日志记录可能影响性能，建议异步处理（当前为同步）
+
+## 部署说明
+
+### 云函数部署
+1. 部署所有新增云函数
+2. 确保 admin_logs、gc_logs、fix_logs 集合已创建
+3. 设置集合权限（仅管理员可写）
+
+### 数据库设置
+1. 创建 media_library 集合
+2. 创建索引：
+   - fileID（唯一）
+   - hash
+   - refCount
+   - status
+   - createdAt
+
+### 初始化
+1. 运行 fix_image_references dry-run 检查数据一致性
+2. 确认无误后运行 apply 模式修复
+3. 运行 image_gc dry-run 检查可清理图片
+
+## 升级指南
+
+### 从旧版本升级
+1. 备份现有数据
+2. 部署新云函数
+3. 创建 media_library 集合
+4. 运行 fix_image_references 修复现有数据
+5. 更新前端代码
+
+## 技术支持
+
+如有问题，请查看：
+- docs/TESTING.md - 测试指南
+- docs/SPRINT1_6_SUMMARY.md - Media Library 使用说明
+
