@@ -64,9 +64,14 @@ exports.main = async (event) => {
       .limit(pageSize)
       .get();
 
+    const banners = (res.data || []).map(item => {
+      const image = (item.image && item.image.fileID) ? item.image.fileID : (item.image || item.img || '');
+      return { ...item, image };
+    });
+
     return {
       success: true,
-      banners: res.data || [],
+      banners,
       total: total,
       page: page,
       pageSize: pageSize,

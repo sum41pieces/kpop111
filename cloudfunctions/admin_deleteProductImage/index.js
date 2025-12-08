@@ -99,6 +99,31 @@ exports.main = async (event) => {
       },
     });
 
+    // 同步 media_library 引用移除
+    try {
+      const mediaRes = await db.collection('media_library').where({ fileID }).limit(1).get();
+      if (mediaRes.data && mediaRes.data.length) {
+        const record = mediaRes.data[0];
+        const buckets = ['products', 'banners', 'posts', 'avatars', 'others'];
+        const usedBy = {};
+        buckets.forEach(k => {
+          const arr = record.usedBy && Array.isArray(record.usedBy[k]) ? record.usedBy[k] : [];
+          usedBy[k] = k === 'products' ? arr.filter(x => x !== productId) : arr;
+        });
+        const refCount = buckets.reduce((sum, k) => sum + (Array.isArray(usedBy[k]) ? usedBy[k].length : 0), 0);
+        await db.collection('media_library').doc(record._id).update({
+          data: {
+            usedBy,
+            refCount,
+            status: refCount === 0 ? 'unused' : 'active',
+            updatedAt: Date.now(),
+          },
+        });
+      }
+    } catch (err) {
+      console.warn('media_library removeUsed warn', err);
+    }
+
     // 可选：删除云存储文件
     if (deleteFromStorage) {
       try {

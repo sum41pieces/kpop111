@@ -2,6 +2,8 @@
 // 统一图片上传登记入口（前端先 wx.cloud.uploadFile，再调用本函数写入媒体库）
 
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
+const https = require('https');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -21,29 +23,76 @@ function requireAdmin() {
   return { openid: OPENID };
 }
 
+function calcHashFromUrl(url) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('md5');
+    https.get(url, (res) => {
+      res.on('data', (chunk) => hash.update(chunk));
+      res.on('end', () => resolve(hash.digest('hex')));
+    }).on('error', reject);
+  });
+}
+
+function blankUsedBy() {
+  return {
+    products: [],
+    banners: [],
+    posts: [],
+    avatars: [],
+    others: [],
+  };
+}
+
+function calcRefCount(usedBy) {
+  if (!usedBy) return 0;
+  return ['products', 'banners', 'posts', 'avatars', 'others']
+    .reduce((sum, key) => sum + (Array.isArray(usedBy[key]) ? usedBy[key].length : 0), 0);
+}
+
 exports.main = async (event) => {
   try {
-    requireAdmin();
-    const { fileID, type = 'system', ownerId = null, usedBy = [] } = event || {};
+    const { openid } = requireAdmin();
+    const { fileId, type = 'system', ownerId = null, url = '' } = event || {};
 
-    if (!fileID) {
-      return { success: false, message: 'fileID 不能为空', code: 'INVALID_PARAM' };
+    if (!fileId) {
+      return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
     }
 
-    const allowedTypes = ['product', 'banner', 'user', 'system', 'community'];
+    const allowedTypes = ['product', 'banner', 'user', 'system', 'community', 'post', 'avatar', 'others'];
     if (!allowedTypes.includes(type)) {
       return { success: false, message: 'type 不合法', code: 'INVALID_PARAM' };
     }
 
+    // 获取临时链接用于计算 hash
+    const tempRes = await cloud.getTempFileURL({ fileList: [fileId] });
+    const tempUrl = tempRes.fileList && tempRes.fileList[0] && tempRes.fileList[0].tempFileURL ? tempRes.fileList[0].tempFileURL : '';
+    const hash = tempUrl ? await calcHashFromUrl(tempUrl) : '';
+
+    // 去重：已有 hash 直接返回
+    if (hash) {
+      const exist = await db.collection('media_library').where({ hash }).limit(1).get();
+      if (exist.data && exist.data.length) {
+        const doc = exist.data[0];
+        return { success: true, id: doc._id, data: doc, duplicated: true, message: '已存在相同图片' };
+      }
+    }
+
     const now = Date.now();
+    const usedBy = blankUsedBy();
     const doc = {
-      fileID,
-      type,
-      ownerId: ownerId || null,
-      usedBy: Array.isArray(usedBy) ? usedBy : [],
-      status: 'normal',
+      fileId,
+      fileID: fileId,
+      url: url || tempUrl || '',
       createdAt: now,
       updatedAt: now,
+      lastUsedAt: 0,
+      usedBy,
+      refCount: 0,
+      hash: hash || '',
+      uploader: openid,
+      status: 'unused',
+      type,
+      ownerId: ownerId || null,
     };
 
     const res = await db.collection('media_library').add({ data: doc });
@@ -51,7 +100,7 @@ exports.main = async (event) => {
     return {
       success: true,
       id: res._id,
-      data: doc,
+      data: { ...doc, _id: res._id },
       message: '登记成功',
     };
   } catch (error) {

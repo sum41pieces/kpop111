@@ -9,6 +9,7 @@ cloud.init({
 
 const db = cloud.database();
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
+const BUCKETS = ['products', 'banners', 'posts', 'avatars', 'others'];
 
 function requireAdmin() {
   const { OPENID } = cloud.getWXContext();
@@ -21,37 +22,53 @@ function requireAdmin() {
   return { openid: OPENID };
 }
 
+function ensureUsedBy(obj = {}) {
+  const base = {};
+  BUCKETS.forEach(k => { base[k] = Array.isArray(obj[k]) ? obj[k] : []; });
+  return base;
+}
+
+function calcRefCount(usedBy) {
+  return BUCKETS.reduce((sum, k) => sum + (Array.isArray(usedBy[k]) ? usedBy[k].length : 0), 0);
+}
+
 exports.main = async (event) => {
   try {
     requireAdmin();
-    const { fileID, usedBy } = event || {};
+    const { fileId, fileID, type, id } = event || {};
+    const realFileId = fileId || fileID;
 
-    if (!fileID) {
-      return { success: false, message: 'fileID 不能为空', code: 'INVALID_PARAM' };
+    if (!realFileId) {
+      return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
+    }
+    if (!type || !BUCKETS.includes(type)) {
+      return { success: false, message: 'type 不合法', code: 'INVALID_PARAM' };
+    }
+    if (!id) {
+      return { success: false, message: 'id 不能为空', code: 'INVALID_PARAM' };
     }
 
-    const res = await db.collection('media_library').where({ fileID }).get();
+    const res = await db.collection('media_library').where({ fileID: realFileId }).limit(1).get();
     if (!res.data || !res.data.length) {
       return { success: false, message: '媒体记录不存在', code: 'NOT_FOUND' };
     }
 
     const record = res.data[0];
-    let usedList = Array.isArray(record.usedBy) ? record.usedBy : [];
-
-    if (usedBy) {
-      usedList = usedList.filter(u => JSON.stringify(u) !== JSON.stringify(usedBy));
-    } else {
-      usedList = [];
-    }
+    const usedBy = ensureUsedBy(record.usedBy);
+    usedBy[type] = usedBy[type].filter(x => x !== id);
+    const refCount = calcRefCount(usedBy);
+    const status = refCount === 0 ? 'unused' : 'active';
 
     await db.collection('media_library').doc(record._id).update({
       data: {
-        usedBy: usedList,
+        usedBy,
+        refCount,
         updatedAt: Date.now(),
+        status,
       },
     });
 
-    return { success: true, message: '引用已移除', usedBy: usedList };
+    return { success: true, message: '引用已移除', usedBy, refCount, status };
   } catch (error) {
     console.error('image_removeUsed error', error);
     if (error.code === 401) {

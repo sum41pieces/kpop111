@@ -112,35 +112,52 @@ exports.main = async (event) => {
       },
     });
 
-    // 写入 media_library 记录
+    // 写入 media_library 记录 + markUsed
     try {
       const now = Date.now();
-      const usedBy = [{ module: 'product', productId, type: imageType }];
-      const mediaRes = await db.collection('media_library').where({ fileID }).get();
+      const buckets = ['products', 'banners', 'posts', 'avatars', 'others'];
+      const mediaRes = await db.collection('media_library').where({ fileID }).limit(1).get();
       if (mediaRes.data && mediaRes.data.length) {
         const existing = mediaRes.data[0];
-        const list = Array.isArray(existing.usedBy) ? existing.usedBy : [];
-        const merged = list.some(u => u.productId === productId && u.type === imageType)
-          ? list
-          : list.concat(usedBy);
+        const usedBy = {};
+        buckets.forEach(k => {
+          const arr = existing.usedBy && Array.isArray(existing.usedBy[k]) ? existing.usedBy[k] : [];
+          usedBy[k] = k === 'products'
+            ? (arr.includes(productId) ? arr : arr.concat([productId]))
+            : arr;
+        });
+        const refCount = buckets.reduce((sum, k) => sum + (Array.isArray(usedBy[k]) ? usedBy[k].length : 0), 0);
         await db.collection('media_library').doc(existing._id).update({
           data: {
             type: 'product',
             ownerId: productId,
-            usedBy: merged,
+            usedBy,
+            refCount,
+            status: refCount > 0 ? 'active' : 'unused',
             updatedAt: now,
+            lastUsedAt: now,
           },
         });
       } else {
+        const usedBy = {
+          products: [productId],
+          banners: [],
+          posts: [],
+          avatars: [],
+          others: [],
+        };
         await db.collection('media_library').add({
           data: {
             fileID,
+            fileId: fileID,
             type: 'product',
             ownerId: productId,
             usedBy,
-            status: 'normal',
+            refCount: 1,
+            status: 'active',
             createdAt: now,
             updatedAt: now,
+            lastUsedAt: now,
           },
         });
       }

@@ -24,21 +24,30 @@ function requireAdmin() {
 exports.main = async (event) => {
   try {
     requireAdmin();
-    const { fileID } = event || {};
+    const { fileId, fileID } = event || {};
+    const realFileId = fileId || fileID;
 
-    if (!fileID) {
-      return { success: false, message: 'fileID 不能为空', code: 'INVALID_PARAM' };
+    if (!realFileId) {
+      return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
+    }
+
+    const res = await db.collection('media_library').where({ fileID: realFileId }).limit(1).get();
+    if (!res.data || !res.data.length) {
+      return { success: false, message: '媒体记录不存在', code: 'NOT_FOUND' };
+    }
+    const record = res.data[0];
+    if (record.refCount && record.refCount > 0) {
+      return { success: false, message: '有引用，禁止删除', code: 'REF_IN_USE' };
     }
 
     // 删除存储文件（忽略失败）
     try {
-      await cloud.deleteFile({ fileList: [fileID] });
+      await cloud.deleteFile({ fileList: [realFileId] });
     } catch (err) {
       console.warn('deleteFile warn', err);
     }
 
-    // 删除媒体库记录
-    await db.collection('media_library').where({ fileID }).remove();
+    await db.collection('media_library').doc(record._id).remove();
 
     return { success: true, message: '删除成功' };
   } catch (error) {
