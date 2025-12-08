@@ -54,14 +54,16 @@ page {
 .category-scroll {
   width: 100%;
   white-space: nowrap;
-  padding: 0 24rpx 16rpx 24rpx;
+  padding: 0 24rpx 20rpx 24rpx;
   box-sizing: border-box;
+  height: 60rpx;
 }
 
 .category-container {
   display: inline-flex;
   white-space: nowrap;
   align-items: center;
+  height: 100%;
 }
 
 .category-chip {
@@ -78,12 +80,15 @@ page {
   box-sizing: border-box;
   flex-shrink: 0;
   white-space: nowrap;
+  height: 44rpx;
+  line-height: 44rpx;
 }
 
 .category-chip.active {
   color: #ff4d6a;
   border-color: #ff4d6a;
   background: rgba(255, 77, 106, 0.1);
+  border-width: 1px;
 }
 
 .empty-box {

@@ -21,10 +21,6 @@ Page({
       });
       this.getTabBar().updateTabList();
     }
-    // 检查是否是管理员
-    this.setData({
-      isAdmin: checkIsAdmin(),
-    });
     this.fetchOrders();
     this.fetchStats();
   },
@@ -112,13 +108,6 @@ Page({
   goOrderList() {
     wx.navigateTo({
       url: '/pages/order/list?tab=all',
-    });
-  },
-
-  // 进入后台管理
-  goToAdmin() {
-    wx.navigateTo({
-      url: '/pages/admin/dashboard/index',
     });
   },
 });
