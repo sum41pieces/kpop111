@@ -37,6 +37,14 @@ Page({
 
   normalizeImages(images = []) {
     if (!Array.isArray(images)) return [];
+    const cover = images.find(img => img && img.type === 'cover');
+    if (!cover) return images;
+    const rest = images.filter(img => img && img !== cover);
+    return [cover, ...rest];
+  },
+
+  normalizeImages(images = []) {
+    if (!Array.isArray(images)) return [];
     // 让 cover 在最前，其余顺序保持
     const cover = images.find(img => img && img.type === 'cover');
     if (!cover) return images;
