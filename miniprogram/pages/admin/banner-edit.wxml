@@ -1,13 +1,16 @@
 <view class="banner-edit-page">
   <view class="section">
     <view class="section-title">Banner图片 *</view>
-    <view class="upload-box" bindtap="chooseImage">
-      <image wx:if="{{form.image}}" class="preview" mode="aspectFill" src="{{form.image}}" />
-      <view wx:else class="placeholder">
-        <text>点击选择图片</text>
-      </view>
-      <view wx:if="{{uploading}}" class="uploading">上传中...</view>
-    </view>
+    <image-picker
+      mode="cover"
+      module="banners"
+      bizId="{{bannerId}}"
+      value="{{coverImages}}"
+      autoMarkUsed="{{false}}"
+      autoRemoveUsed="{{false}}"
+      bind:change="onCoverChange"
+      bind:coverchange="onCoverOnlyChange"
+    />
   </view>
 
   <view class="section">

@@ -10,6 +10,19 @@ cloud.init({
 const db = cloud.database();
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
+function normalizeImage(image, nowTs) {
+  if (!image) return { fileID: '', type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  if (typeof image === 'string') {
+    return { fileID: image, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  }
+  return {
+    fileID: image.fileID || image.fileId || image.url || '',
+    type: 'cover',
+    order: 0,
+    createdAt: image.createdAt || nowTs || Date.now(),
+  };
+}
+
 /**
  * 验证管理员权限
  */
@@ -63,12 +76,19 @@ exports.main = async (event) => {
         code: 'BANNER_NOT_FOUND',
       };
     }
+    const oldBanner = bannerRes.data;
 
     // 构建更新数据
     const updateData = {};
 
+    let newImageObj = null;
     if (image !== undefined) {
-      updateData.image = image;
+      const nowTs = Date.now();
+      newImageObj = normalizeImage(image, nowTs);
+      if (!newImageObj.fileID) {
+        return { success: false, message: 'image fileID 无效', code: 'INVALID_PARAM' };
+      }
+      updateData.image = newImageObj;
     }
 
     if (type !== undefined) {
@@ -104,6 +124,21 @@ exports.main = async (event) => {
     await db.collection('banners').doc(bannerId).update({
       data: updateData,
     });
+
+    // 图片引用处理
+    if (newImageObj) {
+      const oldFileID = (oldBanner.image && oldBanner.image.fileID) ? oldBanner.image.fileID : (typeof oldBanner.image === 'string' ? oldBanner.image : '');
+      if (oldFileID && oldFileID !== newImageObj.fileID) {
+        await cloud.callFunction({
+          name: 'image_removeUsed',
+          data: { fileId: oldFileID, type: 'banners', id: bannerId },
+        }).catch(err => console.warn('remove old banner image warn', err));
+      }
+      await cloud.callFunction({
+        name: 'image_markUsed',
+        data: { fileId: newImageObj.fileID, type: 'banners', id: bannerId },
+      });
+    }
 
     return {
       success: true,

@@ -25,6 +25,19 @@ function requireAdmin() {
   return { isAdmin: true, openid };
 }
 
+function normalizeImage(image, nowTs) {
+  if (!image) return { fileID: '', type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  if (typeof image === 'string') {
+    return { fileID: image, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  }
+  return {
+    fileID: image.fileID || image.fileId || image.url || '',
+    type: 'cover',
+    order: 0,
+    createdAt: image.createdAt || nowTs || Date.now(),
+  };
+}
+
 /**
  * admin_createBanner
  * 创建Banner
@@ -90,19 +103,36 @@ exports.main = async (event) => {
       ? (maxOrderRes.data[0].order || 0)
       : 0;
 
+    const nowTs = Date.now();
+    const normalizedImage = normalizeImage(image, nowTs);
+
+    if (!normalizedImage.fileID) {
+      return { success: false, message: 'image fileID 无效', code: 'INVALID_PARAM' };
+    }
+
     const bannerData = {
-      image: image,
+      image: normalizedImage,
       type: type,
       target: {
         targetType: target.targetType,
         value: target.value || '',
       },
       order: order !== undefined ? Number(order) : maxOrder + 1,
-      createTime: Date.now(),
+      createTime: nowTs,
     };
 
     const res = await db.collection('banners').add({
       data: bannerData,
+    });
+
+    // 标记图片引用
+    await cloud.callFunction({
+      name: 'image_markUsed',
+      data: {
+        fileId: normalizedImage.fileID,
+        type: 'banners',
+        id: res._id,
+      },
     });
 
     return {

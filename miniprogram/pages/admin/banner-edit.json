@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "Banner编辑",
-  "usingComponents": {}
+  "usingComponents": {
+    "image-picker": "/components/image-picker/image-picker"
+  }
 }
 

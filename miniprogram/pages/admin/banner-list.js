@@ -3,6 +3,7 @@
 
 const { callFunction } = require('../../utils/request');
 const { checkIsAdmin } = require('../../utils/admin');
+const { parseImage } = require('../../utils/image');
 
 Page({
   data: {
@@ -57,10 +58,9 @@ Page({
 
       // 格式化数据
       const banners = (res.banners || []).map(banner => {
-        const image = (banner.image && banner.image.fileID) ? banner.image.fileID : (banner.image || banner.img || '');
         return {
           ...banner,
-          image,
+          image: parseImage(banner.image || banner.img),
           createTimeFormatted: banner.createTime
             ? this.formatTime(banner.createTime)
             : '-',

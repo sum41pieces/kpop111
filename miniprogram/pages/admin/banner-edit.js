@@ -35,8 +35,8 @@ Page({
     typeIndex: 0,
     targetTypeOptions: TARGET_TYPE_OPTIONS,
     targetTypeIndex: 0,
-    uploading: false,
     saving: false,
+    coverImages: [],
   },
 
   onLoad(options = {}) {
@@ -80,6 +80,9 @@ Page({
       if (res.success && res.banners) {
         const banner = res.banners.find(b => b._id === bannerId);
         if (banner) {
+          const cover = banner.image
+            ? [{ fileID: banner.image.fileID || banner.image, type: 'cover', order: 0, createdAt: banner.image.createdAt || Date.now() }]
+            : [];
           const typeIndex = TYPE_OPTIONS.findIndex(opt => opt.value === banner.type);
           const targetTypeIndex = TARGET_TYPE_OPTIONS.findIndex(opt => opt.value === (banner.target?.targetType || 'none'));
 
@@ -92,6 +95,7 @@ Page({
             },
             typeIndex: typeIndex >= 0 ? typeIndex : 0,
             targetTypeIndex: targetTypeIndex >= 0 ? targetTypeIndex : 0,
+            coverImages: cover,
           });
         }
       }
@@ -102,45 +106,16 @@ Page({
     }
   },
 
-  /**
-   * 选择图片
-   */
-  async chooseImage() {
-    if (this.data.uploading) return;
+  onCoverChange(e) {
+    const { images = [] } = e.detail || {};
+    const first = images[0];
+    this.setData({ coverImages: images, 'form.image': first ? first.fileID : '' });
+  },
 
-    try {
-      const chooseRes = await wx.chooseImage({
-        count: 1,
-        sizeType: ['compressed'],
-        sourceType: ['album', 'camera'],
-      });
-
-      if (chooseRes.tempFilePaths.length === 0) return;
-
-      this.setData({ uploading: true });
-      wx.showLoading({ title: '上传中...', mask: true });
-
-      // 上传到云存储
-      const timestamp = Date.now();
-      const random = Math.floor(Math.random() * 1000);
-      const cloudPath = `banners/${timestamp}-${random}.jpg`;
-
-      const uploadRes = await wx.cloud.uploadFile({
-        cloudPath,
-        filePath: chooseRes.tempFilePaths[0],
-      });
-
-      wx.hideLoading();
-      this.setData({
-        uploading: false,
-        'form.image': uploadRes.fileID,
-      });
-      wx.showToast({ title: '上传成功', icon: 'success' });
-    } catch (error) {
-      wx.hideLoading();
-      this.setData({ uploading: false });
-      console.error('chooseImage error', error);
-      wx.showToast({ title: '上传失败', icon: 'none' });
+  onCoverOnlyChange(e) {
+    const fileID = e.detail;
+    if (fileID) {
+      this.setData({ coverImages: [{ fileID, type: 'cover', order: 0, createdAt: Date.now() }] });
     }
   },
 
@@ -191,7 +166,7 @@ Page({
    * 验证表单
    */
   validate() {
-    if (!this.data.form.image) {
+    if (!this.data.coverImages.length) {
       wx.showToast({ title: '请上传图片', icon: 'none' });
       return false;
     }
@@ -213,12 +188,15 @@ Page({
       this.setData({ saving: true });
       wx.showLoading({ title: '保存中', mask: true });
 
+      const cover = (this.data.coverImages || [])[0] || null;
+      const imagePayload = cover ? { fileID: cover.fileID, type: 'cover', order: 0, createdAt: cover.createdAt || Date.now() } : null;
+
       let res;
       if (this.data.mode === 'edit' && this.data.bannerId) {
         // 更新
         res = await callFunction('admin_updateBanner', {
           bannerId: this.data.bannerId,
-          image: this.data.form.image,
+          image: imagePayload,
           type: this.data.form.type,
           target: this.data.form.target,
           order: this.data.form.order,
@@ -226,7 +204,7 @@ Page({
       } else {
         // 创建
         res = await callFunction('admin_createBanner', {
-          image: this.data.form.image,
+          image: imagePayload,
           type: this.data.form.type,
           target: this.data.form.target,
           order: this.data.form.order,

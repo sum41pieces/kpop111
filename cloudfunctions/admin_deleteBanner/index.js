@@ -62,21 +62,28 @@ exports.main = async (event) => {
     }
 
     const banner = bannerRes.data;
+    const imageFileID = (banner.image && banner.image.fileID) ? banner.image.fileID : (typeof banner.image === 'string' ? banner.image : '');
+
+    // 先移除引用
+    if (imageFileID) {
+      await cloud.callFunction({
+        name: 'image_removeUsed',
+        data: {
+          fileId: imageFileID,
+          type: 'banners',
+          id: bannerId,
+        },
+      }).catch(err => console.warn('removeUsed banner warn', err));
+
+      // 尝试删除文件（仅当引用清零时 image_delete 会放行）
+      await cloud.callFunction({
+        name: 'image_delete',
+        data: { fileID: imageFileID },
+      }).catch(err => console.warn('image_delete banner warn', err));
+    }
 
     // 删除Banner
     await db.collection('banners').doc(bannerId).remove();
-
-    // 可选：删除云存储文件
-    if (deleteFromStorage && banner.image) {
-      try {
-        await cloud.deleteFile({
-          fileList: [banner.image],
-        });
-      } catch (deleteError) {
-        console.warn('删除云存储文件失败', deleteError);
-        // 不阻止整个流程
-      }
-    }
 
     return {
       success: true,

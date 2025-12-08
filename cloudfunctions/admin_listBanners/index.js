@@ -65,7 +65,13 @@ exports.main = async (event) => {
       .get();
 
     const banners = (res.data || []).map(item => {
-      const image = (item.image && item.image.fileID) ? item.image.fileID : (item.image || item.img || '');
+      const fileID = (item.image && item.image.fileID) ? item.image.fileID : (item.image || item.img || '');
+      const image = {
+        fileID: fileID,
+        type: 'cover',
+        order: 0,
+        createdAt: item.image && item.image.createdAt ? item.image.createdAt : (item.createTime || Date.now()),
+      };
       return { ...item, image };
     });
 
