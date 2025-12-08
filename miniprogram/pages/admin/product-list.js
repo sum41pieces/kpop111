@@ -171,6 +171,7 @@ Page({
 
       return {
         ...item,
+        isMock: !!item.isMock,
         cover_url: coverUrl,
         title: item.title || '',
         subtitle: item.subtitle || '',
@@ -208,6 +209,7 @@ Page({
         stock: item.stock || 0,
         published: item.status !== 'offline',
         created_at: item.created_at || Date.now(),
+        isMock: true, // 标记为本地示例数据，禁止编辑/上下架
       }));
   },
 
@@ -224,6 +226,11 @@ Page({
   openEdit(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
+    const product = this.data.list.find(item => item._id === id || item.album_id === id);
+    if (product && product.isMock) {
+      wx.showToast({ title: '本地示例商品不可编辑', icon: 'none' });
+      return;
+    }
     wx.navigateTo({
       url: `/pages/admin/product-edit?productId=${id}`,
     });
@@ -233,8 +240,12 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
 
-    const product = this.data.list.find(item => item._id === id);
+    const product = this.data.list.find(item => item._id === id || item.album_id === id);
     if (!product) return;
+    if (product.isMock) {
+      wx.showToast({ title: '本地示例商品不可上下架', icon: 'none' });
+      return;
+    }
 
     const newPublished = !product.published;
     try {
