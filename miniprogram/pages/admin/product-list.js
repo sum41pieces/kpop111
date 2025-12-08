@@ -3,6 +3,8 @@ const { formatDate } = require('../../utils/common');
 const { checkIsAdmin } = require('../../utils/admin');
 const { getMockProductsByCategory, getAllMockProducts } = require('../../data/mock-products');
 
+const MOCK_SYNC_KEY = 'admin_mock_synced';
+
 const CATEGORY_MAP = [
   { label: '全部', value: '' },
   { label: 'K-Pop 专辑', value: 'K-Pop 专辑' },
@@ -116,19 +118,23 @@ Page({
       let products = res.products || [];
       let total = res.total || 0;
 
-      // 如果云端缺少示例商品，则自动写入云端后重新拉取
+      // 如果云端缺少示例商品，则自动写入云端后重新拉取（仅首次）
       const normalizedCategory = this.normalizeCategoryValue(this.data.category);
       const mockList = normalizedCategory
         ? getMockProductsByCategory(normalizedCategory)
         : getAllMockProducts();
-      if (allowSyncMock && mockList && mockList.length) {
+      const hasSynced = this.hasMockSynced(normalizedCategory);
+      if (allowSyncMock && mockList && mockList.length && !hasSynced) {
         const missingMocks = this.findMissingMockProducts(mockList, products);
         if (missingMocks.length) {
           wx.showLoading({ title: '同步商品中', mask: true });
           await this.syncMockProductsToCloud(missingMocks);
           wx.hideLoading();
+          this.markMockSynced(normalizedCategory);
           // 同步完成后重新拉取云端数据，避免使用本地 mock
           return this.fetchList(true, false);
+        } else {
+          this.markMockSynced(normalizedCategory);
         }
       }
 
@@ -237,6 +243,26 @@ Page({
   getTodayTimestamp() {
     // 固定为 2025-12-08 00:00:00
     return new Date('2025-12-08').getTime();
+  },
+
+  hasMockSynced(category = '') {
+    try {
+      const cache = wx.getStorageSync(MOCK_SYNC_KEY) || {};
+      // '' 代表全部分类；分类过滤时优先用具体分类的标记
+      return cache[category || '_all'] === true;
+    } catch (e) {
+      return false;
+    }
+  },
+
+  markMockSynced(category = '') {
+    try {
+      const cache = wx.getStorageSync(MOCK_SYNC_KEY) || {};
+      cache[category || '_all'] = true;
+      wx.setStorageSync(MOCK_SYNC_KEY, cache);
+    } catch (e) {
+      // 忽略存储错误，不阻塞流程
+    }
   },
 
   loadMore() {
