@@ -67,8 +67,11 @@ function requireAdmin() {
  * }
  */
 exports.main = async (event) => {
+  const requestId = cloud.getWXContext().REQUESTID || '';
+  let adminId = '';
   try {
-    requireAdmin();
+    const admin = requireAdmin();
+    adminId = admin.openid || '';
 
     const { productData = {} } = event || {};
 
@@ -133,13 +136,40 @@ exports.main = async (event) => {
       data: product,
     });
 
-    return {
+    const result = {
       success: true,
       id: res._id,
       message: '商品创建成功',
+      requestId,
     };
+    
+    // 记录成功日志
+    await db.collection('admin_logs').add({
+      data: {
+        action: 'admin_createProduct',
+        adminId,
+        input: { productData: { title: productData.title } }, // 只记录标题
+        result: { success: true, id: res._id },
+        timestamp: Date.now(),
+        requestId,
+      },
+    }).catch(() => {});
+    
+    return result;
   } catch (error) {
     console.error('admin_createProduct error', error);
+    
+    // 记录错误日志
+    await db.collection('admin_logs').add({
+      data: {
+        action: 'admin_createProduct',
+        adminId,
+        input: event || {},
+        error: { message: error.message, code: error.code },
+        timestamp: Date.now(),
+        requestId,
+      },
+    }).catch(() => {});
 
     if (error.code === 401) {
       return {
