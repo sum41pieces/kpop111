@@ -44,15 +44,9 @@
           <view class="subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
           <view class="info-row">
             <view>
-              <text class="label">ID</text>
-              <text class="value">{{item._id}}</text>
-            </view>
-            <view>
               <text class="label">价格</text>
               <text class="price">¥{{item.price}}</text>
             </view>
-          </view>
-          <view class="info-row">
             <view>
               <text class="label">库存</text>
               <text class="value">{{item.stock || 0}}</text>

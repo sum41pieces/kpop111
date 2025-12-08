@@ -111,6 +111,8 @@ page {
   background: #ffffff;
   box-shadow: 0 24rpx 60rpx rgba(20, 20, 30, 0.06);
   margin-bottom: 28rpx;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .cover {
@@ -128,18 +130,23 @@ page {
 .title-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8rpx;
 }
 
 .title {
   font-size: 30rpx;
   font-weight: 700;
+  max-width: 75%;
+  word-break: break-word;
 }
 
 .status {
   padding: 6rpx 20rpx;
   border-radius: 999rpx;
   font-size: 22rpx;
+  margin-left: auto;
 }
 
 .status.online {
@@ -160,9 +167,17 @@ page {
 
 .info-row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14rpx 24rpx;
   margin-top: 16rpx;
   font-size: 24rpx;
+}
+
+.info-row view {
+  display: flex;
+  align-items: center;
+  min-width: 42%;
 }
 
 .label {
