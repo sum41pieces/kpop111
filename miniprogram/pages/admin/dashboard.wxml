@@ -32,6 +32,16 @@
         <text class="value">¥{{stats.totalRevenue}}</text>
         <text class="hint">已付款订单</text>
       </view>
+      <view class="stat-card">
+        <text class="label">24h新订单</text>
+        <text class="value">{{stats.newOrders}}</text>
+        <text class="hint">最近24小时</text>
+      </view>
+      <view class="stat-card">
+        <text class="label">低库存预警</text>
+        <text class="value">{{stats.lowStockCount}}</text>
+        <text class="hint">库存 ≤ 5</text>
+      </view>
     </view>
 
     <view wx:if="{{stats.productsFull || stats.productsNearLimit}}" class="warning-card">

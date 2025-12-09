@@ -38,7 +38,7 @@
       </view>
     </view>
     <view class="actions">
-      <button class="btn" size="mini" bindtap="sortBanners">排序</button>
+      <button class="btn" size="mini" bindtap="sortBanners">{{sortMode ? '退出排序' : '排序'}}</button>
       <button class="btn primary" size="mini" bindtap="createBanner">+ 新建</button>
     </view>
   </view>
@@ -59,7 +59,7 @@
       <view class="banner-info">
         <view class="info-row">
           <text class="type-tag">{{item.typeLabel}}</text>
-          <view class="order-edit">
+          <view wx:if="{{!sortMode}}" class="order-edit">
             <text class="order-label">排序:</text>
             <input
               class="order-input"
@@ -69,6 +69,10 @@
               bindblur="onOrderBlur"
               bindconfirm="onOrderConfirm"
             />
+          </view>
+          <view wx:if="{{sortMode}}" class="sort-move">
+            <button size="mini" data-id="{{item._id}}" data-direction="up" bindtap="moveBanner">上移</button>
+            <button size="mini" data-id="{{item._id}}" data-direction="down" bindtap="moveBanner">下移</button>
           </view>
         </view>
         <view class="info-row">
@@ -83,6 +87,10 @@
         </view>
       </view>
     </view>
+  </view>
+
+  <view wx:if="{{sortMode}}" class="sort-save-bar">
+    <button class="btn primary" size="mini" bindtap="saveSort">保存排序</button>
   </view>
 </view>
 

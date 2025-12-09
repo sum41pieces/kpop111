@@ -30,6 +30,14 @@ Page({
     defaultCover: DEFAULT_IMAGE,
     batchMode: false, // 批量操作模式
     selectedIds: [], // 选中的商品ID数组
+    status: '', // '', online, offline
+    priceMin: '',
+    priceMax: '',
+    stockMin: '',
+    stockMax: '',
+    skuKeyword: '',
+    sortField: 'updated_at',
+    sortOrder: 'desc',
   },
 
   onLoad() {
@@ -67,6 +75,48 @@ Page({
     this.setData({
       keyword: e.detail.value || '',
     });
+  },
+
+  onSkuKeywordInput(e) {
+    this.setData({
+      skuKeyword: e.detail.value || '',
+    });
+  },
+
+  onPriceMinInput(e) {
+    this.setData({ priceMin: e.detail.value || '' });
+  },
+
+  onPriceMaxInput(e) {
+    this.setData({ priceMax: e.detail.value || '' });
+  },
+
+  onStockMinInput(e) {
+    this.setData({ stockMin: e.detail.value || '' });
+  },
+
+  onStockMaxInput(e) {
+    this.setData({ stockMax: e.detail.value || '' });
+  },
+
+  onStatusChange(e) {
+    const idx = Number(e.detail.value || 0);
+    const status = idx === 0 ? '' : (idx === 1 ? 'online' : 'offline');
+    this.setData({ status });
+    this.fetchList(true);
+  },
+
+  onSortChange(e) {
+    const field = e.currentTarget.dataset.field;
+    if (!field) return;
+    let order = this.data.sortOrder;
+    if (field === this.data.sortField) {
+      order = order === 'asc' ? 'desc' : 'asc';
+    } else {
+      order = 'desc';
+    }
+    this.setData({ sortField: field, sortOrder: order });
+    this.fetchList(true);
   },
 
   clearKeyword() {
@@ -107,11 +157,33 @@ Page({
       if (this.data.category) {
         filters.category = this.data.category;
       }
+       if (this.data.status) {
+        filters.published = this.data.status === 'online';
+      }
+      if (this.data.priceMin !== '') {
+        filters.priceMin = Math.round(Number(this.data.priceMin || 0) * 100);
+      }
+      if (this.data.priceMax !== '') {
+        filters.priceMax = Math.round(Number(this.data.priceMax || 0) * 100);
+      }
+      if (this.data.stockMin !== '') {
+        filters.stockMin = Number(this.data.stockMin || 0);
+      }
+      if (this.data.stockMax !== '') {
+        filters.stockMax = Number(this.data.stockMax || 0);
+      }
+      if (this.data.skuKeyword) {
+        filters.skuKeyword = this.data.skuKeyword.trim();
+      }
 
       const res = await callFunction('admin_listProducts', {
         page: refresh ? 1 : this.data.page,
         pageSize: this.data.pageSize,
         filters: filters,
+        sort: {
+          field: this.data.sortField,
+          order: this.data.sortOrder,
+        },
       });
 
       if (!res.success) {

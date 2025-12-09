@@ -68,6 +68,8 @@ Page({
         totalAlbums: dashboardRes.data?.totalAlbums || 0,
         totalOrders: dashboardRes.data?.totalOrders || 0,
         totalRevenue: formatPrice(dashboardRes.data?.totalRevenue || 0),
+        newOrders: dashboardRes.data?.newOrders || 0,
+        lowStockCount: dashboardRes.data?.lowStockCount || 0,
         maxProducts: dashboardRes.data?.maxProducts || 9999,
         productsNearLimit: !!dashboardRes.data?.productsNearLimit,
         productsFull: !!dashboardRes.data?.productsFull,

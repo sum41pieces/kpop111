@@ -107,6 +107,7 @@ Component({
           ownerId: this.properties.bizId || null,
           fileSize,
           mimeType,
+          ts: Date.now(),
         });
         // markUsed 仅在有 bizId 且允许自动标记时
         if (this.properties.bizId && this.properties.autoMarkUsed) {

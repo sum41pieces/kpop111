@@ -125,3 +125,13 @@
   color: #fff;
 }
 
+.sort-move button {
+  margin-left: 8rpx;
+}
+
+.sort-save-bar {
+  margin-top: 20rpx;
+  text-align: center;
+}
+
+

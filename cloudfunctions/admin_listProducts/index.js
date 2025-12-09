@@ -36,6 +36,15 @@ function requireAdmin() {
  *     category?: string,     // 分类
  *     tag?: string,          // 标签
  *     published?: boolean,   // 是否发布
+ *     priceMin?: number,     // 最低价格（分）
+ *     priceMax?: number,     // 最高价格（分）
+ *     stockMin?: number,     // 最低库存
+ *     stockMax?: number,     // 最高库存
+ *     skuKeyword?: string,   // SKU 名称/ID 关键词
+ *   }
+ *   sort?: {
+ *     field?: "updated_at"|"created_at"|"price"|"stock",
+ *     order?: "asc"|"desc"
  *   }
  * }
  * 返回：{
@@ -48,7 +57,7 @@ exports.main = async (event) => {
   try {
     requireAdmin();
 
-    const { page = 1, pageSize = 10, filters = {} } = event || {};
+    const { page = 1, pageSize = 10, filters = {}, sort = {} } = event || {};
 
     // 构建查询条件
     const where = {};
@@ -80,6 +89,50 @@ exports.main = async (event) => {
       where.published = filters.published;
     }
 
+    // 价格区间筛选（分）
+    if (filters.priceMin !== undefined || filters.priceMax !== undefined) {
+      const priceRange = {};
+      if (filters.priceMin !== undefined && !isNaN(Number(filters.priceMin))) {
+        priceRange.$gte = Number(filters.priceMin);
+      }
+      if (filters.priceMax !== undefined && !isNaN(Number(filters.priceMax))) {
+        priceRange.$lte = Number(filters.priceMax);
+      }
+      if (Object.keys(priceRange).length) {
+        where.price = priceRange;
+      }
+    }
+
+    // 库存区间筛选
+    if (filters.stockMin !== undefined || filters.stockMax !== undefined) {
+      const stockRange = {};
+      if (filters.stockMin !== undefined && !isNaN(Number(filters.stockMin))) {
+        stockRange.$gte = Number(filters.stockMin);
+      }
+      if (filters.stockMax !== undefined && !isNaN(Number(filters.stockMax))) {
+        stockRange.$lte = Number(filters.stockMax);
+      }
+      if (Object.keys(stockRange).length) {
+        where.stock = stockRange;
+      }
+    }
+
+    // SKU 关键词筛选（匹配 sku.name 或 sku_id）
+    if (filters.skuKeyword) {
+      const kw = filters.skuKeyword.trim();
+      if (kw) {
+        where.sku = db.command.elemMatch(db.command.or([
+          { name: db.RegExp({ regexp: kw, options: 'i' }) },
+          { sku_id: db.RegExp({ regexp: kw, options: 'i' }) },
+        ]));
+      }
+    }
+
+    // 排序字段与方向
+    const allowedSortFields = new Set(['updated_at', 'created_at', 'price', 'stock']);
+    const sortField = allowedSortFields.has(sort.field) ? sort.field : 'updated_at';
+    const sortOrder = sort.order === 'asc' ? 'asc' : 'desc';
+
     // 获取总数
     const countRes = await db.collection('products').where(where).count();
     const total = countRes.total || 0;
@@ -87,7 +140,7 @@ exports.main = async (event) => {
     // 获取列表
     const res = await db.collection('products')
       .where(where)
-      .orderBy('updated_at', 'desc')
+      .orderBy(sortField, sortOrder)
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .get();
@@ -120,4 +173,6 @@ exports.main = async (event) => {
     };
   }
 };
+
+
 

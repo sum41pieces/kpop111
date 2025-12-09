@@ -21,6 +21,40 @@
     </view>
   </view>
 
+  <!-- 过滤区 -->
+  <view class="filter-bar">
+    <picker class="picker" range="{{['全部','已上架','已下架']}}" value="{{status === '' ? 0 : (status==='online'?1:2)}}" bindchange="onStatusChange">
+      <view class="picker-value">状态：{{status === '' ? '全部' : (status==='online' ? '已上架' : '已下架')}}</view>
+    </picker>
+    <view class="filter-row">
+      <view class="filter-field">
+        <text>价格(元)</text>
+        <input placeholder="最低" type="digit" value="{{priceMin}}" bindinput="onPriceMinInput"/>
+        <text class="sep">-</text>
+        <input placeholder="最高" type="digit" value="{{priceMax}}" bindinput="onPriceMaxInput"/>
+      </view>
+      <view class="filter-field">
+        <text>库存</text>
+        <input placeholder="最低" type="number" value="{{stockMin}}" bindinput="onStockMinInput"/>
+        <text class="sep">-</text>
+        <input placeholder="最高" type="number" value="{{stockMax}}" bindinput="onStockMaxInput"/>
+      </view>
+    </view>
+    <view class="filter-row">
+      <view class="filter-field full">
+        <text>SKU关键词</text>
+        <input placeholder="SKU 名称/ID" value="{{skuKeyword}}" bindinput="onSkuKeywordInput" bindconfirm="handleSearch"/>
+      </view>
+    </view>
+    <view class="sort-row">
+      <text class="sort-label">排序：</text>
+      <view class="sort-btn {{sortField==='updated_at'?'active':''}}" data-field="updated_at" bindtap="onSortChange">更新时间 {{sortField==='updated_at' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
+      <view class="sort-btn {{sortField==='price'?'active':''}}" data-field="price" bindtap="onSortChange">价格 {{sortField==='price' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
+      <view class="sort-btn {{sortField==='stock'?'active':''}}" data-field="stock" bindtap="onSortChange">库存 {{sortField==='stock' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
+      <view class="sort-btn {{sortField==='created_at'?'active':''}}" data-field="created_at" bindtap="onSortChange">创建时间 {{sortField==='created_at' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
+    </view>
+  </view>
+
   <!-- 批量操作工具栏 -->
   <view class="batch-toolbar" wx:if="{{batchMode}}">
     <view class="batch-info">

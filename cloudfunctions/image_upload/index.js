@@ -52,7 +52,7 @@ function calcRefCount(usedBy) {
 exports.main = async (event) => {
   try {
     const { openid } = requireAdmin();
-    const { fileId, type = 'system', ownerId = null, url = '', fileSize, mimeType } = event || {};
+    const { fileId, type = 'system', ownerId = null, url = '', fileSize, mimeType, ts } = event || {};
 
     if (!fileId) {
       return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
@@ -81,6 +81,16 @@ exports.main = async (event) => {
         message: '不支持的文件类型，仅支持 JPG、PNG、GIF、WEBP', 
         code: 'INVALID_MIME_TYPE' 
       };
+    }
+
+    // 简单防重放：如传入时间戳则校验 10 分钟窗口
+    if (ts) {
+      const now = Date.now();
+      const diff = Math.abs(now - Number(ts));
+      const TEN_MIN = 10 * 60 * 1000;
+      if (diff > TEN_MIN) {
+        return { success: false, message: '请求已过期，请重试上传', code: 'REQUEST_EXPIRED' };
+      }
     }
 
     // 获取临时链接用于计算 hash

@@ -94,6 +94,20 @@ exports.main = async (event) => {
       };
     }
 
+    // 目标校验
+    if (target.targetType === 'product' && target.value) {
+      const productRes = await db.collection('products').doc(target.value).get().catch(() => null);
+      if (!productRes || !productRes.data) {
+        return { success: false, message: '商品不存在，无法设置跳转', code: 'INVALID_TARGET' };
+      }
+    }
+    if (target.targetType === 'url' && target.value) {
+      const urlPattern = /^(https?:)\/\//i;
+      if (!urlPattern.test(target.value)) {
+        return { success: false, message: 'URL 格式不正确，应以 http/https 开头', code: 'INVALID_URL' };
+      }
+    }
+
     // 获取最大order值
     const maxOrderRes = await db.collection('banners')
       .orderBy('order', 'desc')

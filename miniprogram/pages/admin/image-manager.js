@@ -18,6 +18,7 @@ Page({
     filterRefCount: null, // null | 0
     filterStatus: '', // '' | 'unused' | 'orphan' | 'active'
     filterType: '', // '' | 'products' | 'banners' | 'posts'
+    selectedIds: [],
   },
 
   onLoad() {
@@ -97,6 +98,7 @@ Page({
         page: nextPage,
         hasMore,
         loading: false,
+        selectedIds: [], // 刷新时清空选择
       });
     } catch (error) {
       console.error('loadMediaList error', error);
@@ -132,6 +134,64 @@ Page({
     const type = e.currentTarget.dataset.type || '';
     this.setData({ filterType: type });
     this.loadMediaList(true);
+  },
+
+  /**
+   * 勾选/取消（仅 refCount==0 才允许批量删除）
+   */
+  toggleSelect(e) {
+    const id = e.currentTarget.dataset.id;
+    const refCount = Number(e.currentTarget.dataset.refcount || 0);
+    if (!id) return;
+    if (refCount > 0) {
+      wx.showToast({ title: '有引用的图片不可批量删除', icon: 'none' });
+      return;
+    }
+    const selectedIds = [...this.data.selectedIds];
+    const idx = selectedIds.indexOf(id);
+    if (idx > -1) {
+      selectedIds.splice(idx, 1);
+    } else {
+      selectedIds.push(id);
+    }
+    this.setData({ selectedIds });
+  },
+
+  /**
+   * 批量删除已选（仅 refCount == 0）
+   */
+  async batchDeleteSelected() {
+    if (!this.data.selectedIds.length) {
+      wx.showToast({ title: '请先选择可删除的图片', icon: 'none' });
+      return;
+    }
+    const fileIds = this.data.mediaList
+      .filter(item => this.data.selectedIds.includes(item._id) && item.refCount === 0)
+      .map(item => item.fileID);
+    if (!fileIds.length) {
+      wx.showToast({ title: '没有可删除的图片', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '批量删除确认',
+      content: `将删除 ${fileIds.length} 张未引用的图片，且不可恢复。继续？`,
+      success: async (res) => {
+        if (!res.confirm) return;
+        try {
+          wx.showLoading({ title: '删除中', mask: true });
+          await Promise.all(fileIds.map(fid => callFunction('image_delete', { fileID: fid })));
+          wx.hideLoading();
+          wx.showToast({ title: '批量删除完成', icon: 'success' });
+          this.setData({ selectedIds: [] });
+          this.loadMediaList(true);
+        } catch (err) {
+          wx.hideLoading();
+          console.error('batchDeleteSelected error', err);
+          wx.showToast({ title: err.message || '删除失败', icon: 'none' });
+        }
+      },
+    });
   },
 
   /**

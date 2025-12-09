@@ -6,9 +6,10 @@ cloud.init({
 
 const db = cloud.database();
 
-// 与 addProduct 中保持一致
+// 预警阈值
 const MAX_PRODUCTS = 9999;
 const WARNING_THRESHOLD = 0.9;
+const LOW_STOCK_THRESHOLD = 5;
 
 /**
  * fetchAdminDashboard
@@ -16,18 +17,28 @@ const WARNING_THRESHOLD = 0.9;
  */
 exports.main = async () => {
   try {
-    const [albumsCountRes, ordersCountRes, paidOrdersRes] = await Promise.all([
-      db.collection('albums').count(),
+    const now = Date.now();
+    const last24h = now - 24 * 60 * 60 * 1000;
+
+    const [
+      productsCountRes,
+      ordersCountRes,
+      paidOrdersRes,
+      newOrdersRes,
+      lowStockRes,
+    ] = await Promise.all([
+      db.collection('products').count(),
       db.collection('orders').count(),
-      db
-        .collection('orders')
-        .where({ status: 'paid' })
-        .get(),
+      db.collection('orders').where({ status: 'paid' }).get(),
+      db.collection('orders').where({ createTime: db.command.gte(last24h) }).count(),
+      db.collection('products').where({ stock: db.command.lte(LOW_STOCK_THRESHOLD) }).count(),
     ]);
 
-    const totalAlbums = albumsCountRes.total || 0;
+    const totalAlbums = productsCountRes.total || 0;
     const totalOrders = ordersCountRes.total || 0;
     const paidOrders = paidOrdersRes.data || [];
+    const newOrders = newOrdersRes.total || 0;
+    const lowStockCount = lowStockRes.total || 0;
 
     let totalRevenue = 0;
     paidOrders.forEach((o) => {
@@ -43,6 +54,8 @@ exports.main = async () => {
         totalAlbums,
         totalOrders,
         totalRevenue,
+        newOrders,
+        lowStockCount,
         maxProducts: MAX_PRODUCTS,
         productsNearLimit,
         productsFull,

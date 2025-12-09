@@ -10,6 +10,7 @@ Page({
     banners: [],
     loading: true,
     filterType: '', // 'hot' | 'new' | 'promotion' | 'custom' | ''
+    sortMode: false,
   },
 
   onLoad() {
@@ -68,7 +69,7 @@ Page({
           targetDesc: this.getTargetDesc(banner.target),
           order: banner.order || 0, // 确保order字段存在
         };
-      });
+      }).sort((a, b) => (a.order || 0) - (b.order || 0));
 
       this.setData({
         banners: banners,
@@ -152,9 +153,7 @@ Page({
    * 排序Banner
    */
   sortBanners() {
-    wx.navigateTo({
-      url: '/pages/admin/banner-sort',
-    });
+    this.setData({ sortMode: !this.data.sortMode });
   },
 
   /**
@@ -238,6 +237,42 @@ Page({
       console.error('updateBannerOrder error', error);
       wx.showToast({ title: '更新失败', icon: 'none' });
       this.loadBanners(true);
+    }
+  },
+
+  moveBanner(e) {
+    const { id, direction } = e.currentTarget.dataset;
+    if (!id || !direction) return;
+    const list = [...this.data.banners];
+    const idx = list.findIndex(b => b._id === id);
+    if (idx === -1) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const temp = list[idx];
+    list[idx] = list[targetIdx];
+    list[targetIdx] = temp;
+    this.setData({ banners: list });
+  },
+
+  async saveSort() {
+    const ids = (this.data.banners || []).map((b, index) => {
+      b.order = index + 1;
+      return b._id;
+    });
+    try {
+      wx.showLoading({ title: '保存排序', mask: true });
+      const res = await callFunction('admin_sortBanners', { bannerIds: ids });
+      wx.hideLoading();
+      if (!res.success) {
+        throw new Error(res.message || '保存失败');
+      }
+      wx.showToast({ title: '排序已保存', icon: 'success' });
+      this.setData({ sortMode: false });
+      this.loadBanners(true);
+    } catch (err) {
+      wx.hideLoading();
+      console.error('saveSort error', err);
+      wx.showToast({ title: err.message || '保存失败', icon: 'none' });
     }
   },
 });

@@ -9,12 +9,25 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20rpx;
+  gap: 12rpx;
 }
 
 .sku-title {
   font-size: 32rpx;
   font-weight: 600;
   color: #333;
+}
+
+.sku-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.btn-mini {
+  background: #4a90e2;
+  color: #fff;
+  border-radius: 8rpx;
 }
 
 .btn-add {
@@ -103,4 +116,5 @@
   font-size: 28rpx;
   color: #999;
 }
+
 

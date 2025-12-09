@@ -62,6 +62,7 @@
   padding: 32rpx;
   display: flex;
   gap: 24rpx;
+  position: relative;
 }
 
 .media-image {
@@ -69,6 +70,12 @@
   height: 200rpx;
   border-radius: 12rpx;
   flex-shrink: 0;
+}
+
+.selector {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
 }
 
 .media-info {
@@ -153,4 +160,23 @@
   padding: 32rpx;
   color: #999;
   font-size: 24rpx;
+}
+
+.batch-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx;
+  background: #fff;
+  box-shadow: 0 -8rpx 30rpx rgba(0,0,0,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.batch-bar .btn.delete {
+  background: #f44336;
+  color: #fff;
 }
