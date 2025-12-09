@@ -45,12 +45,22 @@
   color: #fff;
 }
 
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12rpx 0 20rpx;
+}
+
 .section-title {
   font-size: 28rpx;
   font-weight: 600;
   color: #333;
-  margin: 24rpx 0 12rpx;
-  padding-left: 4rpx;
+}
+
+.actions {
+  display: flex;
+  gap: 12rpx;
 }
 
 .loading,
@@ -96,61 +106,29 @@
   gap: 12rpx;
 }
 
-.info-row {
+.item-actions {
+  width: 100%;
   display: flex;
-  align-items: flex-start;
-  gap: 16rpx;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12rpx;
 }
 
-.label {
+.order-text {
   font-size: 24rpx;
-  color: #999;
-  min-width: 120rpx;
-}
-
-.value {
-  font-size: 24rpx;
-  color: #333;
-  flex: 1;
-  word-break: break-all;
-}
-
-.value.fileid {
-  font-family: monospace;
-  font-size: 20rpx;
   color: #666;
 }
 
-.value.warn {
-  color: #ff9800;
-}
-
-.value.error {
-  color: #f44336;
-}
-
-.status-active {
-  color: #4caf50;
-}
-
-.status-unused {
-  color: #ff9800;
-}
-
-.status-orphan {
-  color: #f44336;
-}
-
-.item-actions {
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #eee;
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .action-btn {
-  padding: 12rpx 24rpx;
-  background: #f44336;
-  color: #fff;
+  padding: 12rpx 20rpx;
+  background: #f0f0f2;
+  color: #444;
   border: none;
   border-radius: 8rpx;
   font-size: 24rpx;
@@ -158,11 +136,12 @@
 
 .action-btn.delete {
   background: #f44336;
+  color: #fff;
 }
 
-.action-hint {
-  font-size: 24rpx;
-  color: #999;
+.sort-buttons {
+  display: flex;
+  gap: 8rpx;
 }
 
 .loading-more,

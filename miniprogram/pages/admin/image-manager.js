@@ -14,30 +14,29 @@ Page({
     pageSize: 20,
     hasMore: true,
     
-    // 筛选条件（已不展示，仅保留兼容）
-    filterRefCount: null, // null | 0
-    filterStatus: '', // '' | 'unused' | 'orphan' | 'active'
-    filterType: '', // '' | 'products' | 'banners' | 'posts'
+    // 当前分类：banners | posts
+    currentType: 'banners',
     selectedIds: [],
     uploading: false,
+    sortMode: false,
   },
 
   onLoad() {
     this.checkAdminPermission();
-    this.loadMediaList(true);
+    this.loadList(true);
   },
 
   onShow() {
-    this.loadMediaList(true);
+    this.loadList(true);
   },
 
   onPullDownRefresh() {
-    this.loadMediaList(true);
+    this.loadList(true);
   },
 
   onReachBottom() {
     if (this.data.hasMore && !this.data.loading) {
-      this.loadMediaList(false);
+      this.loadList(false);
     }
   },
 
@@ -54,74 +53,76 @@ Page({
   },
 
   /**
-   * 加载媒体库列表
+   * 加载列表（按当前分类）
    */
-  async loadMediaList(refresh = false) {
+  async loadList(refresh = false) {
     try {
       if (refresh) {
-        this.setData({ loading: true, page: 1 });
+        this.setData({ loading: true, page: 1, mediaList: [] });
       } else {
         this.setData({ loading: true });
       }
 
-      const filters = {};
-      if (this.data.filterRefCount !== null) {
-        filters.refCount = this.data.filterRefCount;
-      }
-      if (this.data.filterStatus) {
-        filters.status = this.data.filterStatus;
-      }
-      if (this.data.filterType) {
-        filters.type = this.data.filterType;
-      }
-
-      const res = await callFunction('admin_listMediaLibrary', {
-        page: this.data.page,
-        pageSize: this.data.pageSize,
-        ...filters,
-      });
-
-      if (!res.success) {
-        throw new Error(res.message || '加载失败');
-      }
-
-      // 如果后端提示集合不存在，给出引导
-      if (res.code === 'COLLECTION_NOT_FOUND') {
-        wx.showToast({
-          title: 'media_library 未创建，请在云数据库建表',
-          icon: 'none',
-          duration: 2500,
+      if (this.data.currentType === 'banners') {
+        const res = await callFunction('admin_listBanners', {
+          page: this.data.page,
+          pageSize: this.data.pageSize,
         });
-        this.setData({ loading: false, mediaList: [], total: 0, hasMore: false });
-        return;
+        if (!res.success) throw new Error(res.message || '加载失败');
+        const list = res.banners || res.list || [];
+        const currentPage = refresh ? 1 : this.data.page;
+        const nextPage = currentPage + 1;
+        const hasMore = list.length < (res.total || list.length);
+        const merged = refresh ? list : this.data.mediaList.concat(list);
+        const formatted = merged.map(item => ({
+          _id: item._id,
+          fileID: parseImage(item.image) || '',
+          displayUrl: parseImage(item.image) || '',
+          order: item.order || 0,
+          title: item.title || '',
+          status: 'banner',
+        })).sort((a, b) => a.order - b.order);
+        this.setData({
+          mediaList: formatted,
+          total: res.total || formatted.length,
+          page: nextPage,
+          hasMore,
+          loading: false,
+          selectedIds: [],
+        });
+      } else {
+        // 社区/占位：使用 media_library posts 类型
+        const res = await callFunction('admin_listMediaLibrary', {
+          page: this.data.page,
+          pageSize: this.data.pageSize,
+          type: 'posts',
+        });
+        if (!res.success) throw new Error(res.message || '加载失败');
+
+        const currentPage = refresh ? 1 : this.data.page;
+        const nextPage = currentPage + 1;
+        const hasMore = res.mediaList.length < res.total;
+        const merged = refresh ? res.mediaList : this.data.mediaList.concat(res.mediaList);
+        const formatted = (merged || []).map((item, idx) => ({
+          _id: item._id,
+          fileID: item.fileID || item.fileId || '',
+          displayUrl: parseImage(item) || item.fileID || '',
+          order: item.order !== undefined ? item.order : idx,
+          title: '',
+          status: 'post',
+        })).sort((a, b) => a.order - b.order);
+
+        this.setData({
+          mediaList: formatted,
+          total: res.total,
+          page: nextPage,
+          hasMore,
+          loading: false,
+          selectedIds: [],
+        });
       }
-
-      const currentPage = refresh ? 1 : this.data.page;
-      const nextPage = currentPage + 1;
-      const hasMore = res.mediaList.length < res.total;
-
-      const mediaList = refresh
-        ? res.mediaList
-        : this.data.mediaList.concat(res.mediaList);
-
-      const formattedList = (mediaList || []).map(item => ({
-        ...item,
-        displayUrl: parseImage(item) || item.fileID || item.fileId || '',
-        usedBySummary: item.usedBySummary || '',
-        createdAtFormatted: item.createdAtFormatted || '',
-        lastUsedAtFormatted: item.lastUsedAtFormatted || '',
-      }));
-
-      this.setData({
-        mediaList: formattedList,
-        total: res.total,
-        page: nextPage,
-        hasMore,
-        loading: false,
-        selectedIds: [], // 刷新时清空选择
-      });
     } catch (error) {
-      console.error('loadMediaList error', error);
+      console.error('loadList error', error);
       wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
@@ -129,31 +130,16 @@ Page({
     }
   },
 
-  /**
-   * 筛选：refCount === 0
-   */
-  onFilterRefCountZero() {
-    const newValue = this.data.filterRefCount === 0 ? null : 0;
-    this.setData({ filterRefCount: newValue });
-    this.loadMediaList(true);
-  },
-
-  /**
-   * 筛选：status
-   */
-  onFilterStatusChange(e) {
-    const status = e.currentTarget.dataset.status || '';
-    this.setData({ filterStatus: status });
-    this.loadMediaList(true);
-  },
-
-  /**
-   * 筛选：type
-   */
-  onFilterTypeChange(e) {
-    const type = e.currentTarget.dataset.type || '';
-    this.setData({ filterType: type });
-    this.loadMediaList(true);
+  switchType(e) {
+    const type = e.currentTarget.dataset.type || 'banners';
+    this.setData({
+      currentType: type,
+      page: 1,
+      hasMore: true,
+      mediaList: [],
+      sortMode: false,
+    });
+    this.loadList(true);
   },
 
   /**
@@ -218,41 +204,29 @@ Page({
    * 删除图片（仅当 refCount === 0）
    */
   async deleteImage(e) {
-    const mediaId = e.currentTarget.dataset.id;
+    const id = e.currentTarget.dataset.id;
     const fileID = e.currentTarget.dataset.fileid;
-    const refCount = e.currentTarget.dataset.refcount || 0;
-
-    if (refCount > 0) {
-      wx.showToast({
-        title: '图片仍在被引用，无法删除',
-        icon: 'none',
-      });
-      return;
-    }
-
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这张图片吗？此操作不可恢复。',
       success: async (modalRes) => {
-        if (modalRes.confirm) {
-          try {
-            wx.showLoading({ title: '删除中', mask: true });
-            const res = await callFunction('image_delete', {
-              fileID,
-            });
-            wx.hideLoading();
-
-            if (res.success) {
-              wx.showToast({ title: '删除成功', icon: 'success' });
-              this.loadMediaList(true);
-            } else {
-              throw new Error(res.message || '删除失败');
-            }
-          } catch (error) {
-            wx.hideLoading();
-            console.error('deleteImage error', error);
-            wx.showToast({ title: error.message || '删除失败', icon: 'none' });
+        if (!modalRes.confirm) return;
+        try {
+          wx.showLoading({ title: '删除中', mask: true });
+          if (this.data.currentType === 'banners') {
+            const res = await callFunction('admin_deleteBanner', { bannerId: id });
+            if (!res.success) throw new Error(res.message || '删除失败');
+          } else {
+            const res = await callFunction('image_delete', { fileID });
+            if (!res.success) throw new Error(res.message || '删除失败');
           }
+          wx.hideLoading();
+          wx.showToast({ title: '删除成功', icon: 'success' });
+          this.loadList(true);
+        } catch (error) {
+          wx.hideLoading();
+          console.error('deleteImage error', error);
+          wx.showToast({ title: error.message || '删除失败', icon: 'none' });
         }
       },
     });
@@ -272,35 +246,13 @@ Page({
   },
 
   /**
-   * 后台上传图片：专供 Banner / 社区素材
+   * 新建上传（使用当前分类）
    */
   async uploadForType(e) {
-    const type = e.currentTarget.dataset.type;
-    if (!type || this.data.uploading) return;
-    const moduleKey = type === 'banner' ? 'banners' : type === 'post' ? 'posts' : type;
+    if (this.data.uploading) return;
+    const moduleKey = this.data.currentType === 'banners' ? 'banners' : 'posts';
     try {
       this.setData({ uploading: true });
-      // 先获取排序序号（仅 banner 需要）
-      let order = 1;
-      if (moduleKey === 'banners') {
-        order = await new Promise((resolve, reject) => {
-          wx.showModal({
-            title: '设置排序序号',
-            editable: true,
-            placeholderText: '从 1 开始，数字越小越靠前',
-            success: (res) => {
-              if (res.confirm) {
-                const num = parseInt(res.content || '1', 10);
-                resolve(Number.isFinite(num) && num > 0 ? num : 1);
-              } else {
-                reject(new Error('cancel-order'));
-              }
-            },
-            fail: () => reject(new Error('cancel-order')),
-          });
-        });
-      }
-
       const chooseRes = await wx.chooseImage({ count: 1, sizeType: ['compressed'] });
       const filePath = chooseRes.tempFilePaths[0];
 
@@ -337,25 +289,27 @@ Page({
         ts: Date.now(),
       });
 
-      // 如果是 banner，提示输入排序序号并创建 banner 记录
       if (moduleKey === 'banners') {
         const createRes = await callFunction('admin_createBanner', {
           image: { fileID: uploadRes.fileID, type: 'cover', order: 0, createdAt: Date.now() },
           type: 'custom',
           target: { targetType: 'none', value: '' },
-          order,
+          order: 1,
         });
 
         if (!createRes.success) {
           wx.showToast({ title: createRes.message || '创建 Banner 失败', icon: 'none' });
         } else {
+          // 新建放最上：更新排序
+          const ids = [createRes.id, ...this.data.mediaList.map(i => i._id)];
+          await callFunction('admin_sortBanners', { bannerIds: ids });
           wx.showToast({ title: '上传并创建成功', icon: 'success' });
         }
       } else {
         wx.showToast({ title: '上传成功', icon: 'success' });
       }
 
-      this.loadMediaList(true);
+      this.loadList(true);
     } catch (err) {
       wx.hideLoading();
       // 用户取消不提示错误
@@ -370,6 +324,46 @@ Page({
       wx.showToast({ title: err.message || '上传失败', icon: 'none' });
     } finally {
       this.setData({ uploading: false });
+    }
+  },
+
+  /**
+   * 长按进入/退出排序模式
+   */
+  toggleSortMode() {
+    this.setData({ sortMode: !this.data.sortMode });
+  },
+
+  moveItem(e) {
+    const direction = e.currentTarget.dataset.dir;
+    const id = e.currentTarget.dataset.id;
+    const list = [...this.data.mediaList];
+    const idx = list.findIndex(i => i._id === id);
+    if (idx < 0) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+    const reordered = list.map((item, index) => ({ ...item, order: index }));
+    this.setData({ mediaList: reordered });
+  },
+
+  async saveSort() {
+    if (!this.data.sortMode) return;
+    try {
+      wx.showLoading({ title: '保存排序', mask: true });
+      if (this.data.currentType === 'banners') {
+        const ids = this.data.mediaList.map(i => i._id);
+        const res = await callFunction('admin_sortBanners', { bannerIds: ids });
+        if (!res.success) throw new Error(res.message || '保存排序失败');
+      }
+      wx.hideLoading();
+      wx.showToast({ title: '排序已保存', icon: 'success' });
+      this.setData({ sortMode: false });
+      this.loadList(true);
+    } catch (err) {
+      wx.hideLoading();
+      console.error('saveSort error', err);
+      wx.showToast({ title: err.message || '保存排序失败', icon: 'none' });
     }
   },
 });
