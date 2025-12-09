@@ -34,6 +34,15 @@ exports.main = async (event) => {
       type, // 'products' | 'banners' | 'posts' | 'avatars' | 'comments'
     } = event || {};
 
+    const typeMap = {
+      products: 'product',
+      banners: 'banner',
+      posts: 'post',
+      avatars: 'avatar',
+      comments: 'comment',
+      community: 'post',
+    };
+
     // 构建查询条件
     const where = {};
     if (refCount !== undefined) {
@@ -43,7 +52,14 @@ exports.main = async (event) => {
       where.status = status;
     }
     if (type) {
-      where[`usedBy.${type}`] = _.exists(true).and(_.neq([]));
+      const orConds = [
+        { [`usedBy.${type}`]: _.exists(true).and(_.neq([])) },
+      ];
+      const mapped = typeMap[type];
+      if (mapped) {
+        orConds.push({ type: mapped });
+      }
+      where._or = orConds;
     }
 
     // 获取总数
@@ -98,6 +114,19 @@ exports.main = async (event) => {
     };
   } catch (error) {
     console.error('admin_listMediaLibrary error', error);
+    const errCode = error && (error.errCode || error.code);
+    // 如果集合不存在，返回空列表而不是报错，避免前端崩溃
+    if (errCode === -502005 || (error.message || '').includes('collection not exists')) {
+      return {
+        success: true,
+        mediaList: [],
+        total: 0,
+        page: 1,
+        pageSize: 20,
+        message: 'media_library 集合不存在，请先在云数据库创建该集合',
+        code: 'COLLECTION_NOT_FOUND',
+      };
+    }
     if (error.code === 401) {
       return {
         success: false,
@@ -115,4 +144,6 @@ exports.main = async (event) => {
     };
   }
 };
+
+
 

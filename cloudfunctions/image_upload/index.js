@@ -12,6 +12,24 @@ cloud.init({
 const db = cloud.database();
 const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
+function normalizeType(type = 'system') {
+  const map = {
+    product: 'product',
+    products: 'product',
+    banner: 'banner',
+    banners: 'banner',
+    post: 'post',
+    posts: 'post',
+    community: 'post',
+    user: 'user',
+    avatar: 'avatar',
+    avatars: 'avatar',
+    system: 'system',
+    others: 'others',
+  };
+  return map[type] || 'others';
+}
+
 function requireAdmin() {
   const { OPENID } = cloud.getWXContext();
   if (!OPENID || OPENID !== ADMIN_OPENID) {
@@ -58,8 +76,9 @@ exports.main = async (event) => {
       return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
     }
 
-    const allowedTypes = ['product', 'banner', 'user', 'system', 'community', 'post', 'avatar', 'others'];
-    if (!allowedTypes.includes(type)) {
+    const normalizedType = normalizeType(type);
+    const allowedTypes = ['product', 'banner', 'user', 'system', 'post', 'avatar', 'others'];
+    if (!allowedTypes.includes(normalizedType)) {
       return { success: false, message: 'type 不合法', code: 'INVALID_PARAM' };
     }
 
@@ -121,7 +140,7 @@ exports.main = async (event) => {
       hash: hash || '',
       uploader: openid,
       status: 'unused',
-      type,
+      type: normalizedType,
       ownerId: ownerId || null,
     };
 

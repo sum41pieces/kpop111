@@ -19,6 +19,7 @@ Page({
     filterStatus: '', // '' | 'unused' | 'orphan' | 'active'
     filterType: '', // '' | 'products' | 'banners' | 'posts'
     selectedIds: [],
+    uploading: false,
   },
 
   onLoad() {
@@ -84,6 +85,17 @@ Page({
         throw new Error(res.message || '加载失败');
       }
 
+      // 如果后端提示集合不存在，给出引导
+      if (res.code === 'COLLECTION_NOT_FOUND') {
+        wx.showToast({
+          title: 'media_library 未创建，请在云数据库建表',
+          icon: 'none',
+          duration: 2500,
+        });
+        this.setData({ loading: false, mediaList: [], total: 0, hasMore: false });
+        return;
+      }
+
       const currentPage = refresh ? 1 : this.data.page;
       const nextPage = currentPage + 1;
       const hasMore = res.mediaList.length < res.total;
@@ -92,8 +104,16 @@ Page({
         ? res.mediaList
         : this.data.mediaList.concat(res.mediaList);
 
+      const formattedList = (mediaList || []).map(item => ({
+        ...item,
+        displayUrl: parseImage(item) || item.fileID || item.fileId || '',
+        usedBySummary: item.usedBySummary || '',
+        createdAtFormatted: item.createdAtFormatted || '',
+        lastUsedAtFormatted: item.lastUsedAtFormatted || '',
+      }));
+
       this.setData({
-        mediaList,
+        mediaList: formattedList,
         total: res.total,
         page: nextPage,
         hasMore,
@@ -248,6 +268,62 @@ Page({
         urls: [fileID],
         current: fileID,
       });
+    }
+  },
+
+  /**
+   * 后台上传图片：专供 Banner / 社区素材
+   */
+  async uploadForType(e) {
+    const type = e.currentTarget.dataset.type;
+    if (!type || this.data.uploading) return;
+    const moduleKey = type === 'banner' ? 'banners' : type === 'post' ? 'posts' : type;
+    try {
+      this.setData({ uploading: true });
+      const chooseRes = await wx.chooseImage({ count: 1, sizeType: ['compressed'] });
+      const filePath = chooseRes.tempFilePaths[0];
+
+      const fileInfo = await wx.getFileInfo({ filePath });
+      const fileSize = fileInfo.size;
+      const MAX_FILE_SIZE = 10 * 1024 * 1024;
+      if (fileSize > MAX_FILE_SIZE) {
+        wx.showToast({ title: `文件大小超过限制（最大${MAX_FILE_SIZE / 1024 / 1024}MB）`, icon: 'none' });
+        this.setData({ uploading: false });
+        return;
+      }
+
+      const ext = filePath.split('.').pop().toLowerCase();
+      const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+      if (!allowedExts.includes(ext)) {
+        wx.showToast({ title: '仅支持 JPG / PNG / GIF / WEBP', icon: 'none' });
+        this.setData({ uploading: false });
+        return;
+      }
+      const mimeTypeMap = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+      const mimeType = mimeTypeMap[ext] || 'image/jpeg';
+
+      const cloudPath = `${moduleKey}/admin/${Date.now()}-${Math.floor(Math.random() * 1000)}.${ext}`;
+      wx.showLoading({ title: '上传中', mask: true });
+      const uploadRes = await wx.cloud.uploadFile({ cloudPath, filePath });
+      wx.hideLoading();
+
+      await callFunction('image_upload', {
+        fileId: uploadRes.fileID,
+        type: moduleKey,
+        ownerId: null,
+        fileSize,
+        mimeType,
+        ts: Date.now(),
+      });
+
+      wx.showToast({ title: '上传成功', icon: 'success' });
+      this.loadMediaList(true);
+    } catch (err) {
+      wx.hideLoading();
+      console.error('uploadForType error', err);
+      wx.showToast({ title: err.message || '上传失败', icon: 'none' });
+    } finally {
+      this.setData({ uploading: false });
     }
   },
 });

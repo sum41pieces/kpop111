@@ -1,5 +1,14 @@
 <view class="image-manager-page">
-  <view class="toolbar">
+<view class="upload-card">
+  <view class="upload-title">上传图片</view>
+  <view class="upload-desc">用于 Banner 轮播与社区帖子素材上传，上传后会出现在媒体库列表</view>
+  <view class="upload-actions">
+    <button class="btn primary" size="mini" data-type="banners" bindtap="uploadForType">上传 Banner 图</button>
+    <button class="btn" size="mini" data-type="posts" bindtap="uploadForType">上传 社区图</button>
+  </view>
+</view>
+
+<view class="toolbar">
     <view class="filter-section">
       <view class="filter-title">筛选条件</view>
       <view class="filter-tabs">
@@ -79,7 +88,7 @@
       <image
         class="media-image"
         mode="aspectFill"
-        src="{{item.fileID}}"
+        src="{{item.displayUrl || item.fileID}}"
         data-fileid="{{item.fileID}}"
         bindtap="previewImage"
       />
