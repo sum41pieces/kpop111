@@ -320,6 +320,11 @@ Page({
       this.loadMediaList(true);
     } catch (err) {
       wx.hideLoading();
+      // 用户取消不提示错误
+      if (err && err.errMsg && err.errMsg.indexOf('cancel') > -1) {
+        this.setData({ uploading: false });
+        return;
+      }
       console.error('uploadForType error', err);
       wx.showToast({ title: err.message || '上传失败', icon: 'none' });
     } finally {
