@@ -11,6 +11,13 @@ page {
   display: flex;
   padding: 32rpx;
   gap: 16rpx;
+  align-items: center;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
 }
 
 .search-box {
@@ -215,6 +222,50 @@ page {
 
 .load-more.done {
   color: #bbbbbb;
+}
+
+.batch-toolbar {
+  padding: 20rpx 32rpx;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.batch-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+.batch-info .link {
+  color: #07c160;
+  text-decoration: underline;
+}
+
+.batch-actions {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.btn-mini {
+  background: #07c160;
+  color: #fff;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+
+.card {
+  position: relative;
+}
+
+.batch-checkbox {
+  position: absolute;
+  top: 24rpx;
+  left: 24rpx;
+  z-index: 10;
 }
 
 

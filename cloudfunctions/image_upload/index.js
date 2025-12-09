@@ -52,7 +52,7 @@ function calcRefCount(usedBy) {
 exports.main = async (event) => {
   try {
     const { openid } = requireAdmin();
-    const { fileId, type = 'system', ownerId = null, url = '' } = event || {};
+    const { fileId, type = 'system', ownerId = null, url = '', fileSize, mimeType } = event || {};
 
     if (!fileId) {
       return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
@@ -61,6 +61,26 @@ exports.main = async (event) => {
     const allowedTypes = ['product', 'banner', 'user', 'system', 'community', 'post', 'avatar', 'others'];
     if (!allowedTypes.includes(type)) {
       return { success: false, message: 'type 不合法', code: 'INVALID_PARAM' };
+    }
+
+    // 文件大小校验（最大10MB）
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    if (fileSize && fileSize > MAX_FILE_SIZE) {
+      return { 
+        success: false, 
+        message: `文件大小超过限制（最大${MAX_FILE_SIZE / 1024 / 1024}MB）`, 
+        code: 'FILE_TOO_LARGE' 
+      };
+    }
+
+    // MIME类型校验
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (mimeType && !allowedMimeTypes.includes(mimeType.toLowerCase())) {
+      return { 
+        success: false, 
+        message: '不支持的文件类型，仅支持 JPG、PNG、GIF、WEBP', 
+        code: 'INVALID_MIME_TYPE' 
+      };
     }
 
     // 获取临时链接用于计算 hash

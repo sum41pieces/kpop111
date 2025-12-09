@@ -59,14 +59,55 @@ Component({
       try {
         const chooseRes = await wx.chooseImage({ count: 1, sizeType: ['compressed'] });
         const filePath = chooseRes.tempFilePaths[0];
-        const cloudPath = `${this.properties.module || 'assets'}/${this.properties.bizId || 'temp'}/${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
+        
+        // 获取文件信息
+        const fileInfo = await wx.getFileInfo({ filePath });
+        const fileSize = fileInfo.size;
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+        
+        // 文件大小校验
+        if (fileSize > MAX_FILE_SIZE) {
+          wx.showToast({ 
+            title: `文件大小超过限制（最大${MAX_FILE_SIZE / 1024 / 1024}MB）`, 
+            icon: 'none' 
+          });
+          return;
+        }
+
+        // 获取文件扩展名判断MIME类型
+        const ext = filePath.split('.').pop().toLowerCase();
+        const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (!allowedExts.includes(ext)) {
+          wx.showToast({ 
+            title: '不支持的文件类型，仅支持 JPG、PNG、GIF、WEBP', 
+            icon: 'none' 
+          });
+          return;
+        }
+
+        const mimeTypeMap = {
+          'jpg': 'image/jpeg',
+          'jpeg': 'image/jpeg',
+          'png': 'image/png',
+          'gif': 'image/gif',
+          'webp': 'image/webp',
+        };
+        const mimeType = mimeTypeMap[ext] || 'image/jpeg';
+
+        const cloudPath = `${this.properties.module || 'assets'}/${this.properties.bizId || 'temp'}/${Date.now()}-${Math.floor(Math.random() * 1000)}.${ext}`;
         wx.showLoading({ title: '上传中', mask: true });
         const uploadRes = await wx.cloud.uploadFile({ cloudPath, filePath });
         wx.hideLoading();
 
         const fileID = uploadRes.fileID;
-        // 登记
-        await callFunction('image_upload', { fileId: fileID, type: this.properties.module, ownerId: this.properties.bizId || null });
+        // 登记（传递文件大小和MIME类型）
+        await callFunction('image_upload', { 
+          fileId: fileID, 
+          type: this.properties.module, 
+          ownerId: this.properties.bizId || null,
+          fileSize,
+          mimeType,
+        });
         // markUsed 仅在有 bizId 且允许自动标记时
         if (this.properties.bizId && this.properties.autoMarkUsed) {
           await callFunction('image_markUsed', { fileId: fileID, type: this.properties.module === 'products' ? 'products' : this.properties.module, id: this.properties.bizId });

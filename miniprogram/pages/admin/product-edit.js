@@ -27,6 +27,7 @@ Page({
       presale_date: '',
       published: false,
       images: [],
+      sku: [],
     },
     categoryOptions: CATEGORY_OPTIONS,
     selectedCategories: [],
@@ -87,6 +88,7 @@ Page({
         presale_date: product.presale_date || '',
         published: product.published || false,
         images: normalizedImages,
+        sku: Array.isArray(product.sku) ? product.sku : [],
       };
       // 计算分类索引和标签
       const categoryIndex = form.categories.length > 0
@@ -234,7 +236,7 @@ Page({
         is_presale: this.data.form.is_presale || false,
         presale_date: this.data.form.presale_date || null,
         images: imagesCombined,
-        sku: [],
+        sku: Array.isArray(this.data.form.sku) ? this.data.form.sku : [],
         published: this.data.form.published || false,
       };
 
@@ -342,6 +344,13 @@ Page({
     } catch (err) {
       console.warn('safeSortImages warn', err);
     }
+  },
+
+  onSkuChange(e) {
+    const { skus } = e.detail || {};
+    this.setData({
+      'form.sku': Array.isArray(skus) ? skus : [],
+    });
   },
 
   goBack() {

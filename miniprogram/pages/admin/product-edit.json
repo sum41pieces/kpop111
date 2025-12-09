@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "image-picker": "/components/image-picker/image-picker"
+    "image-picker": "/components/image-picker/image-picker",
+    "sku-manager": "/components/sku-manager/sku-manager"
   },
   "navigationBarTitleText": "编辑专辑",
   "navigationBarBackgroundColor": "#ffffff"

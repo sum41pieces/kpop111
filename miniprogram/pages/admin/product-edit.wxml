@@ -50,6 +50,10 @@
   </view>
 
   <view class="section">
+    <sku-manager skus="{{form.sku}}" bind:change="onSkuChange"></sku-manager>
+  </view>
+
+  <view class="section">
     <view class="section-title">上架状态</view>
     <view class="switch-row">
       <text>是否上架</text>

@@ -1,0 +1,106 @@
+/* components/sku-manager/sku-manager.wxss */
+.sku-manager {
+  padding: 20rpx;
+  background: #fff;
+}
+
+.sku-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.sku-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.btn-add {
+  background: #07c160;
+  color: #fff;
+  border-radius: 8rpx;
+}
+
+.sku-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.sku-item {
+  border: 1px solid #e5e5e5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  background: #fafafa;
+}
+
+.sku-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 15rpx;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.sku-index {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #666;
+}
+
+.btn-delete {
+  background: #ff4757;
+  color: #fff;
+  border-radius: 8rpx;
+}
+
+.sku-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.field.inline {
+  flex-direction: row;
+  gap: 20rpx;
+}
+
+.field.inline .half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.input {
+  padding: 15rpx;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+.sku-empty {
+  padding: 60rpx 20rpx;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}
+

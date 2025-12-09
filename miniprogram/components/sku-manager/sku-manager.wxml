@@ -1,0 +1,59 @@
+<!--components/sku-manager/sku-manager.wxml-->
+<view class="sku-manager">
+  <view class="sku-header">
+    <text class="sku-title">SKU管理</text>
+    <button class="btn-add" size="mini" bindtap="addSku">+ 添加SKU</button>
+  </view>
+  
+  <view class="sku-list" wx:if="{{skuList.length > 0}}">
+    <view class="sku-item" wx:for="{{skuList}}" wx:key="sku_id" wx:for-index="idx">
+      <view class="sku-item-header">
+        <text class="sku-index">SKU {{idx + 1}}</text>
+        <button class="btn-delete" size="mini" bindtap="deleteSku" data-index="{{idx}}">删除</button>
+      </view>
+      
+      <view class="sku-fields">
+        <view class="field">
+          <text class="label">SKU名称</text>
+          <input 
+            class="input" 
+            placeholder="如：标准版、限量版" 
+            value="{{item.name}}" 
+            bindinput="onSkuNameInput" 
+            data-index="{{idx}}"
+          />
+        </view>
+        
+        <view class="field inline">
+          <view class="half">
+            <text class="label">价格（¥）</text>
+            <input 
+              class="input" 
+              type="digit" 
+              placeholder="0.00" 
+              value="{{item.price}}" 
+              bindinput="onSkuPriceInput" 
+              data-index="{{idx}}"
+            />
+          </view>
+          <view class="half">
+            <text class="label">库存</text>
+            <input 
+              class="input" 
+              type="number" 
+              placeholder="0" 
+              value="{{item.stock}}" 
+              bindinput="onSkuStockInput" 
+              data-index="{{idx}}"
+            />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <view class="sku-empty" wx:else>
+    <text class="empty-text">暂无SKU，点击"添加SKU"创建</text>
+  </view>
+</view>
+

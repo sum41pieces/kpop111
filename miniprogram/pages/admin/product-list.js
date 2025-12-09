@@ -28,6 +28,8 @@ Page({
     categories: CATEGORY_MAP,
     keyword: '',
     defaultCover: DEFAULT_IMAGE,
+    batchMode: false, // 批量操作模式
+    selectedIds: [], // 选中的商品ID数组
   },
 
   onLoad() {
@@ -324,6 +326,169 @@ Page({
       console.error('togglePublished error', error);
       wx.showToast({ title: error.message || '更新失败', icon: 'none' });
     }
+  },
+
+  // 批量操作相关方法
+  toggleBatchMode() {
+    const batchMode = !this.data.batchMode;
+    this.setData({
+      batchMode,
+      selectedIds: batchMode ? [] : [],
+    });
+  },
+
+  toggleSelect(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    const selectedIds = [...this.data.selectedIds];
+    const index = selectedIds.indexOf(id);
+    if (index > -1) {
+      selectedIds.splice(index, 1);
+    } else {
+      selectedIds.push(id);
+    }
+    this.setData({ selectedIds });
+  },
+
+  selectAll() {
+    const allIds = this.data.list.map(item => item._id).filter(id => id);
+    this.setData({ selectedIds: allIds });
+  },
+
+  clearSelection() {
+    this.setData({ selectedIds: [] });
+  },
+
+  async batchUpdatePublished(e) {
+    const selectedIds = this.data.selectedIds;
+    if (selectedIds.length === 0) {
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      return;
+    }
+
+    const published = e.currentTarget.dataset.published === 'true' || e.currentTarget.dataset.published === true;
+
+    try {
+      wx.showLoading({ title: '批量更新中', mask: true });
+      const res = await callFunction('admin_batchUpdateProducts', {
+        productIds: selectedIds,
+        updates: { published },
+      });
+      wx.hideLoading();
+
+      if (!res.success) {
+        throw new Error(res.message || '批量更新失败');
+      }
+
+      wx.showToast({
+        title: `成功更新 ${res.updated} 个商品`,
+        icon: 'success',
+      });
+
+      // 刷新列表
+      this.fetchList(true);
+      this.setData({ selectedIds: [], batchMode: false });
+    } catch (error) {
+      wx.hideLoading();
+      console.error('batchUpdatePublished error', error);
+      wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+    }
+  },
+
+  async batchUpdatePrice() {
+    const selectedIds = this.data.selectedIds;
+    if (selectedIds.length === 0) {
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '批量修改价格',
+      editable: true,
+      placeholderText: '请输入新价格（元）',
+      success: async (modalRes) => {
+        if (modalRes.confirm && modalRes.content) {
+          const price = Number(modalRes.content);
+          if (isNaN(price) || price < 0) {
+            wx.showToast({ title: '价格必须为非负数', icon: 'none' });
+            return;
+          }
+
+          try {
+            wx.showLoading({ title: '批量更新中', mask: true });
+            const res = await callFunction('admin_batchUpdateProducts', {
+              productIds: selectedIds,
+              updates: { price: Math.round(price * 100) }, // 元转分
+            });
+            wx.hideLoading();
+
+            if (!res.success) {
+              throw new Error(res.message || '批量更新失败');
+            }
+
+            wx.showToast({
+              title: `成功更新 ${res.updated} 个商品`,
+              icon: 'success',
+            });
+
+            this.fetchList(true);
+            this.setData({ selectedIds: [], batchMode: false });
+          } catch (error) {
+            wx.hideLoading();
+            console.error('batchUpdatePrice error', error);
+            wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+          }
+        }
+      },
+    });
+  },
+
+  async batchUpdateStock() {
+    const selectedIds = this.data.selectedIds;
+    if (selectedIds.length === 0) {
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '批量修改库存',
+      editable: true,
+      placeholderText: '请输入新库存数量',
+      success: async (modalRes) => {
+        if (modalRes.confirm && modalRes.content) {
+          const stock = Number(modalRes.content);
+          if (isNaN(stock) || stock < 0) {
+            wx.showToast({ title: '库存必须为非负数', icon: 'none' });
+            return;
+          }
+
+          try {
+            wx.showLoading({ title: '批量更新中', mask: true });
+            const res = await callFunction('admin_batchUpdateProducts', {
+              productIds: selectedIds,
+              updates: { stock },
+            });
+            wx.hideLoading();
+
+            if (!res.success) {
+              throw new Error(res.message || '批量更新失败');
+            }
+
+            wx.showToast({
+              title: `成功更新 ${res.updated} 个商品`,
+              icon: 'success',
+            });
+
+            this.fetchList(true);
+            this.setData({ selectedIds: [], batchMode: false });
+          } catch (error) {
+            wx.hideLoading();
+            console.error('batchUpdateStock error', error);
+            wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+          }
+        }
+      },
+    });
   },
 });
 

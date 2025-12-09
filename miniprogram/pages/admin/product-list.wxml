@@ -13,7 +13,27 @@
       />
       <text class="clear" wx:if="{{keyword}}" bindtap="clearKeyword">清除</text>
     </view>
-    <button class="btn primary" bindtap="handleAdd">+ 新建商品</button>
+    <view class="toolbar-actions">
+      <button class="btn" size="mini" bindtap="toggleBatchMode">
+        {{batchMode ? '取消批量' : '批量操作'}}
+      </button>
+      <button class="btn primary" bindtap="handleAdd">+ 新建商品</button>
+    </view>
+  </view>
+
+  <!-- 批量操作工具栏 -->
+  <view class="batch-toolbar" wx:if="{{batchMode}}">
+    <view class="batch-info">
+      <text>已选择 {{selectedIds.length}} 个商品</text>
+      <text class="link" bindtap="selectAll">全选</text>
+      <text class="link" bindtap="clearSelection">清空</text>
+    </view>
+    <view class="batch-actions">
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{true}}">批量上架</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{false}}">批量下架</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePrice">批量改价</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdateStock">批量改库存</button>
+    </view>
   </view>
 
   <scroll-view class="category-scroll" scroll-x>
@@ -35,6 +55,9 @@
   <view class="card-list">
     <block wx:for="{{list}}" wx:key="_id">
       <view class="card">
+        <checkbox-group wx:if="{{batchMode}}" class="batch-checkbox">
+          <checkbox value="{{item._id}}" checked="{{selectedIds.indexOf(item._id) > -1}}" bindtap="toggleSelect" data-id="{{item._id}}" />
+        </checkbox-group>
         <image class="cover" mode="aspectFill" src="{{item.cover_url || defaultCover}}" />
         <view class="content">
           <view class="title-row">
