@@ -65,19 +65,16 @@ Page({
 
       if (this.data.currentType === 'banners') {
         const res = await callFunction('admin_listBanners', {
-          page: this.data.page,
-          pageSize: this.data.pageSize,
+          page: 1,
+          pageSize: 200, // 取足够多，确保已有 Banner 全部展示
         });
         if (!res.success) throw new Error(res.message || '加载失败');
-        const list = res.banners || res.list || [];
-        const currentPage = refresh ? 1 : this.data.page;
-        const nextPage = currentPage + 1;
-        const hasMore = list.length < (res.total || list.length);
-        const merged = refresh ? list : this.data.mediaList.concat(list);
+        const list = res.banners || res.list || res.data || [];
+        const merged = list;
         const formatted = merged.map(item => ({
           _id: item._id,
-          fileID: parseImage(item.image) || '',
-          displayUrl: parseImage(item.image) || '',
+          fileID: parseImage(item.image || item.images && item.images[0]) || '',
+          displayUrl: parseImage(item.image || item.images && item.images[0]) || '',
           order: item.order || 0,
           title: item.title || '',
           status: 'banner',
@@ -85,8 +82,8 @@ Page({
         this.setData({
           mediaList: formatted,
           total: res.total || formatted.length,
-          page: nextPage,
-          hasMore,
+          page: 1,
+          hasMore: false,
           loading: false,
           selectedIds: [],
         });
