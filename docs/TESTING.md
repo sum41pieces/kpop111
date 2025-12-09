@@ -11,109 +11,29 @@
 ## 测试脚本
 
 ### 1. test_image_mark_remove.sh
-
 测试图片 mark/remove 功能，校验 refCount。
 
 **运行方式：**
-
 ```bash
 # 在 scripts/tests/ 目录下
 bash test_image_mark_remove.sh
 ```
 
-**测试步骤：**
-
-1. 准备测试数据：
-   - 上传一张测试图片，获取 fileID
-   - 创建一个测试商品，获取 productId
-
-2. 调用 `image_markUsed`：
-   ```javascript
-   wx.cloud.callFunction({
-     name: 'image_markUsed',
-     data: {
-       fileId: 'test_file_id',
-       type: 'products',
-       id: 'test_product_id',
-     },
-   });
-   ```
-
-3. 检查 media_library：
-   - refCount 应该增加 1
-   - usedBy.products 数组应包含 productId
-
-4. 调用 `image_removeUsed`：
-   ```javascript
-   wx.cloud.callFunction({
-     name: 'image_removeUsed',
-     data: {
-       fileId: 'test_file_id',
-       type: 'products',
-       id: 'test_product_id',
-     },
-   });
-   ```
-
-5. 再次检查 media_library：
-   - refCount 应该减少 1
-   - usedBy.products 数组应不再包含 productId
-
-**预期结果：**
-- refCount 与 usedBy 各数组长度之和一致
-- markUsed 后 refCount 增加
-- removeUsed 后 refCount 减少
-
 ### 2. test_fix_image_references_dryrun.sh
-
 运行 fix_image_references dry-run 并对比差异。
 
 **运行方式：**
-
 ```bash
 # 在 scripts/tests/ 目录下
 bash test_fix_image_references_dryrun.sh
 ```
 
-**测试步骤：**
-
-1. 运行 dry-run 模式：
-   ```javascript
-   wx.cloud.callFunction({
-     name: 'fix_image_references',
-     data: {
-       dryRun: true,
-       apply: false,
-     },
-   });
-   ```
-
-2. 检查返回结果：
-   - `success: true`
-   - `dryRun: true`
-   - `logCount` 为数字
-   - `log` 数组包含修复预览
-
-3. 分析 log 内容：
-   - product images 归一化项
-   - banner image 归一化项
-   - media_library refCount 校正项
-
-4. 确认无误后执行实际修复：
-   ```javascript
-   wx.cloud.callFunction({
-     name: 'fix_image_references',
-     data: {
-       dryRun: false,
-       apply: true,
-     },
-   });
-   ```
-
-**预期结果：**
-- dry-run 模式不修改数据
-- 返回的 log 准确反映需要修复的项
-- apply 模式成功执行修复
+### 3. run_all.sh（聚合入口）
+依次执行上述脚本（存在才跑，缺失则跳过）
+```bash
+# 在项目根目录
+bash scripts/tests/run_all.sh
+```
 
 ## 手动测试清单
 
@@ -158,4 +78,6 @@ bash test_fix_image_references_dryrun.sh
 2. 使用测试环境，避免影响生产数据
 3. 测试完成后清理测试数据
 4. 检查 admin_logs 确保操作被正确记录
+
+
 
