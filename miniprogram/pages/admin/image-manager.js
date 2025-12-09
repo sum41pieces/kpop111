@@ -280,6 +280,27 @@ Page({
     const moduleKey = type === 'banner' ? 'banners' : type === 'post' ? 'posts' : type;
     try {
       this.setData({ uploading: true });
+      // 先获取排序序号（仅 banner 需要）
+      let order = 1;
+      if (moduleKey === 'banners') {
+        order = await new Promise((resolve, reject) => {
+          wx.showModal({
+            title: '设置排序序号',
+            editable: true,
+            placeholderText: '从 1 开始，数字越小越靠前',
+            success: (res) => {
+              if (res.confirm) {
+                const num = parseInt(res.content || '1', 10);
+                resolve(Number.isFinite(num) && num > 0 ? num : 1);
+              } else {
+                reject(new Error('cancel-order'));
+              }
+            },
+            fail: () => reject(new Error('cancel-order')),
+          });
+        });
+      }
+
       const chooseRes = await wx.chooseImage({ count: 1, sizeType: ['compressed'] });
       const filePath = chooseRes.tempFilePaths[0];
 
@@ -318,23 +339,6 @@ Page({
 
       // 如果是 banner，提示输入排序序号并创建 banner 记录
       if (moduleKey === 'banners') {
-        const order = await new Promise((resolve) => {
-          wx.showModal({
-            title: '设置排序序号',
-            editable: true,
-            placeholderText: '从 1 开始，数字越小越靠前',
-            success: (res) => {
-              if (res.confirm && res.content) {
-                const num = parseInt(res.content, 10);
-                resolve(Number.isFinite(num) && num > 0 ? num : 1);
-              } else {
-                resolve(1);
-              }
-            },
-            fail: () => resolve(1),
-          });
-        });
-
         const createRes = await callFunction('admin_createBanner', {
           image: { fileID: uploadRes.fileID, type: 'cover', order: 0, createdAt: Date.now() },
           type: 'custom',
@@ -355,7 +359,10 @@ Page({
     } catch (err) {
       wx.hideLoading();
       // 用户取消不提示错误
-      if (err && err.errMsg && err.errMsg.indexOf('cancel') > -1) {
+      if (
+        (err && err.errMsg && err.errMsg.indexOf('cancel') > -1) ||
+        (err && err.message === 'cancel-order')
+      ) {
         this.setData({ uploading: false });
         return;
       }
