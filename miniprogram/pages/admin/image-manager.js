@@ -14,7 +14,7 @@ Page({
     pageSize: 20,
     hasMore: true,
     
-    // 筛选条件
+    // 筛选条件（已不展示，仅保留兼容）
     filterRefCount: null, // null | 0
     filterStatus: '', // '' | 'unused' | 'orphan' | 'active'
     filterType: '', // '' | 'products' | 'banners' | 'posts'
@@ -316,7 +316,41 @@ Page({
         ts: Date.now(),
       });
 
-      wx.showToast({ title: '上传成功', icon: 'success' });
+      // 如果是 banner，提示输入排序序号并创建 banner 记录
+      if (moduleKey === 'banners') {
+        const order = await new Promise((resolve) => {
+          wx.showModal({
+            title: '设置排序序号',
+            editable: true,
+            placeholderText: '从 1 开始，数字越小越靠前',
+            success: (res) => {
+              if (res.confirm && res.content) {
+                const num = parseInt(res.content, 10);
+                resolve(Number.isFinite(num) && num > 0 ? num : 1);
+              } else {
+                resolve(1);
+              }
+            },
+            fail: () => resolve(1),
+          });
+        });
+
+        const createRes = await callFunction('admin_createBanner', {
+          image: { fileID: uploadRes.fileID, type: 'cover', order: 0, createdAt: Date.now() },
+          type: 'custom',
+          target: { targetType: 'none', value: '' },
+          order,
+        });
+
+        if (!createRes.success) {
+          wx.showToast({ title: createRes.message || '创建 Banner 失败', icon: 'none' });
+        } else {
+          wx.showToast({ title: '上传并创建成功', icon: 'success' });
+        }
+      } else {
+        wx.showToast({ title: '上传成功', icon: 'success' });
+      }
+
       this.loadMediaList(true);
     } catch (err) {
       wx.hideLoading();

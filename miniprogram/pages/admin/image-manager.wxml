@@ -8,62 +8,7 @@
   </view>
 </view>
 
-<view class="toolbar">
-    <view class="filter-section">
-      <view class="filter-title">筛选条件</view>
-      <view class="filter-tabs">
-        <view
-          class="filter-tab {{filterRefCount === 0 ? 'active' : ''}}"
-          bindtap="onFilterRefCountZero"
-        >
-          未使用 (refCount=0)
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'unused' ? 'active' : ''}}"
-          data-status="unused"
-          bindtap="onFilterStatusChange"
-        >
-          未使用
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'orphan' ? 'active' : ''}}"
-          data-status="orphan"
-          bindtap="onFilterStatusChange"
-        >
-          孤儿图片
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'active' ? 'active' : ''}}"
-          data-status="active"
-          bindtap="onFilterStatusChange"
-        >
-          使用中
-        </view>
-        <view
-          class="filter-tab {{filterType === 'products' ? 'active' : ''}}"
-          data-type="products"
-          bindtap="onFilterTypeChange"
-        >
-          商品图片
-        </view>
-        <view
-          class="filter-tab {{filterType === 'banners' ? 'active' : ''}}"
-          data-type="banners"
-          bindtap="onFilterTypeChange"
-        >
-          Banner图片
-        </view>
-        <view
-          class="filter-tab {{filterStatus === '' && filterType === '' && filterRefCount === null ? 'active' : ''}}"
-          data-status=""
-          data-type=""
-          bindtap="onFilterStatusChange"
-        >
-          全部
-        </view>
-      </view>
-    </view>
-  </view>
+<view class="section-title">媒体库列表</view>
 
   <view wx:if="{{loading && mediaList.length === 0}}" class="loading">加载中...</view>
   <view wx:if="{{!loading && mediaList.length === 0}}" class="empty">
