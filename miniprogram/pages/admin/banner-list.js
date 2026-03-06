@@ -92,7 +92,7 @@ Page({
 
     wx.showModal({
       title: '确认删除',
-      content: '确定删除这个 Banner 吗？',
+      content: '确定删除这张轮播图吗？',
       success: async (modalRes) => {
         if (!modalRes.confirm) return;
 

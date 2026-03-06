@@ -47,10 +47,10 @@ Page({
     });
 
     if (mode === 'edit' && bannerId) {
-      wx.setNavigationBarTitle({ title: '编辑 Banner' });
+      wx.setNavigationBarTitle({ title: '编辑轮播图' });
       this.loadBannerDetail(bannerId);
     } else {
-      wx.setNavigationBarTitle({ title: '新建 Banner' });
+      wx.setNavigationBarTitle({ title: '新建轮播图' });
     }
   },
 

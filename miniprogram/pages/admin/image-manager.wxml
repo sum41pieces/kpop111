@@ -8,7 +8,7 @@
         <view class="filter-tab {{filterStatus === 'orphan' ? 'active' : ''}}" data-status="orphan" bindtap="onFilterStatusChange">孤儿资源</view>
         <view class="filter-tab {{filterStatus === 'active' ? 'active' : ''}}" data-status="active" bindtap="onFilterStatusChange">使用中</view>
         <view class="filter-tab {{filterType === 'products' ? 'active' : ''}}" data-type="products" bindtap="onFilterTypeChange">商品</view>
-        <view class="filter-tab {{filterType === 'banners' ? 'active' : ''}}" data-type="banners" bindtap="onFilterTypeChange">Banner</view>
+        <view class="filter-tab {{filterType === 'banners' ? 'active' : ''}}" data-type="banners" bindtap="onFilterTypeChange">轮播图</view>
         <view class="filter-tab {{filterStatus === '' && filterType === '' && filterRefCount === null ? 'active' : ''}}" data-status="" bindtap="onFilterStatusChange">全部</view>
       </view>
     </view>

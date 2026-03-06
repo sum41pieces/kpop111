@@ -16,7 +16,7 @@
   <view wx:if="{{loading}}" class="loading">加载中...</view>
 
   <view wx:if="{{!loading && banners.length === 0}}" class="empty">
-    暂无 Banner，点击“新建”创建。
+    暂无轮播图，点击“新建”创建。
   </view>
 
   <view class="banner-list">

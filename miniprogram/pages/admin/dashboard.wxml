@@ -2,10 +2,10 @@
   <view class="hero-card">
     <view class="left">
       <text class="welcome">欢迎回来，{{adminInfo.username || '管理员'}}</text>
-      <text class="desc">在这里统一管理商品、库存、Banner、媒体库和订单。</text>
+      <text class="desc">在这里统一管理商品、库存、轮播图、媒体库和订单。</text>
       <view class="tags">
         <text class="tag">安全模式</text>
-        <text class="tag">{{adminInfo.role || 'admin'}}</text>
+        <text class="tag">{{adminInfo.role || '管理员'}}</text>
       </view>
     </view>
     <view class="right">
@@ -62,8 +62,8 @@
         </view>
         <view class="action-card" data-url="/pages/admin/banner-list" bindtap="navigate">
           <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
-          <text class="name">Banner 管理</text>
-          <text class="tip">首页 Banner 配置</text>
+          <text class="name">轮播图管理</text>
+          <text class="tip">首页轮播图配置</text>
         </view>
         <view class="action-card" data-url="/pages/admin/image-manager" bindtap="navigate">
           <image class="icon" src="/images/icons/home.png" mode="aspectFit" />

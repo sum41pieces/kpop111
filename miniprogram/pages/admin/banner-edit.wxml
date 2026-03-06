@@ -1,6 +1,6 @@
 <view class="banner-edit-page">
   <view class="section">
-    <view class="section-title">Banner 图片 *</view>
+    <view class="section-title">轮播图图片 *</view>
     <image-picker
       mode="cover"
       module="banners"
@@ -14,7 +14,7 @@
   </view>
 
   <view class="section">
-    <view class="section-title">Banner 类型</view>
+    <view class="section-title">轮播图类型</view>
     <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
       <view class="picker">{{typeOptions[typeIndex].label}}</view>
     </picker>
