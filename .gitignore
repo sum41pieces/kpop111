@@ -20,6 +20,7 @@ project.private.config.json
 .env.local
 *.key
 *.secret
+cloudfunctions/common/admin.private.json
 
 # 构建输出
 release/

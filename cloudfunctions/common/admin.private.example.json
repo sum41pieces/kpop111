@@ -1,0 +1,12 @@
+{
+  "openids": [
+    "请在本地 admin.private.json 中填入真实的用户 OPENID，不要填写小程序 AppID"
+  ],
+  "profiles": {
+    "请替换为真实OPENID": {
+      "username": "local_admin",
+      "role": "admin",
+      "nickname": "本地管理员"
+    }
+  }
+}

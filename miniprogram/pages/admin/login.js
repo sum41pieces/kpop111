@@ -52,11 +52,35 @@ Page({
     });
   },
 
-  showHelp() {
-    wx.showToast({
-      title: '请先确认当前微信账号已加入 admins 集合',
-      icon: 'none',
-    });
+  async showHelp() {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getOpenId',
+        data: {},
+      });
+      const openid = res.result && res.result.data ? res.result.data.openid : '';
+
+      if (!openid) {
+        throw new Error('未获取到 OPENID');
+      }
+
+      wx.setClipboardData({
+        data: openid,
+        success: () => {
+          wx.showModal({
+            title: '已复制当前 OPENID',
+            content: '管理员识别只认用户 OPENID，不认小程序 AppID。当前 OPENID 已复制到剪贴板，可用于 admins 集合或本地私有白名单。',
+            showCancel: false,
+          });
+        },
+      });
+    } catch (error) {
+      console.error('showHelp error', error);
+      wx.showToast({
+        title: '管理员识别只认用户 OPENID，不认小程序 AppID',
+        icon: 'none',
+      });
+    }
   },
 
   backToUser() {

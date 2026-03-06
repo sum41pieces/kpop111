@@ -20,7 +20,8 @@
 
     <view class="tips">
       <text>当前版本不再信任前端写死 openid 或本地密码。</text>
-      <text>点击按钮后，会用当前微信账号去校验 admins 集合中的管理员身份。</text>
+      <text>点击按钮后，会用当前微信账号的 OPENID 去校验 admins 集合中的管理员身份。</text>
+      <text>管理员识别只认用户 OPENID，不认小程序 AppID。</text>
     </view>
 
     <view wx:if="{{errorMessage}}" class="error-box">
@@ -38,6 +39,6 @@
     <button class="btn ghost" bindtap="backToUser">
       返回用户端
     </button>
-    <text class="helper" bindtap="showHelp">请先确认当前账号已存在于 admins 集合中。</text>
+    <text class="helper" bindtap="showHelp">请先确认当前账号的 OPENID 已存在于 admins 集合或本地私有白名单中。</text>
   </view>
 </view>
