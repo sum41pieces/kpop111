@@ -3,68 +3,68 @@
 
   <view class="toolbar">
     <view class="search-box">
-      <text class="icon">Search</text>
+      <text class="icon">搜索</text>
       <input
         class="search-input"
-        placeholder="Search by title / artist / sku"
+        placeholder="按标题 / 艺人 / SKU 搜索"
         value="{{keyword}}"
         bindinput="onKeywordInput"
         bindconfirm="handleSearch"
       />
-      <text class="clear" wx:if="{{keyword}}" bindtap="clearKeyword">Clear</text>
+      <text class="clear" wx:if="{{keyword}}" bindtap="clearKeyword">清空</text>
     </view>
     <view class="toolbar-actions">
       <button class="btn" size="mini" bindtap="toggleBatchMode">
-        {{batchMode ? 'Cancel batch' : 'Batch actions'}}
+        {{batchMode ? '退出批量' : '批量操作'}}
       </button>
-      <button class="btn primary" bindtap="handleAdd">+ New product</button>
+      <button class="btn primary" bindtap="handleAdd">+ 新建商品</button>
     </view>
   </view>
 
   <view class="filter-bar">
-    <picker class="picker" range="{{['All','Online','Offline']}}" value="{{status === '' ? 0 : (status==='online' ? 1 : 2)}}" bindchange="onStatusChange">
-      <view class="picker-value">Status: {{status === '' ? 'All' : (status==='online' ? 'Online' : 'Offline')}}</view>
+    <picker class="picker" range="{{['全部','已上架','已下架']}}" value="{{status === '' ? 0 : (status==='online' ? 1 : 2)}}" bindchange="onStatusChange">
+      <view class="picker-value">状态：{{status === '' ? '全部' : (status==='online' ? '已上架' : '已下架')}}</view>
     </picker>
     <view class="filter-row">
       <view class="filter-field">
-        <text>Price</text>
-        <input placeholder="Min" type="digit" value="{{priceMin}}" bindinput="onPriceMinInput"/>
+        <text>价格</text>
+        <input placeholder="最低" type="digit" value="{{priceMin}}" bindinput="onPriceMinInput"/>
         <text class="sep">-</text>
-        <input placeholder="Max" type="digit" value="{{priceMax}}" bindinput="onPriceMaxInput"/>
+        <input placeholder="最高" type="digit" value="{{priceMax}}" bindinput="onPriceMaxInput"/>
       </view>
       <view class="filter-field">
-        <text>Stock</text>
-        <input placeholder="Min" type="number" value="{{stockMin}}" bindinput="onStockMinInput"/>
+        <text>库存</text>
+        <input placeholder="最低" type="number" value="{{stockMin}}" bindinput="onStockMinInput"/>
         <text class="sep">-</text>
-        <input placeholder="Max" type="number" value="{{stockMax}}" bindinput="onStockMaxInput"/>
+        <input placeholder="最高" type="number" value="{{stockMax}}" bindinput="onStockMaxInput"/>
       </view>
     </view>
     <view class="filter-row">
       <view class="filter-field full">
         <text>SKU</text>
-        <input placeholder="SKU name / id" value="{{skuKeyword}}" bindinput="onSkuKeywordInput" bindconfirm="handleSearch"/>
+        <input placeholder="SKU 名称 / 编号" value="{{skuKeyword}}" bindinput="onSkuKeywordInput" bindconfirm="handleSearch"/>
       </view>
     </view>
     <view class="sort-row">
-      <text class="sort-label">Sort:</text>
-      <view class="sort-btn {{sortField==='updated_at'?'active':''}}" data-field="updated_at" bindtap="onSortChange">Updated {{sortField==='updated_at' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
-      <view class="sort-btn {{sortField==='price'?'active':''}}" data-field="price" bindtap="onSortChange">Price {{sortField==='price' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
-      <view class="sort-btn {{sortField==='stock'?'active':''}}" data-field="stock" bindtap="onSortChange">Stock {{sortField==='stock' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
-      <view class="sort-btn {{sortField==='created_at'?'active':''}}" data-field="created_at" bindtap="onSortChange">Created {{sortField==='created_at' ? (sortOrder==='asc'?'↑':'↓') : ''}}</view>
+      <text class="sort-label">排序：</text>
+      <view class="sort-btn {{sortField==='updated_at'?'active':''}}" data-field="updated_at" bindtap="onSortChange">最近更新 {{sortField==='updated_at' ? (sortOrder==='asc'?'升':'降') : ''}}</view>
+      <view class="sort-btn {{sortField==='price'?'active':''}}" data-field="price" bindtap="onSortChange">价格 {{sortField==='price' ? (sortOrder==='asc'?'升':'降') : ''}}</view>
+      <view class="sort-btn {{sortField==='stock'?'active':''}}" data-field="stock" bindtap="onSortChange">库存 {{sortField==='stock' ? (sortOrder==='asc'?'升':'降') : ''}}</view>
+      <view class="sort-btn {{sortField==='created_at'?'active':''}}" data-field="created_at" bindtap="onSortChange">创建时间 {{sortField==='created_at' ? (sortOrder==='asc'?'升':'降') : ''}}</view>
     </view>
   </view>
 
   <view class="batch-toolbar" wx:if="{{batchMode}}">
     <view class="batch-info">
-      <text>Selected {{selectedIds.length}} products</text>
-      <text class="link" bindtap="selectAll">Select all</text>
-      <text class="link" bindtap="clearSelection">Clear</text>
+      <text>已选择 {{selectedIds.length}} 个商品</text>
+      <text class="link" bindtap="selectAll">全选</text>
+      <text class="link" bindtap="clearSelection">清空</text>
     </view>
     <view class="batch-actions">
-      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{true}}">Publish</button>
-      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{false}}">Unpublish</button>
-      <button class="btn-mini" size="mini" bindtap="batchUpdatePrice">Update price</button>
-      <button class="btn-mini" size="mini" bindtap="batchUpdateStock">Update stock</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{true}}">批量上架</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePublished" data-published="{{false}}">批量下架</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdatePrice">批量改价</button>
+      <button class="btn-mini" size="mini" bindtap="batchUpdateStock">批量改库存</button>
     </view>
   </view>
 
@@ -81,7 +81,7 @@
   </scroll-view>
 
   <view wx:if="{{!list.length && !loading}}" class="empty-box">
-    No products yet. Tap “New product” to create one.
+    暂无商品，点击“新建商品”开始创建。
   </view>
 
   <view class="card-list">
@@ -94,28 +94,28 @@
         <view class="content">
           <view class="title-row">
             <text class="title">{{item.title}}</text>
-            <text class="status {{item.status}}">{{item.status === 'online' ? 'Online' : 'Offline'}}</text>
+            <text class="status {{item.status}}">{{item.status === 'online' ? '已上架' : '已下架'}}</text>
           </view>
           <view class="subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</view>
           <view class="info-row">
             <view>
-              <text class="label">Price</text>
-              <text class="price">￥{{item.price}}</text>
+              <text class="label">价格</text>
+              <text class="price">RM {{item.price}}</text>
             </view>
             <view>
-              <text class="label">Stock</text>
+              <text class="label">库存</text>
               <text class="value">{{item.stock || 0}}</text>
             </view>
             <view>
-              <text class="label">Category</text>
+              <text class="label">分类</text>
               <text class="value">{{item.category || '-'}}</text>
             </view>
           </view>
-          <view class="time">Created: {{item.created_display}}</view>
+          <view class="time">创建时间：{{item.created_display}}</view>
           <view class="actions">
-            <button class="btn ghost" size="mini" data-id="{{item._id}}" bindtap="openEdit">Edit</button>
+            <button class="btn ghost" size="mini" data-id="{{item._id}}" bindtap="openEdit">编辑</button>
             <button class="btn" size="mini" data-id="{{item._id}}" bindtap="togglePublished">
-              {{item.published ? 'Unpublish' : 'Publish'}}
+              {{item.published ? '下架' : '上架'}}
             </button>
           </view>
         </view>
@@ -124,9 +124,9 @@
   </view>
 
   <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadMore">
-    Load more
+    加载更多
   </view>
   <view wx:if="{{!hasMore && list.length}}" class="load-more done">
-    No more products
+    已显示全部商品
   </view>
 </view>

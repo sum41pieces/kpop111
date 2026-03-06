@@ -4,7 +4,7 @@ const { ensureAdmin } = require('../../utils/admin');
 const { parseImage, DEFAULT_IMAGE } = require('../../utils/image');
 
 const DEFAULT_CATEGORIES = [
-  { label: 'All', value: '' },
+  { label: '全部', value: '' },
 ];
 
 Page({
@@ -138,7 +138,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const products = res.products || [];
@@ -156,7 +156,7 @@ Page({
       });
     } catch (error) {
       console.error('fetchList error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -230,7 +230,7 @@ Page({
       if (item.category) values.add(item.category);
     });
 
-    const categories = [{ label: 'All', value: '' }].concat(
+    const categories = [{ label: '全部', value: '' }].concat(
       Array.from(values).sort().map((value) => ({
         label: value,
         value,
@@ -276,7 +276,7 @@ Page({
     const newPublished = !product.published;
 
     try {
-      wx.showLoading({ title: 'Updating', mask: true });
+      wx.showLoading({ title: '更新中', mask: true });
       const res = await callFunction('admin_updateProduct', {
         productId: id,
         productData: {
@@ -286,11 +286,11 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || 'Update failed');
+        throw new Error(res.message || '更新失败');
       }
 
       wx.showToast({
-        title: newPublished ? 'Published' : 'Unpublished',
+        title: newPublished ? '已上架' : '已下架',
         icon: 'success',
       });
 
@@ -304,7 +304,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('togglePublished error', error);
-      wx.showToast({ title: error.message || 'Update failed', icon: 'none' });
+      wx.showToast({ title: error.message || '更新失败', icon: 'none' });
     }
   },
 
@@ -343,14 +343,14 @@ Page({
   async batchUpdatePublished(e) {
     const selectedIds = this.data.selectedIds;
     if (!selectedIds.length) {
-      wx.showToast({ title: 'Select products first', icon: 'none' });
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
       return;
     }
 
     const published = e.currentTarget.dataset.published === 'true' || e.currentTarget.dataset.published === true;
 
     try {
-      wx.showLoading({ title: 'Batch updating', mask: true });
+      wx.showLoading({ title: '批量更新中', mask: true });
       const res = await callFunction('admin_batchUpdateProducts', {
         productIds: selectedIds,
         updates: { published },
@@ -358,11 +358,11 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || 'Batch update failed');
+        throw new Error(res.message || '批量更新失败');
       }
 
       wx.showToast({
-        title: `Updated ${res.updated || selectedIds.length} products`,
+        title: `已更新 ${res.updated || selectedIds.length} 个商品`,
         icon: 'success',
       });
 
@@ -371,32 +371,32 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('batchUpdatePublished error', error);
-      wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
+      wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
     }
   },
 
   async batchUpdatePrice() {
     const selectedIds = this.data.selectedIds;
     if (!selectedIds.length) {
-      wx.showToast({ title: 'Select products first', icon: 'none' });
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: 'Batch update price',
+      title: '批量修改价格',
       editable: true,
-      placeholderText: 'Enter new price in yuan',
+      placeholderText: '请输入新的价格（元）',
       success: async (modalRes) => {
         if (!modalRes.confirm || !modalRes.content) return;
 
         const price = Number(modalRes.content);
         if (Number.isNaN(price) || price < 0) {
-          wx.showToast({ title: 'Price must be non-negative', icon: 'none' });
+          wx.showToast({ title: '价格不能小于 0', icon: 'none' });
           return;
         }
 
         try {
-          wx.showLoading({ title: 'Batch updating', mask: true });
+          wx.showLoading({ title: '批量更新中', mask: true });
           const res = await callFunction('admin_batchUpdateProducts', {
             productIds: selectedIds,
             updates: { price: Math.round(price * 100) },
@@ -404,11 +404,11 @@ Page({
           wx.hideLoading();
 
           if (!res.success) {
-            throw new Error(res.message || 'Batch update failed');
+            throw new Error(res.message || '批量更新失败');
           }
 
           wx.showToast({
-            title: `Updated ${res.updated || selectedIds.length} products`,
+            title: `已更新 ${res.updated || selectedIds.length} 个商品`,
             icon: 'success',
           });
 
@@ -417,7 +417,7 @@ Page({
         } catch (error) {
           wx.hideLoading();
           console.error('batchUpdatePrice error', error);
-          wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
+          wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
         }
       },
     });
@@ -426,25 +426,25 @@ Page({
   async batchUpdateStock() {
     const selectedIds = this.data.selectedIds;
     if (!selectedIds.length) {
-      wx.showToast({ title: 'Select products first', icon: 'none' });
+      wx.showToast({ title: '请先选择商品', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: 'Batch update stock',
+      title: '批量修改库存',
       editable: true,
-      placeholderText: 'Enter new stock quantity',
+      placeholderText: '请输入新的库存数量',
       success: async (modalRes) => {
         if (!modalRes.confirm || !modalRes.content) return;
 
         const stock = Number(modalRes.content);
         if (Number.isNaN(stock) || stock < 0) {
-          wx.showToast({ title: 'Stock must be non-negative', icon: 'none' });
+          wx.showToast({ title: '库存不能小于 0', icon: 'none' });
           return;
         }
 
         try {
-          wx.showLoading({ title: 'Batch updating', mask: true });
+          wx.showLoading({ title: '批量更新中', mask: true });
           const res = await callFunction('admin_batchUpdateProducts', {
             productIds: selectedIds,
             updates: { stock },
@@ -452,11 +452,11 @@ Page({
           wx.hideLoading();
 
           if (!res.success) {
-            throw new Error(res.message || 'Batch update failed');
+            throw new Error(res.message || '批量更新失败');
           }
 
           wx.showToast({
-            title: `Updated ${res.updated || selectedIds.length} products`,
+            title: `已更新 ${res.updated || selectedIds.length} 个商品`,
             icon: 'success',
           });
 
@@ -465,7 +465,7 @@ Page({
         } catch (error) {
           wx.hideLoading();
           console.error('batchUpdateStock error', error);
-          wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
+          wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
         }
       },
     });

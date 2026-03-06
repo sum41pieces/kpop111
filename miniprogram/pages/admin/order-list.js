@@ -3,20 +3,20 @@ const { formatDate } = require('../../utils/common');
 const { ensureAdmin } = require('../../utils/admin');
 
 const STATUS_TABS = [
-  { label: 'All', value: 'all' },
-  { label: 'Pending', value: 'pending' },
-  { label: 'Paid', value: 'paid' },
-  { label: 'Shipped', value: 'shipped' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Canceled', value: 'canceled' },
+  { label: '全部', value: 'all' },
+  { label: '待付款', value: 'pending' },
+  { label: '已付款', value: 'paid' },
+  { label: '已发货', value: 'shipped' },
+  { label: '已完成', value: 'completed' },
+  { label: '已取消', value: 'canceled' },
 ];
 
 const STATUS_MAP = {
-  pending: 'Pending',
-  paid: 'Paid',
-  shipped: 'Shipped',
-  completed: 'Completed',
-  canceled: 'Canceled',
+  pending: '待付款',
+  paid: '已付款',
+  shipped: '已发货',
+  completed: '已完成',
+  canceled: '已取消',
 };
 
 Page({
@@ -83,7 +83,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const list = (res.data || []).map((item) => ({
@@ -104,7 +104,7 @@ Page({
       });
     } catch (error) {
       console.error('fetchOrders error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -130,13 +130,13 @@ Page({
     if (!id || !status) return;
 
     wx.showModal({
-      title: 'Confirm update',
-      content: `Update order status to ${STATUS_MAP[status] || status}?`,
+      title: '确认更新',
+      content: `确定将订单状态更新为“${STATUS_MAP[status] || status}”吗？`,
       success: async (modalRes) => {
         if (!modalRes.confirm) return;
 
         try {
-          wx.showLoading({ title: 'Updating', mask: true });
+          wx.showLoading({ title: '更新中', mask: true });
           const res = await callFunction('admin_updateOrderStatus', {
             orderId: id,
             status,
@@ -144,15 +144,15 @@ Page({
           wx.hideLoading();
 
           if (!res.success) {
-            throw new Error(res.message || 'Update failed');
+            throw new Error(res.message || '更新失败');
           }
 
-          wx.showToast({ title: 'Updated', icon: 'success' });
+          wx.showToast({ title: '更新成功', icon: 'success' });
           this.fetchOrders(true);
         } catch (error) {
           wx.hideLoading();
           console.error('updateStatus error', error);
-          wx.showToast({ title: error.message || 'Update failed', icon: 'none' });
+          wx.showToast({ title: error.message || '更新失败', icon: 'none' });
         }
       },
     });
