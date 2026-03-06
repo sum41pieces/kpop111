@@ -1,6 +1,3 @@
-// pages/admin/order-list-new.js
-// 鐠併垹宕熼崚妤勩€冩い纰夌礄Sprint 2 閺傛壆澧楅張顒婄礆
-
 const { callFunction } = require('../../utils/request');
 const { ensureAdmin } = require('../../utils/admin');
 
@@ -21,7 +18,7 @@ Page({
     pageSize: 20,
     total: 0,
     hasMore: true,
-    filterStatus: '', // 缁涙盯鈧濮搁幀?
+    filterStatus: '',
     statusOptions: STATUS_OPTIONS,
   },
 
@@ -45,20 +42,19 @@ Page({
     this.loadOrders(false);
   },
 
-  /**
-   * 閸旂姾娴囩拋銏犲礋閸掓銆?
-   */
   async loadOrders(refresh = false) {
-    if (refresh) {
+    const isRefresh = typeof refresh === 'boolean' ? refresh : false;
+
+    if (isRefresh) {
       this.setData({ page: 1, hasMore: true });
     }
 
-    if (!this.data.hasMore && !refresh) {
+    if (!this.data.hasMore && !isRefresh) {
       return;
     }
 
     try {
-      if (refresh) {
+      if (isRefresh) {
         this.setData({ loading: true });
       }
 
@@ -69,53 +65,49 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || '閸旂姾娴囨径杈Е');
+        throw new Error(res.message || 'Load failed');
       }
 
       const orders = res.orders || [];
       const total = res.total || 0;
-      const list = refresh ? orders : this.data.orders.concat(orders);
+      const list = isRefresh ? orders : this.data.orders.concat(orders);
       const hasMore = list.length < total;
 
       this.setData({
         orders: list,
-        total: total,
-        hasMore: hasMore,
-        page: refresh ? 2 : this.data.page + 1,
+        total,
+        hasMore,
+        page: isRefresh ? 2 : this.data.page + 1,
         loading: false,
       });
     } catch (error) {
       console.error('loadOrders error', error);
-      wx.showToast({ title: error.message || '閸旂姾娴囨径杈Е', icon: 'none' });
+      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
     }
   },
 
-  /**
-   * 缁涙盯鈧濮搁幀?
-   */
+  loadMore() {
+    this.loadOrders(false);
+  },
+
   onStatusFilterChange(e) {
     const status = e.currentTarget.dataset.status;
     this.setData({ filterStatus: status });
     this.loadOrders(true);
   },
 
-  /**
-   * 閺屻儳婀呯拋銏犲礋鐠囷附鍎?
-   */
   viewOrderDetail(e) {
     const orderId = e.currentTarget.dataset.id;
     if (!orderId) return;
+
     wx.navigateTo({
       url: `/pages/admin/order-detail-new?orderId=${orderId}`,
     });
   },
 
-  /**
-   * 閼惧嘲褰囬悩鑸碘偓浣圭垼缁?
-   */
   getStatusLabel(status) {
     const map = {
       pending: 'Pending',
@@ -127,22 +119,13 @@ Page({
     return map[status] || status;
   },
 
-  /**
-   * 閺嶇厧绱￠崠鏍︾幆閺?
-   */
   formatPrice(price) {
-    return (price / 100).toFixed(2);
+    return (Number(price || 0) / 100).toFixed(2);
   },
 
-  /**
-   * 閺嶇厧绱￠崠鏍ㄦ闂?
-   */
   formatTime(timestamp) {
     if (!timestamp) return '-';
     const date = new Date(timestamp);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   },
 });
-
-
-
