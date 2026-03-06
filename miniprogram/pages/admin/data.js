@@ -41,7 +41,7 @@ Page({
         stats: {
           totalProducts: dashboardRes.data?.totalAlbums || productsRes.total || 0,
           totalOrders: dashboardRes.data?.totalOrders || 0,
-          totalRevenue: Number(dashboardRes.data?.totalRevenue || 0).toFixed(2),
+          totalRevenue: (Number(dashboardRes.data?.totalRevenue || 0) / 100).toFixed(2),
           lowStockCount,
         },
       });

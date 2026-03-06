@@ -1,7 +1,7 @@
 const { callFunction } = require('../../utils/request');
 const { getAdminInfo, clearAdminSession } = require('../../utils/auth');
 const { ensureAdmin } = require('../../utils/admin');
-const { formatPrice, formatDate } = require('../../utils/common');
+const { formatDate } = require('../../utils/common');
 
 Page({
   data: {
@@ -62,7 +62,7 @@ Page({
       const stats = {
         totalAlbums: dashboardRes.data?.totalAlbums || 0,
         totalOrders: dashboardRes.data?.totalOrders || 0,
-        totalRevenue: formatPrice(dashboardRes.data?.totalRevenue || 0),
+        totalRevenue: this.formatPrice(dashboardRes.data?.totalRevenue || 0),
         newOrders: dashboardRes.data?.newOrders || 0,
         lowStockCount: dashboardRes.data?.lowStockCount || 0,
         maxProducts: dashboardRes.data?.maxProducts || 9999,
@@ -74,7 +74,7 @@ Page({
         ...order,
         createTimeFormatted: this.formatOrderTime(order.createTime || order.created_at),
         statusLabel: this.getOrderStatusLabel(order.status),
-        totalAmountFormatted: formatPrice(
+        totalAmountFormatted: this.formatPrice(
           order.total_amount
           || order.total
           || ((Number(order.price) || 0) * (Number(order.count) || 0)),
@@ -105,6 +105,10 @@ Page({
   formatOrderTime(value) {
     if (!value) return '-';
     return formatDate(value);
+  },
+
+  formatPrice(value) {
+    return (Number(value || 0) / 100).toFixed(2);
   },
 
   getOrderStatusLabel(status) {
