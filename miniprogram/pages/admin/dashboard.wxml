@@ -1,15 +1,15 @@
 <view class="dashboard-page">
   <view class="hero-card">
     <view class="left">
-      <text class="welcome">欢迎回来，{{adminInfo.username || '管理员'}}</text>
-      <text class="desc">掌控所有韩流唱片的上新、库存与订单</text>
+      <text class="welcome">Welcome back, {{adminInfo.username || 'Admin'}}</text>
+      <text class="desc">Manage products, inventory, banners, media, and orders from one place.</text>
       <view class="tags">
-        <text class="tag">安全模式</text>
+        <text class="tag">Secure mode</text>
         <text class="tag">{{adminInfo.role || 'admin'}}</text>
       </view>
     </view>
     <view class="right">
-      <button class="btn ghost" bindtap="handleLogout">退出登录</button>
+      <button class="btn ghost" bindtap="handleLogout">Log out</button>
     </view>
   </view>
 
@@ -18,74 +18,72 @@
   <block wx:if="{{!loading}}">
     <view class="stats-grid">
       <view class="stat-card primary">
-        <text class="label">专辑总数</text>
+        <text class="label">Products</text>
         <text class="value">{{stats.totalAlbums}}</text>
-        <text class="hint">上限 {{stats.maxProducts}}</text>
+        <text class="hint">Limit {{stats.maxProducts}}</text>
       </view>
       <view class="stat-card">
-        <text class="label">累计订单</text>
+        <text class="label">Orders</text>
         <text class="value">{{stats.totalOrders}}</text>
-        <text class="hint">含待支付订单</text>
+        <text class="hint">All historical orders</text>
       </view>
       <view class="stat-card">
-        <text class="label">累计收入</text>
-        <text class="value">¥{{stats.totalRevenue}}</text>
-        <text class="hint">已付款订单</text>
+        <text class="label">Revenue</text>
+        <text class="value">￥{{stats.totalRevenue}}</text>
+        <text class="hint">Paid orders only</text>
       </view>
       <view class="stat-card">
-        <text class="label">24h新订单</text>
+        <text class="label">New in 24h</text>
         <text class="value">{{stats.newOrders}}</text>
-        <text class="hint">最近24小时</text>
+        <text class="hint">Last 24 hours</text>
       </view>
       <view class="stat-card">
-        <text class="label">低库存预警</text>
+        <text class="label">Low stock</text>
         <text class="value">{{stats.lowStockCount}}</text>
-        <text class="hint">库存 ≤ 5</text>
+        <text class="hint">Stock less than or equal to 5</text>
       </view>
-
     </view>
 
     <view wx:if="{{stats.productsFull || stats.productsNearLimit}}" class="warning-card">
-      <text class="title">商品数量接近上限</text>
-      <text class="desc">当前 {{stats.totalAlbums}} / {{stats.maxProducts}}，请清理下架商品或申请扩容。</text>
+      <text class="title">Product count is near the limit</text>
+      <text class="desc">Current usage: {{stats.totalAlbums}} / {{stats.maxProducts}}</text>
     </view>
 
     <view class="section">
       <view class="section-title">
-        快速入口
-        <text class="subtitle">常用运营操作</text>
+        Quick actions
+        <text class="subtitle">Common admin tasks</text>
       </view>
       <view class="action-grid">
         <view class="action-card" data-url="/pages/admin/product-list" bindtap="navigate">
           <image class="icon" src="/images/icons/goods.png" mode="aspectFit" />
-          <text class="name">商品管理</text>
-          <text class="tip">新增 / 编辑 / 上下架</text>
+          <text class="name">Products</text>
+          <text class="tip">Create, edit, publish</text>
         </view>
         <view class="action-card" data-url="/pages/admin/banner-list" bindtap="navigate">
           <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
-          <text class="name">Banner管理</text>
-          <text class="tip">轮播图设置</text>
+          <text class="name">Banners</text>
+          <text class="tip">Homepage banners</text>
         </view>
         <view class="action-card" data-url="/pages/admin/image-manager" bindtap="navigate">
           <image class="icon" src="/images/icons/home.png" mode="aspectFit" />
-          <text class="name">图片库</text>
-          <text class="tip">媒体库管理</text>
+          <text class="name">Media</text>
+          <text class="tip">Manage image library</text>
         </view>
         <view class="action-card" data-url="/pages/admin/order-list" bindtap="navigate">
           <image class="icon" src="/images/icons/business.png" mode="aspectFit" />
-          <text class="name">订单中心</text>
-          <text class="tip">审核与发货</text>
+          <text class="name">Orders</text>
+          <text class="tip">Review and fulfill</text>
         </view>
       </view>
     </view>
 
-    <!-- 最近订单 -->
     <view class="section">
       <view class="section-title">
-        最近订单（{{recentOrders.length}}）
-        <navigator url="/pages/admin/order-list" class="view-more-link">查看全部 →</navigator>
+        Recent orders ({{recentOrders.length}})
+        <navigator url="/pages/admin/order-list" class="view-more-link">View all</navigator>
       </view>
-      <view wx:if="{{recentOrders.length === 0}}" class="empty">暂无订单</view>
+      <view wx:if="{{recentOrders.length === 0}}" class="empty">No orders yet</view>
       <view wx:if="{{recentOrders.length > 0}}" class="order-list">
         <view
           wx:for="{{recentOrders}}"
@@ -95,24 +93,23 @@
           bindtap="viewOrderDetail"
         >
           <view class="order-info">
-            <text class="order-id">订单: {{item._id}}</text>
+            <text class="order-id">Order: {{item._id}}</text>
             <text class="order-status {{item.status}}">{{item.statusLabel}}</text>
           </view>
           <view class="order-meta">
-            <text class="order-amount">¥{{item.total_amount || 0}}</text>
+            <text class="order-amount">￥{{item.total_amount || 0}}</text>
             <text class="order-time">{{item.createTimeFormatted}}</text>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 最近商品 -->
     <view class="section">
       <view class="section-title">
-        最近新增商品（{{recentProducts.length}}）
-        <navigator url="/pages/admin/product-list" class="view-more-link">查看全部 →</navigator>
+        Recent products ({{recentProducts.length}})
+        <navigator url="/pages/admin/product-list" class="view-more-link">View all</navigator>
       </view>
-      <view wx:if="{{recentProducts.length === 0}}" class="empty">暂无商品</view>
+      <view wx:if="{{recentProducts.length === 0}}" class="empty">No products yet</view>
       <view wx:if="{{recentProducts.length > 0}}" class="product-list">
         <view
           wx:for="{{recentProducts}}"
@@ -127,23 +124,22 @@
       </view>
     </view>
 
-    <!-- 媒体库统计 -->
     <view class="section">
       <view class="section-title">
-        媒体库统计
-        <navigator url="/pages/admin/image-manager" class="view-more-link">管理 →</navigator>
+        Media library
+        <navigator url="/pages/admin/image-manager" class="view-more-link">Manage</navigator>
       </view>
       <view class="media-stats">
         <view class="stat-item">
-          <text class="label">总图片数</text>
+          <text class="label">Total</text>
           <text class="value">{{mediaStats.total}}</text>
         </view>
         <view class="stat-item">
-          <text class="label">未使用</text>
+          <text class="label">Unused</text>
           <text class="value warn">{{mediaStats.unused}}</text>
         </view>
         <view class="stat-item">
-          <text class="label">孤儿图片</text>
+          <text class="label">Orphans</text>
           <text class="value error">{{mediaStats.orphan}}</text>
         </view>
       </view>
@@ -151,25 +147,24 @@
 
     <view class="section">
       <view class="section-title">
-        系统健康
-        <text class="subtitle">可用性自检</text>
+        System health
+        <text class="subtitle">Quick visibility</text>
       </view>
       <view class="health-card">
         <view class="row">
-          <text>云函数联通</text>
-          <text class="status">正常</text>
+          <text>Cloud functions</text>
+          <text class="status">OK</text>
         </view>
         <view class="row">
-          <text>数据库连接</text>
-          <text class="status">正常</text>
+          <text>Database</text>
+          <text class="status">OK</text>
         </view>
         <view class="row">
-          <text>支付接口</text>
-          <text class="status warn">沙箱</text>
+          <text>Payment interface</text>
+          <text class="status warn">Sandbox</text>
         </view>
-        <button class="btn ghost small" bindtap="openChecklist">查看发布清单</button>
+        <button class="btn ghost small" bindtap="openChecklist">Open release checklist</button>
       </view>
     </view>
   </block>
 </view>
-

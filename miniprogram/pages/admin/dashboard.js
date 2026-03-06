@@ -1,7 +1,7 @@
 const { callFunction } = require('../../utils/request');
 const { getAdminInfo, clearAdminSession } = require('../../utils/auth');
 const { ensureAdmin } = require('../../utils/admin');
-const { formatPrice } = require('../../utils/common');
+const { formatPrice, formatDate } = require('../../utils/common');
 
 Page({
   data: {
@@ -10,6 +10,8 @@ Page({
       totalAlbums: 0,
       totalOrders: 0,
       totalRevenue: '0.00',
+      newOrders: 0,
+      lowStockCount: 0,
       maxProducts: 9999,
       productsNearLimit: false,
       productsFull: false,
@@ -35,6 +37,7 @@ Page({
   async onShow() {
     const auth = await ensureAdmin({ force: false, showToast: false });
     if (!auth) return;
+
     this.setData({
       adminInfo: getAdminInfo() || auth.admin || {},
     });
@@ -48,8 +51,8 @@ Page({
   async fetchDashboard() {
     try {
       this.setData({ loading: true });
-      
-      // 楠炴儼顢戦崝鐘烘祰閹碘偓閺堝鏆熼幑?      const [dashboardRes, ordersRes, productsRes, mediaRes] = await Promise.all([
+
+      const [dashboardRes, ordersRes, productsRes, mediaRes] = await Promise.all([
         callFunction('fetchAdminDashboard', {}, { loading: false }),
         callFunction('admin_listOrders', { page: 1, pageSize: 5 }, { loading: false }),
         callFunction('admin_listProducts', { page: 1, pageSize: 5 }, { loading: false }),
@@ -67,44 +70,36 @@ Page({
         productsFull: !!dashboardRes.data?.productsFull,
       };
 
-      const recentOrders = (ordersRes.orders || []).slice(0, 5).map(order => ({
+      const recentOrders = (ordersRes.orders || []).slice(0, 5).map((order) => ({
         ...order,
-        createTimeFormatted: this.formatTime(order.createTime),
+        createTimeFormatted: this.formatOrderTime(order.createTime || order.created_at),
         statusLabel: this.getOrderStatusLabel(order.status),
       }));
 
-      const recentProducts = (productsRes.products || []).slice(0, 5).map(product => ({
+      const recentProducts = (productsRes.products || []).slice(0, 5).map((product) => ({
         ...product,
-        createdAtFormatted: this.formatTime(product.created_at),
+        createdAtFormatted: formatDate(product.created_at || product.updated_at),
       }));
-
-      const mediaStats = mediaRes.stats || { total: 0, unused: 0, orphan: 0 };
 
       this.setData({
         stats,
         recentOrders,
         recentProducts,
-        mediaStats,
+        mediaStats: mediaRes.stats || { total: 0, unused: 0, orphan: 0 },
         loading: false,
       });
     } catch (error) {
       console.error('fetchDashboard error', error);
-      wx.showToast({ title: '閸掗攱鏌婃径杈Е', icon: 'none' });
+      wx.showToast({ title: 'Load dashboard failed', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
     }
   },
 
-  formatTime(timestamp) {
-    if (!timestamp) return '-';
-    const date = new Date(timestamp);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
+  formatOrderTime(value) {
+    if (!value) return '-';
+    return formatDate(value);
   },
 
   getOrderStatusLabel(status) {
@@ -115,13 +110,13 @@ Page({
       completed: 'Completed',
       canceled: 'Canceled',
     };
-    return map[status] || status;
+    return map[status] || status || '-';
   },
 
   navigate(e) {
     const { url } = e.currentTarget.dataset;
     if (!url) {
-      wx.showToast({ title: '妞ょ敻娼板鈧崣鎴滆厬', icon: 'none' });
+      wx.showToast({ title: 'Invalid target page', icon: 'none' });
       return;
     }
     wx.navigateTo({ url });
@@ -129,8 +124,8 @@ Page({
 
   openChecklist() {
     wx.showModal({
-      title: '閸欐垵绔峰〒鍛礋',
-      content: 'Open docs/day15_release_checklist.md to review the release checklist.',
+      title: 'Release checklist',
+      content: 'Open docs/day15_release_checklist.md to review the checklist.',
       showCancel: false,
     });
   },
@@ -138,7 +133,7 @@ Page({
   handleLogout() {
     wx.showModal({
       title: 'Exit admin',
-      content: 'Clear local admin state and go back home?',
+      content: 'Clear local admin state and return to the home page?',
       success: (res) => {
         if (res.confirm) {
           clearAdminSession();
@@ -152,19 +147,19 @@ Page({
 
   viewOrderDetail(e) {
     const orderId = e.currentTarget.dataset.id;
-    if (orderId) {
-      wx.navigateTo({
-        url: `/pages/admin/order-detail-new?orderId=${orderId}`,
-      });
-    }
+    if (!orderId) return;
+
+    wx.navigateTo({
+      url: `/pages/admin/order-detail-new?orderId=${orderId}`,
+    });
   },
 
   viewProductDetail(e) {
     const productId = e.currentTarget.dataset.id;
-    if (productId) {
-      wx.navigateTo({
-        url: `/pages/admin/product-edit?productId=${productId}&mode=edit`,
-      });
-    }
+    if (!productId) return;
+
+    wx.navigateTo({
+      url: `/pages/admin/product-edit?productId=${productId}&mode=edit`,
+    });
   },
 });
