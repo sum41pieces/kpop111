@@ -3,25 +3,25 @@ const { checkIsAdmin, refreshAdminStatus } = require('../utils/admin');
 const TABS = [
   {
     pagePath: '/pages/home/home',
-    text: 'Home',
+    text: '首页',
     iconPath: '/images/icons/home.png',
     selectedIconPath: '/images/icons/home-active.png',
   },
   {
     pagePath: '/pages/list/index',
-    text: 'Shop',
+    text: '商城',
     iconPath: '/images/icons/goods.png',
     selectedIconPath: '/images/icons/goods-active.png',
   },
   {
     pagePath: '/pages/cart/index',
-    text: 'Cart',
+    text: '购物车',
     iconPath: '/images/icons/business.png',
     selectedIconPath: '/images/icons/business-active.png',
   },
   {
     pagePath: '/pages/orders/index',
-    text: 'Mine',
+    text: '我的',
     iconPath: '/images/icons/usercenter.png',
     selectedIconPath: '/images/icons/usercenter-active.png',
   },
@@ -44,6 +44,12 @@ Component({
     list: TABS,
   },
 
+  pageLifetimes: {
+    show() {
+      this.updateTabList();
+    },
+  },
+
   attached() {
     this.updateTabList();
     refreshAdminStatus({ force: true })
@@ -59,7 +65,9 @@ Component({
 
   methods: {
     updateTabList() {
-      this.setData({ list: TABS });
+      const isAdmin = checkIsAdmin();
+      const list = TABS.filter((item) => !item.adminOnly || isAdmin);
+      this.setData({ list });
       this.updateSelected();
     },
 

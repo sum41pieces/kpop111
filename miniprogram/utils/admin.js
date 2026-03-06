@@ -71,7 +71,7 @@ async function ensureAdmin(options = {}) {
 
   if (showToast) {
     wx.showToast({
-      title: 'No admin permission',
+      title: '当前账号没有后台权限',
       icon: 'none',
       duration: 1800,
     });
