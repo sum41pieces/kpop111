@@ -1,29 +1,29 @@
 <view class="page">
   <view class="hero">
-    <text class="title">运营数据概览</text>
-    <text class="subtitle">快速查看后台核心指标</text>
+    <text class="title">Operations overview</text>
+    <text class="subtitle">Quick summary of core admin metrics</text>
   </view>
 
   <view class="grid">
     <view class="card">
-      <text class="label">商品总数</text>
+      <text class="label">Products</text>
       <text class="value">{{stats.totalProducts}}</text>
     </view>
     <view class="card">
-      <text class="label">订单总数</text>
+      <text class="label">Orders</text>
       <text class="value">{{stats.totalOrders}}</text>
     </view>
     <view class="card">
-      <text class="label">累计收入</text>
-      <text class="value">¥{{stats.totalRevenue}}</text>
+      <text class="label">Revenue</text>
+      <text class="value">RM {{stats.totalRevenue}}</text>
     </view>
     <view class="card">
-      <text class="label">低库存商品</text>
+      <text class="label">Low stock</text>
       <text class="value">{{stats.lowStockCount}}</text>
     </view>
   </view>
 
   <view wx:if="{{loading}}" class="loading">
-    加载中...
+    Loading...
   </view>
 </view>

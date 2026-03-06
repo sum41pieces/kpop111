@@ -74,6 +74,11 @@ Page({
         ...order,
         createTimeFormatted: this.formatOrderTime(order.createTime || order.created_at),
         statusLabel: this.getOrderStatusLabel(order.status),
+        totalAmountFormatted: formatPrice(
+          order.total_amount
+          || order.total
+          || ((Number(order.price) || 0) * (Number(order.count) || 0)),
+        ),
       }));
 
       const recentProducts = (productsRes.products || []).slice(0, 5).map((product) => ({

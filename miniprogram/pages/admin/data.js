@@ -49,7 +49,7 @@ Page({
       console.error('admin data loadData error', error);
       this.setData({ loading: false });
       wx.showToast({
-        title: '加载失败',
+        title: 'Load failed',
         icon: 'none',
       });
     } finally {

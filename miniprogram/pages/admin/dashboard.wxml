@@ -29,7 +29,7 @@
       </view>
       <view class="stat-card">
         <text class="label">Revenue</text>
-        <text class="value">￥{{stats.totalRevenue}}</text>
+        <text class="value">RM {{stats.totalRevenue}}</text>
         <text class="hint">Paid orders only</text>
       </view>
       <view class="stat-card">
@@ -70,7 +70,7 @@
           <text class="name">Media</text>
           <text class="tip">Manage image library</text>
         </view>
-        <view class="action-card" data-url="/pages/admin/order-list" bindtap="navigate">
+        <view class="action-card" data-url="/pages/admin/order-list-new" bindtap="navigate">
           <image class="icon" src="/images/icons/business.png" mode="aspectFit" />
           <text class="name">Orders</text>
           <text class="tip">Review and fulfill</text>
@@ -81,7 +81,7 @@
     <view class="section">
       <view class="section-title">
         Recent orders ({{recentOrders.length}})
-        <navigator url="/pages/admin/order-list" class="view-more-link">View all</navigator>
+        <navigator url="/pages/admin/order-list-new" class="view-more-link">View all</navigator>
       </view>
       <view wx:if="{{recentOrders.length === 0}}" class="empty">No orders yet</view>
       <view wx:if="{{recentOrders.length > 0}}" class="order-list">
@@ -97,7 +97,7 @@
             <text class="order-status {{item.status}}">{{item.statusLabel}}</text>
           </view>
           <view class="order-meta">
-            <text class="order-amount">￥{{item.total_amount || 0}}</text>
+            <text class="order-amount">RM {{item.totalAmountFormatted}}</text>
             <text class="order-time">{{item.createTimeFormatted}}</text>
           </view>
         </view>
