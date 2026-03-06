@@ -1,13 +1,13 @@
 const { callFunction } = require('../../utils/request');
-const { checkIsAdmin } = require('../../utils/admin');
+const { ensureAdmin } = require('../../utils/admin');
 
 const CATEGORY_OPTIONS = [
-  { label: 'K-Pop 专辑', value: 'K-Pop 专辑' },
-  { label: '周边', value: '周边' },
-  { label: '应援棒', value: '应援棒' },
-  { label: '官方写真', value: '官方写真' },
-  { label: '限量版', value: '限量版' },
-  { label: '预售', value: '预售' },
+  { label: 'K-Pop Album', value: 'K-Pop Album' },
+  { label: 'Merch', value: 'Merch' },
+  { label: 'Lightstick', value: 'Lightstick' },
+  { label: 'Photo Book', value: 'Photo Book' },
+  { label: 'Limited', value: 'Limited' },
+  { label: 'Pre-Order', value: 'Pre-Order' },
 ];
 
 Page({
@@ -20,7 +20,7 @@ Page({
       description: '',
       categories: [],
       tags: [],
-      price: '',  // 单位：元（前端显示）
+      price: '',  // 闂備礁鎲￠〃鍡椕洪幋鐘电闁告稑鐡ㄩ弲顒佹叏濮楀棗澧悽顖涱殜閺屻劌鈽夊Ο鐓庮暫婵犫拃鍛ョ紒顔规櫊椤㈡稑鈽夊▎灞剧亙缂傚倷璁查崑鎾绘煟濮橆剦鍤熺紒鈧?
       cost: '',
       stock: '',
       is_presale: false,
@@ -31,45 +31,36 @@ Page({
     },
     categoryOptions: CATEGORY_OPTIONS,
     selectedCategories: [],
-    categoryIndex: 0, // picker的value
-    categoryLabel: '请选择分类', // picker显示的文本
+    categoryIndex: 0, // picker闂備焦鐪归崝灞炬櫠濮掓悋ue
+    categoryLabel: '璇烽€夋嫨鍒嗙被',
     saving: false,
-    coverImages: [],
     detailImages: [],
     originalImages: [],
   },
 
-  onLoad(options = {}) {
-    if (!checkIsAdmin()) {
-      wx.showToast({
-        title: '无权限访问',
-        icon: 'none',
-      });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-      return;
-    }
+  async onLoad(options = {}) {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     const { productId, mode = 'create' } = options;
     this.setData({
       mode,
       productId: productId || '',
     });
     if (productId) {
-      wx.setNavigationBarTitle({ title: '编辑商品' });
+      wx.setNavigationBarTitle({ title: 'Edit product' });
       this.fetchDetail(productId);
     } else {
-      wx.setNavigationBarTitle({ title: '新建商品' });
+      wx.setNavigationBarTitle({ title: 'Create product' });
     }
   },
 
   async fetchDetail(productId) {
     try {
-      wx.showLoading({ title: '加载中', mask: true });
+      wx.showLoading({ title: 'Loading', mask: true });
       const res = await callFunction('public_getProduct', { productId });
       wx.hideLoading();
       if (!res.success || !res.product) {
-        wx.showToast({ title: '获取失败', icon: 'none' });
+        wx.showToast({ title: 'Load failed', icon: 'none' });
         return;
       }
       const product = res.product;
@@ -81,8 +72,7 @@ Page({
         description: product.description || '',
         categories: product.categories || [],
         tags: product.tags || [],
-        price: product.price ? String(product.price / 100) : '', // 分转元
-        cost: product.cost ? String(product.cost / 100) : '',
+        price: product.price ? String(product.price / 100) : '', // 闂備礁鎲＄敮鎺懳涘鍏犲綊宕卞☉妯碱槯?        cost: product.cost ? String(product.cost / 100) : '',
         stock: String(product.stock || ''),
         is_presale: product.is_presale || false,
         presale_date: product.presale_date || '',
@@ -90,13 +80,12 @@ Page({
         images: normalizedImages,
         sku: Array.isArray(product.sku) ? product.sku : [],
       };
-      // 计算分类索引和标签
-      const categoryIndex = form.categories.length > 0
+      // 闂佽崵濮崇欢銈囨閺囥垺鍋╁┑鐘宠壘缁€鍡涙煕閳╁啰鎳嗘い顐缁辨帗绗熼崹顔句患缂備焦澧庨弲鐘茬暦椤忓棔娌柛鎾楀啰浼囩紓?      const categoryIndex = form.categories.length > 0
         ? CATEGORY_OPTIONS.findIndex(opt => opt.value === form.categories[0])
         : 0;
       const categoryLabel = form.categories.length > 0 && categoryIndex >= 0
         ? CATEGORY_OPTIONS[categoryIndex].label
-        : '请选择分类';
+        : '璇烽€夋嫨鍒嗙被';
 
       this.setData({
         form,
@@ -110,7 +99,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('fetchDetail error', error);
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      wx.showToast({ title: 'Load failed', icon: 'none' });
     }
   },
 
@@ -124,7 +113,7 @@ Page({
   },
 
   onCategoryChange(e) {
-    // 多选分类（简化版，先支持单选）
+    // 濠电姰鍨奸崺鏍х暆閹间礁鐒垫い鎺嗗亾妞わ富鍨跺畷瑙勬償閿濆洤鏆楁繛鏉戝悑閻熝呯矆閸曨厾纾奸柣姗嗗亜娴滈箖姊洪崨濠勫闁绘绮嶉弲璺何旈崨顔芥珫闁诲繒鍋犲Λ鍕暜閵夆晜鐓涢柍褜鍓熼、娑樷槈濡吋啸闂備礁鎲￠〃鍡椕洪悢鐓庣劦妞ゆ巻鍋撴い褉鍋撶紓?
     const index = Number(e.detail.value || 0);
     const category = this.data.categoryOptions[index].value;
     const categoryLabel = this.data.categoryOptions[index].label;
@@ -197,19 +186,19 @@ Page({
     const { title, price, stock } = this.data.form;
     const hasCover = (this.data.coverImages || []).length === 1;
     if (!title || !title.trim()) {
-      wx.showToast({ title: '请输入商品标题', icon: 'none' });
+      wx.showToast({ title: 'Enter product title', icon: 'none' });
       return false;
     }
     if (price === '' || Number(price) < 0) {
-      wx.showToast({ title: '请填写正确价格', icon: 'none' });
+      wx.showToast({ title: 'Enter valid price', icon: 'none' });
       return false;
     }
     if (stock === '' || Number(stock) < 0) {
-      wx.showToast({ title: '请填写正确库存', icon: 'none' });
+      wx.showToast({ title: 'Enter valid stock', icon: 'none' });
       return false;
     }
     if (!hasCover) {
-      wx.showToast({ title: '请上传封面图', icon: 'none' });
+      wx.showToast({ title: 'Upload one cover image', icon: 'none' });
       return false;
     }
     return true;
@@ -222,16 +211,14 @@ Page({
     try {
       this.setData({ saving: true });
 
-      // 构建商品数据（符合新Schema）
-      const imagesCombined = this.mergeImages();
+      // 闂備礁鎼鍛偓姘煎墰缁辨捇骞樼拠鑼焾闂佺硶鍓濋〃鍡涘箚閸岀偞鐓涘ù锝呮惈椤ｈ偐鈧鎸风欢姘跺极瀹ュ閱囬柕蹇婃櫅閸撱劑姊洪崨濠呭闁绘锕缁樼附椤★箟ema闂?      const imagesCombined = this.mergeImages();
       const productData = {
         title: this.data.form.title.trim(),
         subtitle: this.data.form.subtitle || '',
         description: this.data.form.description || '',
         categories: this.data.form.categories || [],
         tags: this.data.form.tags || [],
-        price: Math.round(Number(this.data.form.price) * 100), // 元转分
-        cost: this.data.form.cost ? Math.round(Number(this.data.form.cost) * 100) : 0,
+        price: Math.round(Number(this.data.form.price) * 100), // 闂備胶顭堢换鎰板疮閸愯褰掑幢濞戞顦?        cost: this.data.form.cost ? Math.round(Number(this.data.form.cost) * 100) : 0,
         stock: Number(this.data.form.stock) || 0,
         is_presale: this.data.form.is_presale || false,
         presale_date: this.data.form.presale_date || null,
@@ -242,36 +229,36 @@ Page({
 
       let res;
       if (this.data.productId) {
-        // 更新商品
+        // 闂備礁鎼ú銈夋偤閵娾晛钃熷┑鐘叉搐閻ゎ噣鏌涢埄鍐炬畷闁?
         res = await callFunction('admin_updateProduct', {
           productId: this.data.productId,
           productData: productData,
-        }, { loading: true, loadingText: '保存中' });
+        }, { loading: true, loadingText: 'Saving' });
       } else {
-        // 创建商品
+        // 闂備礁鎲＄敮妤冪矙閹寸姷纾介柟鎹愵嚙閻ゎ噣鏌涢埄鍐炬畷闁?
         res = await callFunction('admin_createProduct', {
           productData: productData,
-        }, { loading: true, loadingText: '保存中' });
+        }, { loading: true, loadingText: 'Saving' });
       }
 
       if (!res.success) {
-        throw new Error(res.message || '保存失败');
+        throw new Error(res.message || 'Save failed');
       }
 
-      // 新建成功后补充 markUsed
+      // 闂備礁鎼崐鐟邦熆濡偐纾介柟鎹愵嚙缁狅綁鏌熼柇锕€澧い顐ゅ█閺屾稑顫濋浣告敪闁芥鍠栭弻?markUsed
       if (!this.data.productId && res.id) {
         await this.markAllUsed(res.id, imagesCombined);
       } else if (this.data.productId) {
         await this.markNewUsed(this.data.productId, imagesCombined, this.data.originalImages || []);
       }
 
-      wx.showToast({ title: '保存成功', icon: 'success' });
+      wx.showToast({ title: 'Saved', icon: 'success' });
       setTimeout(() => {
         wx.navigateBack();
       }, 400);
     } catch (error) {
       console.error('submit error', error);
-      wx.showToast({ title: error.message || '保存失败', icon: 'none' });
+      wx.showToast({ title: error.message || 'Save failed', icon: 'none' });
     } finally {
       this.setData({ saving: false });
     }
@@ -357,5 +344,4 @@ Page({
     wx.navigateBack({ delta: 1 });
   },
 });
-
 

@@ -1,32 +1,16 @@
-// cloudfunctions/admin_createBanner/index.js
-// 管理员创建Banner
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
 });
 
 const db = cloud.database();
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-
-/**
- * 验证管理员权限
- */
-function requireAdmin() {
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  if (!openid || openid !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
-  }
-  return { isAdmin: true, openid };
-}
 
 function normalizeImage(image, nowTs) {
-  if (!image) return { fileID: '', type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  if (!image) {
+    return { fileID: '', type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  }
   if (typeof image === 'string') {
     return { fileID: image, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
   }
@@ -38,108 +22,66 @@ function normalizeImage(image, nowTs) {
   };
 }
 
-/**
- * admin_createBanner
- * 创建Banner
- * 入参：{
- *   image: string,              // 图片URL（云存储fileID）
- *   type: "hot" | "new" | "promotion" | "custom",
- *   target: {
- *     targetType: "product" | "category" | "url" | "none",
- *     value: string
- *   },
- *   order?: number
- * }
- * 返回：{
- *   success: boolean,
- *   id: string,
- *   message: string
- * }
- */
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
   try {
-    requireAdmin();
+    await requireAdmin();
 
-    const { image, type, target, order } = event || {};
+    const { image, type, target, order } = event;
 
     if (!image) {
-      return {
-        success: false,
-        message: 'image 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'image is required.', code: 'INVALID_PARAM' };
     }
 
     if (!type || !['hot', 'new', 'promotion', 'custom'].includes(type)) {
-      return {
-        success: false,
-        message: 'type 必须是 "hot"、"new"、"promotion" 或 "custom" 之一',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'Invalid banner type.', code: 'INVALID_PARAM' };
     }
 
     if (!target || !target.targetType) {
-      return {
-        success: false,
-        message: 'target 和 target.targetType 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'target.targetType is required.', code: 'INVALID_PARAM' };
     }
 
     if (!['product', 'category', 'url', 'none'].includes(target.targetType)) {
-      return {
-        success: false,
-        message: 'target.targetType 必须是 "product"、"category"、"url" 或 "none" 之一',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'Invalid target type.', code: 'INVALID_PARAM' };
     }
 
-    // 目标校验
     if (target.targetType === 'product' && target.value) {
       const productRes = await db.collection('products').doc(target.value).get().catch(() => null);
       if (!productRes || !productRes.data) {
-        return { success: false, message: '商品不存在，无法设置跳转', code: 'INVALID_TARGET' };
-      }
-    }
-    if (target.targetType === 'url' && target.value) {
-      const urlPattern = /^(https?:)\/\//i;
-      if (!urlPattern.test(target.value)) {
-        return { success: false, message: 'URL 格式不正确，应以 http/https 开头', code: 'INVALID_URL' };
+        return { success: false, message: 'Target product not found.', code: 'INVALID_TARGET' };
       }
     }
 
-    // 获取最大order值
-    const maxOrderRes = await db.collection('banners')
-      .orderBy('order', 'desc')
-      .limit(1)
-      .get();
+    if (target.targetType === 'url' && target.value) {
+      const urlPattern = /^(https?:)\/\//i;
+      if (!urlPattern.test(target.value)) {
+        return { success: false, message: 'Invalid URL.', code: 'INVALID_URL' };
+      }
+    }
+
+    const maxOrderRes = await db.collection('banners').orderBy('order', 'desc').limit(1).get();
     const maxOrder = maxOrderRes.data && maxOrderRes.data.length > 0
       ? (maxOrderRes.data[0].order || 0)
       : 0;
 
     const nowTs = Date.now();
     const normalizedImage = normalizeImage(image, nowTs);
-
     if (!normalizedImage.fileID) {
-      return { success: false, message: 'image fileID 无效', code: 'INVALID_PARAM' };
+      return { success: false, message: 'Invalid image.', code: 'INVALID_PARAM' };
     }
 
-    const bannerData = {
-      image: normalizedImage,
-      type: type,
-      target: {
-        targetType: target.targetType,
-        value: target.value || '',
-      },
-      order: order !== undefined ? Number(order) : maxOrder + 1,
-      createTime: nowTs,
-    };
-
     const res = await db.collection('banners').add({
-      data: bannerData,
+      data: {
+        image: normalizedImage,
+        type,
+        target: {
+          targetType: target.targetType,
+          value: target.value || '',
+        },
+        order: order !== undefined ? Number(order) : maxOrder + 1,
+        createTime: nowTs,
+      },
     });
 
-    // 标记图片引用
     await cloud.callFunction({
       name: 'image_markUsed',
       data: {
@@ -147,20 +89,19 @@ exports.main = async (event) => {
         type: 'banners',
         id: res._id,
       },
-    });
+    }).catch((err) => console.warn('image_markUsed warn', err));
 
     return {
       success: true,
       id: res._id,
-      message: 'Banner创建成功',
+      message: 'Banner created successfully.',
     };
   } catch (error) {
     console.error('admin_createBanner error', error);
-
-    if (error.code === 401) {
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
       return {
         success: false,
-        message: error.message || '无权限访问',
+        message: error.message || 'Unauthorized',
         code: 'UNAUTHORIZED',
         statusCode: 401,
       };
@@ -168,9 +109,8 @@ exports.main = async (event) => {
 
     return {
       success: false,
-      message: error.message || '创建Banner失败',
+      message: error.message || 'Create banner failed.',
       code: 'CREATE_BANNER_ERROR',
     };
   }
 };
-

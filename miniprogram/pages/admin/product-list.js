@@ -1,19 +1,19 @@
 const { callFunction } = require('../../utils/request');
 const { formatDate } = require('../../utils/common');
-const { checkIsAdmin } = require('../../utils/admin');
+const { ensureAdmin } = require('../../utils/admin');
 const { getMockProductsByCategory, getAllMockProducts } = require('../../data/mock-products');
 const { parseImage, DEFAULT_IMAGE } = require('../../utils/image');
 
 const MOCK_SYNC_KEY = 'admin_mock_synced';
 
 const CATEGORY_MAP = [
-  { label: '全部', value: '' },
-  { label: 'K-Pop 专辑', value: 'K-Pop 专辑' },
-  { label: '周边', value: '周边' },
-  { label: '应援棒', value: '应援棒' },
-  { label: '官方写真', value: '官方写真' },
-  { label: '限量版', value: '限量版' },
-  { label: '预售', value: '预售' },
+  { label: 'All', value: '' },
+  { label: 'K-Pop 濠电偞鍨堕幐濠氬箲娴ｇ儤顐?, value: 'K-Pop 濠电偞鍨堕幐濠氬箲娴ｇ儤顐? },
+  { label: '闂備礁鎲＄粙蹇涘礉韫囨洜鍗?, value: '闂備礁鎲＄粙蹇涘礉韫囨洜鍗? },
+  { label: '闂佸湱鍘ч悺銊ヮ潖绾懌浜归柛婵嗗珋?, value: '闂佸湱鍘ч悺銊ヮ潖绾懌浜归柛婵嗗珋? },
+  { label: '闂佽姘﹂～澶庢懌闂佸搫鐬奸崰鏍х暦濡　鏋庨柟瀵稿仜閻?, value: '闂佽姘﹂～澶庢懌闂佸搫鐬奸崰鏍х暦濡　鏋庨柟瀵稿仜閻? },
+  { label: '闂傚倸鍊哥€氼參宕濆▎鎾抽棷婵炲樊浜濋崑?, value: '闂傚倸鍊哥€氼參宕濆▎鎾抽棷婵炲樊浜濋崑? },
+  { label: '濠碘槅鍋呭妯尖偓姘煎墴瀵?, value: '濠碘槅鍋呭妯尖偓姘煎墴瀵? },
 ];
 
 Page({
@@ -28,8 +28,8 @@ Page({
     categories: CATEGORY_MAP,
     keyword: '',
     defaultCover: DEFAULT_IMAGE,
-    batchMode: false, // 批量操作模式
-    selectedIds: [], // 选中的商品ID数组
+    batchMode: false, // 闂備礁缍婂褏绱炴繝鍥ч棷婵炲樊浜滅粻鑲┾偓骞垮劚鐎氼喚绮欐繝鍐х箚妞ゆ牗銇涢崑鎾崇暦閸モ晩鏀?
+    selectedIds: [], // 闂傚倷绶￠崑鍕囬鈧幊娆撳箣閿旇棄鍓梺鍛婃处閸嬪懎鈻嶅畝鍕厱婵犻潧鎳忕拠婵梻浣芥〃閻掞附绔熼崱娆忓灊?
     status: '', // '', online, offline
     priceMin: '',
     priceMax: '',
@@ -40,12 +40,15 @@ Page({
     sortOrder: 'desc',
   },
 
-  onLoad() {
-    this.checkAdminPermission();
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     this.fetchList(true);
   },
 
-  onShow() {
+  async onShow() {
+    const auth = await ensureAdmin({ force: false, showToast: false });
+    if (!auth) return;
     if (this.data.list.length) {
       this.fetchList(true);
     }
@@ -57,18 +60,6 @@ Page({
 
   onReachBottom() {
     this.fetchList(false);
-  },
-
-  checkAdminPermission() {
-    if (!checkIsAdmin()) {
-      wx.showToast({
-        title: '无权限访问',
-        icon: 'none',
-      });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-    }
   },
 
   onKeywordInput(e) {
@@ -137,8 +128,7 @@ Page({
       this.fetchList(true);
       return;
     }
-    // 搜索也走 fetchList，通过 filters.keyword 传递
-    this.fetchList(true);
+    // 闂備胶鎳撻崥瀣垝鎼淬劌纾奸柕濠忓閳绘洟鏌ｉ弮鈧Σ鎺戔枖?fetchList闂備焦瀵х粙鎴︽儗閸岀偛鐒垫い鎺嶆娴溿垻绱?filters.keyword 濠电偟顥愰崑鎰箾閳ь剟鏌?    this.fetchList(true);
   },
 
   async fetchList(refresh = false, allowSyncMock = true) {
@@ -187,13 +177,13 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || '加载失败');
+        throw new Error(res.message || 'Load failed');
       }
 
       let products = res.products || [];
       let total = res.total || 0;
 
-      // 如果云端缺少示例商品，则自动写入云端后重新拉取（仅首次）
+      // 濠电姷顣介埀顒€鍟块埀顒€缍婇幃妯诲緞鐎ｎ剦娲搁梺鐟邦嚟婵厽瀵奸崒婊呯＝闁稿本纰嶉幆鍫ユ煟椤垵鐏ｇ紒顔肩墛濞碱亪骞嶉鑽ょ煑闂備礁鎽滈崰搴∥涘Δ鍛鐟滄棃寮鍥︽勃闁芥ê顦辨禒褔姊洪悡搴疇濞存粍绮嶉幈銊╁煛閸涱厾顦ㄥ┑鐐叉缁绘劕顕ｉ崘瑁佺懓顭ㄩ崟顐や患濡炪倕娴氶崜鐔风暦閵夛附鍎熼柕濞垮劜椤忕喖姊洪崫鍕偓缁樻櫠濡や礁鍨旀繛宸簻閻鏌″鍥ㄦ毄缂佲偓閸曨個褰掓偐閸欏娈楀銈傛櫈椤曆囧煝鎼淬劌鐓￠柛娑卞灣椤?
       const normalizedCategory = this.normalizeCategoryValue(this.data.category);
       const mockList = normalizedCategory
         ? getMockProductsByCategory(normalizedCategory)
@@ -202,11 +192,11 @@ Page({
       if (allowSyncMock && mockList && mockList.length && !hasSynced) {
         const missingMocks = this.findMissingMockProducts(mockList, products);
         if (missingMocks.length) {
-          wx.showLoading({ title: '同步商品中', mask: true });
+          wx.showLoading({ title: 'Syncing', mask: true });
           await this.syncMockProductsToCloud(missingMocks);
           wx.hideLoading();
           this.markMockSynced(normalizedCategory);
-          // 同步完成后重新拉取云端数据，避免使用本地 mock
+          // 闂備礁鎲￠懝楣冨嫉椤掑嫷鏁嗛柣鎰暯閸嬫捇鎮烽悧鍫熸嫳闂佹悶鍔嶅畝绋跨暦閵夛附鍎熼柕濞垮劜椤忕喖姊洪崫鍕偓缁樻櫠濡や礁鍨旀繛宸簻閻鏌″蹇擃洭闂傚懏顭囩槐鎺楀籍閹存繄浠梺鍝勬閸犳牠鐛幋锔绘晪闁糕剝鐟чˇ顕€姊绘笟鍥у闁诲繑绻堝畷銏ゅΧ閸℃ê顎撻柣鐘充航閸斿秹寮宠箛娑欑厸闁割偒鍋勬晶顔界節閳?mock
           return this.fetchList(true, false);
         } else {
           this.markMockSynced(normalizedCategory);
@@ -229,7 +219,7 @@ Page({
       });
     } catch (error) {
       console.error('fetchList error', error);
-      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
+      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -249,8 +239,7 @@ Page({
 
   decorateList(list) {
     return list.map((item) => {
-      // 获取封面图（优先使用 images[0]）
-      const coverImage = item.images && item.images.length > 0
+      // 闂備礁鍚嬮崕鎶藉床閼艰翰浜归柛銉㈡櫃閻掑﹤銆掑锝呬壕濠电偤妫块崡鍐茬暦閸洖绠婚柛娑卞灣椤︹晜绻涢弶鎴濇倯闁挎岸鏌涘Ο鑽も姇闁瑰嘲鎳愰幑鍕Ω閿旇姤顓?images[0]闂?      const coverImage = item.images && item.images.length > 0
         ? item.images.find(img => img.type === 'cover') || item.images[0]
         : null;
       const coverUrl = parseImage(coverImage) || this.data.defaultCover;
@@ -260,7 +249,7 @@ Page({
         cover_url: coverUrl,
         title: item.title || '',
         subtitle: item.subtitle || '',
-        price: item.price ? (item.price / 100).toFixed(2) : '0.00', // 价格单位：分转元
+        price: item.price ? (item.price / 100).toFixed(2) : '0.00', // 濠电偛顕繛鈧柡鈧柆宥嗗亱闁归棿绀佺涵鈧梺鍝勬处濮樸劎绮旈幘顔界叆婵炴垶鐟ㄦ竟姗€鏌涢妸銉ヮ劉婵炵⒈浜、妤呭焵椤掑嫬鍌?
         stock: item.stock || 0,
         category: item.categories && item.categories.length > 0 ? item.categories[0] : '',
         status: item.published ? 'online' : 'offline',
@@ -270,10 +259,9 @@ Page({
   },
 
   normalizeCategoryValue(category = '') {
-    // 兼容“购买”页的分类命名
-    const map = {
-      'K-pop专辑': 'K-Pop 专辑',
-      'K-Pop 专辑': 'K-Pop 专辑',
+    // 闂備胶顭堢换鎺楀储瑜旈、娆撳箛閺夎法浼嬪┑鐘诧工濡寮搁悩娴嬫闁哄啠鍋撳鐟邦儔閸┾偓妞ゆ帊鑳剁粻鐐烘煏閸℃妯€闁诡垰鍟村畷鐔碱敃閵忊懇鍋撻懡銈囩＜妞ゆ劑鍎洪崵娆撴煙缁涘湱绡€鐎?    const map = {
+      'K-pop濠电偞鍨堕幐濠氬箲娴ｇ儤顐?: 'K-Pop 濠电偞鍨堕幐濠氬箲娴ｇ儤顐?,
+      'K-Pop 濠电偞鍨堕幐濠氬箲娴ｇ儤顐?: 'K-Pop 濠电偞鍨堕幐濠氬箲娴ｇ儤顐?,
     };
     return map[category] || category;
   },
@@ -316,14 +304,14 @@ Page({
   },
 
   getTodayTimestamp() {
-    // 固定为 2025-12-08 00:00:00
+    // 闂備焦鎮堕崕閬嶅箹椤愶附鍋╅柣鎰靛墰閳?2025-12-08 00:00:00
     return new Date('2025-12-08').getTime();
   },
 
   hasMockSynced(category = '') {
     try {
       const cache = wx.getStorageSync(MOCK_SYNC_KEY) || {};
-      // '' 代表全部分类；分类过滤时优先用具体分类的标记
+      // '' 濠电偛顕刊瀵哥礊閳ь剟鏌曢崱妤€鏆ｇ€规洘顨婃俊鎼佸煛娴ｇ袚闂備礁鎲＄敮鎺懳涘☉姘仏妞ゆ劧闄勯弲顒佺箾閹寸伝顏堟倵閼姐倗纾兼い鎰剁稻椤绱掔拠鎻掓殭妞ゎ厹鍔戞俊鍫曞幢濮楀棙袧濠电偞娼欓崥瀣晪闂佸憡蓱閻╊垶骞冩禒瀣╅柕澶堝劚缁额喗绻涙潏鍓хɑ闁瑰憡鎮傚畷瑙勬償閿濆洤鏆楅梺鐓庮潟閸婃牠鎮鹃柆宥嗙厸鐎广儱鎳忕粚鎸庛亜?
       return cache[category || '_all'] === true;
     } catch (e) {
       return false;
@@ -336,7 +324,7 @@ Page({
       cache[category || '_all'] = true;
       wx.setStorageSync(MOCK_SYNC_KEY, cache);
     } catch (e) {
-      // 忽略存储错误，不阻塞流程
+      // 闂傚鍋勫ú銊╁疾椤愶箑姹查柟閭﹀枓閸嬫挸鈽夊▍顓т邯瀹曟垵顓兼径瀣弳濠电偛妫欑敮鈺呭吹閺嶎厽鐓ユ繛鎴灻〃娆戠磼濡も偓椤﹂潧顫忛懖鈺傚珰鐎瑰壊鍠楅弳浣糕攽閻愮數绡€闁煎啿鐖奸崺?
     }
   },
 
@@ -367,7 +355,7 @@ Page({
 
     const newPublished = !product.published;
     try {
-      wx.showLoading({ title: '更新中', mask: true });
+      wx.showLoading({ title: 'Updating', mask: true });
       const res = await callFunction('admin_updateProduct', {
         productId: id,
         productData: {
@@ -377,15 +365,15 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || '更新失败');
+        throw new Error(res.message || 'Update failed');
       }
 
       wx.showToast({
-        title: newPublished ? '已上架' : '已下架',
+        title: newPublished ? '闁诲氦顫夐悺鏇烆嚕閹惧墎绠旈柛宀€鍋涢崙? : '闁诲氦顫夐悺鏇烆嚕閹惧墎绠旈柛娑欐綑閸?,
         icon: 'success',
       });
 
-      // 更新列表
+      // 闂備礁鎼ú銈夋偤閵娾晛钃熷┑鐘叉搐缁€鍡樹繆閵堝懎顏ラ柍?
       const list = this.data.list.map((item) => {
         if (item._id === id) {
           return { ...item, published: newPublished, status: newPublished ? 'online' : 'offline' };
@@ -396,11 +384,11 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('togglePublished error', error);
-      wx.showToast({ title: error.message || '更新失败', icon: 'none' });
+      wx.showToast({ title: error.message || 'Update failed', icon: 'none' });
     }
   },
 
-  // 批量操作相关方法
+  // 闂備礁缍婂褏绱炴繝鍥ч棷婵炲樊浜滅粻鑲┾偓骞垮劚鐎氼喚绮欐繝鍥ㄧ厽闁冲搫鍠氶悞楣冩煕濞呰娲ゅΛ姗€鎮峰▎蹇擃伀闁?
   toggleBatchMode() {
     const batchMode = !this.data.batchMode;
     this.setData({
@@ -434,14 +422,14 @@ Page({
   async batchUpdatePublished(e) {
     const selectedIds = this.data.selectedIds;
     if (selectedIds.length === 0) {
-      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      wx.showToast({ title: 'Select products first', icon: 'none' });
       return;
     }
 
     const published = e.currentTarget.dataset.published === 'true' || e.currentTarget.dataset.published === true;
 
     try {
-      wx.showLoading({ title: '批量更新中', mask: true });
+      wx.showLoading({ title: 'Batch updating', mask: true });
       const res = await callFunction('admin_batchUpdateProducts', {
         productIds: selectedIds,
         updates: { published },
@@ -449,57 +437,56 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || '批量更新失败');
+        throw new Error(res.message || 'Batch update failed');
       }
 
       wx.showToast({
-        title: `成功更新 ${res.updated} 个商品`,
+        title: Updated  products,
         icon: 'success',
       });
 
-      // 刷新列表
+      // 闂備礁鎲＄敮锟犲绩闁秴钃熷┑鐘叉搐缁€鍡樹繆閵堝懎顏ラ柍?
       this.fetchList(true);
       this.setData({ selectedIds: [], batchMode: false });
     } catch (error) {
       wx.hideLoading();
       console.error('batchUpdatePublished error', error);
-      wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+      wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
     }
   },
 
   async batchUpdatePrice() {
     const selectedIds = this.data.selectedIds;
     if (selectedIds.length === 0) {
-      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      wx.showToast({ title: 'Select products first', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: '批量修改价格',
+      title: 'Batch update price',
       editable: true,
-      placeholderText: '请输入新价格（元）',
+      placeholderText: 'Enter new price (yuan)',
       success: async (modalRes) => {
         if (modalRes.confirm && modalRes.content) {
           const price = Number(modalRes.content);
           if (isNaN(price) || price < 0) {
-            wx.showToast({ title: '价格必须为非负数', icon: 'none' });
+            wx.showToast({ title: 'Price must be a non-negative number', icon: 'none' });
             return;
           }
 
           try {
-            wx.showLoading({ title: '批量更新中', mask: true });
+            wx.showLoading({ title: 'Batch updating', mask: true });
             const res = await callFunction('admin_batchUpdateProducts', {
               productIds: selectedIds,
-              updates: { price: Math.round(price * 100) }, // 元转分
-            });
+              updates: { price: Math.round(price * 100) }, // 闂備胶顭堢换鎰板疮閸愯褰掑幢濞戞顦?            });
             wx.hideLoading();
 
             if (!res.success) {
-              throw new Error(res.message || '批量更新失败');
+              throw new Error(res.message || 'Batch update failed');
             }
 
             wx.showToast({
-              title: `成功更新 ${res.updated} 个商品`,
+              title: Updated  products,
               icon: 'success',
             });
 
@@ -508,7 +495,7 @@ Page({
           } catch (error) {
             wx.hideLoading();
             console.error('batchUpdatePrice error', error);
-            wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+            wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
           }
         }
       },
@@ -518,24 +505,24 @@ Page({
   async batchUpdateStock() {
     const selectedIds = this.data.selectedIds;
     if (selectedIds.length === 0) {
-      wx.showToast({ title: '请先选择商品', icon: 'none' });
+      wx.showToast({ title: 'Select products first', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: '批量修改库存',
+      title: 'Batch update stock',
       editable: true,
-      placeholderText: '请输入新库存数量',
+      placeholderText: 'Enter new stock quantity',
       success: async (modalRes) => {
         if (modalRes.confirm && modalRes.content) {
           const stock = Number(modalRes.content);
           if (isNaN(stock) || stock < 0) {
-            wx.showToast({ title: '库存必须为非负数', icon: 'none' });
+            wx.showToast({ title: 'Stock must be a non-negative number', icon: 'none' });
             return;
           }
 
           try {
-            wx.showLoading({ title: '批量更新中', mask: true });
+            wx.showLoading({ title: 'Batch updating', mask: true });
             const res = await callFunction('admin_batchUpdateProducts', {
               productIds: selectedIds,
               updates: { stock },
@@ -543,11 +530,11 @@ Page({
             wx.hideLoading();
 
             if (!res.success) {
-              throw new Error(res.message || '批量更新失败');
+              throw new Error(res.message || 'Batch update failed');
             }
 
             wx.showToast({
-              title: `成功更新 ${res.updated} 个商品`,
+              title: Updated  products,
               icon: 'success',
             });
 
@@ -556,12 +543,11 @@ Page({
           } catch (error) {
             wx.hideLoading();
             console.error('batchUpdateStock error', error);
-            wx.showToast({ title: error.message || '批量更新失败', icon: 'none' });
+            wx.showToast({ title: error.message || 'Batch update failed', icon: 'none' });
           }
         }
       },
     });
   },
 });
-
 

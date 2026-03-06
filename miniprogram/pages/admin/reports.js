@@ -1,5 +1,5 @@
 const { callFunction } = require('../../utils/request');
-const { isAdminAuthed } = require('../../utils/auth');
+const { ensureAdmin } = require('../../utils/admin');
 
 Page({
   data: {
@@ -25,11 +25,9 @@ Page({
     defaultCover: '/images/default-goods-image.png',
   },
 
-  onLoad() {
-    if (!isAdminAuthed()) {
-      wx.redirectTo({ url: '/pages/admin/login' });
-      return;
-    }
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     this.loadReports();
   },
 
@@ -46,7 +44,7 @@ Page({
   async loadReports() {
     try {
       this.setData({ loading: true });
-      wx.showLoading({ title: '加载中...' });
+      wx.showLoading({ title: '閸旂姾娴囨稉?..' });
 
       const timeRange = this.data.timeRange;
       const res = await callFunction('getAnalytics', { timeRange });
@@ -61,7 +59,7 @@ Page({
       } else {
         this.setData({ loading: false });
         wx.showToast({
-          title: res.message || '加载失败',
+          title: res.message || '閸旂姾娴囨径杈Е',
           icon: 'none',
         });
       }
@@ -70,7 +68,7 @@ Page({
       console.error('loadReports error', error);
       this.setData({ loading: false });
       wx.showToast({
-        title: '加载失败',
+        title: '閸旂姾娴囨径杈Е',
         icon: 'none',
       });
     }
@@ -78,27 +76,27 @@ Page({
 
   async onExportCsv() {
     try {
-      wx.showLoading({ title: '导出中...' });
+      wx.showLoading({ title: '鐎电厧鍤稉?..' });
       const timeRange = this.data.timeRange;
       const res = await callFunction('exportAnalyticsCsv', { timeRange });
 
       wx.hideLoading();
 
       if (res && res.success && res.csvData) {
-        // 在小程序中，CSV 数据需要通过其他方式处理（如复制到剪贴板或显示）
-        // 这里简化处理，实际应该调用文件系统 API
+        // 閸︺劌鐨粙瀣碍娑擃叏绱滳SV 閺佺増宓侀棁鈧憰渚€鈧俺绻冮崗鏈电铂閺傜懓绱℃径鍕倞閿涘牆顩ф径宥呭煑閸掓澘澹€鐠愬瓨婢橀幋鏍ㄦ▔缁€鐚寸礆
+        // 鏉╂瑩鍣风粻鈧崠鏍ь槱閻炲棴绱濈€圭偤妾惔鏃囶嚉鐠嬪啰鏁ら弬鍥︽缁崵绮?API
         wx.setClipboardData({
           data: res.csvData,
           success: () => {
             wx.showToast({
-              title: '已复制到剪贴板',
+              title: 'Copied to clipboard',
               icon: 'success',
             });
           },
         });
       } else {
         wx.showToast({
-          title: res.message || '导出失败',
+          title: res.message || '鐎电厧鍤径杈Е',
           icon: 'none',
         });
       }
@@ -106,7 +104,7 @@ Page({
       wx.hideLoading();
       console.error('onExportCsv error', error);
       wx.showToast({
-        title: '导出失败',
+        title: '鐎电厧鍤径杈Е',
         icon: 'none',
       });
     }

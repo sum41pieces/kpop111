@@ -1,21 +1,20 @@
 // pages/admin/banner-edit.js
-// Banner编辑页（创建/编辑）
-
+// Banner缂傚倸鍊搁崐褰掓偋閻愬灚顐芥い鎰剁祷娴滄粎鐥弶娆炬Ш缂佲偓閸曨垱鐓曢柟鐑樻尵閳藉绱?缂傚倸鍊搁崐褰掓偋閻愬灚顐芥い鎰堕檮閺?
 const { callFunction } = require('../../utils/request');
-const { checkIsAdmin } = require('../../utils/admin');
+const { ensureAdmin } = require('../../utils/admin');
 
 const TYPE_OPTIONS = [
-  { label: '热门', value: 'hot' },
-  { label: '新品', value: 'new' },
-  { label: '促销', value: 'promotion' },
-  { label: '自定义', value: 'custom' },
+  { label: 'Hot', value: 'hot' },
+  { label: 'New', value: 'new' },
+  { label: 'Promo', value: 'promotion' },
+  { label: 'Custom', value: 'custom' },
 ];
 
 const TARGET_TYPE_OPTIONS = [
-  { label: '无跳转', value: 'none' },
-  { label: '商品', value: 'product' },
-  { label: '分类', value: 'category' },
-  { label: '链接', value: 'url' },
+  { label: 'None', value: 'none' },
+  { label: 'Product', value: 'product' },
+  { label: 'Category', value: 'category' },
+  { label: 'URL', value: 'url' },
 ];
 
 Page({
@@ -39,17 +38,9 @@ Page({
     coverImages: [],
   },
 
-  onLoad(options = {}) {
-    if (!checkIsAdmin()) {
-      wx.showToast({
-        title: '无权限访问',
-        icon: 'none',
-      });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-      return;
-    }
+  async onLoad(options = {}) {
+    const auth = await ensureAdmin();
+    if (!auth) return;
 
     const { mode = 'create', bannerId } = options;
     this.setData({
@@ -58,19 +49,19 @@ Page({
     });
 
     if (mode === 'edit' && bannerId) {
-      wx.setNavigationBarTitle({ title: '编辑Banner' });
+      wx.setNavigationBarTitle({ title: '缂傚倸鍊搁崐褰掓偋閻愬灚顐介柣娑氣挀nner' });
       this.loadBannerDetail(bannerId);
     } else {
-      wx.setNavigationBarTitle({ title: '新建Banner' });
+      wx.setNavigationBarTitle({ title: '闂備礁鎼崐鐟邦熆濡偐纾介柟璇插劖nner' });
     }
   },
 
   /**
-   * 加载Banner详情
+   * 闂備礁鎲″缁樻叏閹灐褰掑床婵傜湏ner闂佽崵濮村ù鍕⒔閸曨垰纾?
    */
   async loadBannerDetail(bannerId) {
     try {
-      wx.showLoading({ title: '加载中', mask: true });
+      wx.showLoading({ title: 'Loading', mask: true });
       const res = await callFunction('admin_listBanners', {
         page: 1,
         pageSize: 1000,
@@ -102,7 +93,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('loadBannerDetail error', error);
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      wx.showToast({ title: 'Load failed', icon: 'none' });
     }
   },
 
@@ -120,7 +111,7 @@ Page({
   },
 
   /**
-   * 类型选择
+   * 缂傚倷绶￠崑澶愵敋瑜旈幃妤呮倻閼恒儳鍔垫繝銏ｆ硾椤戝懘顢?
    */
   onTypeChange(e) {
     const index = Number(e.detail.value || 0);
@@ -132,7 +123,7 @@ Page({
   },
 
   /**
-   * 跳转类型选择
+   * 闂佽崵濮撮幖顐︽偪閸ヮ灐褰掑幢濞嗘垵鏆楅柣鐘叉穿鐏忔瑩鍩€椤掑倸鍘撮柡灞芥噺瀵板嫮鈧綆浜舵禒?
    */
   onTargetTypeChange(e) {
     const index = Number(e.detail.value || 0);
@@ -140,13 +131,12 @@ Page({
     this.setData({
       targetTypeIndex: index,
       'form.target.targetType': targetType,
-      'form.target.value': '', // 清空value
+      'form.target.value': '', // 婵犵數鍋為幐鎼佸箠閹版澘鐓橀柡澶樻lue
     });
   },
 
   /**
-   * 跳转值输入
-   */
+   * 闂佽崵濮撮幖顐︽偪閸ヮ灐褰掑幢濞戞锛欓梺鑹邦潐婢瑰棛绱欐繝姘厱?   */
   onTargetValueInput(e) {
     this.setData({
       'form.target.value': e.detail.value || '',
@@ -154,7 +144,7 @@ Page({
   },
 
   /**
-   * 排序输入
+   * 闂備礁婀遍崕銈囨暜閹烘棁濮虫い鎾跺枑缂嶅洭鏌熼幆褍鏆辩€?
    */
   onOrderInput(e) {
     this.setData({
@@ -163,22 +153,22 @@ Page({
   },
 
   /**
-   * 验证表单
+   * 濠德板€楁慨鎾儗娓氣偓閹焦寰勭仦鎯т粧闂侀潧顭堥崕杈╃矆?
    */
   validate() {
     if (!this.data.coverImages.length) {
-      wx.showToast({ title: '请上传图片', icon: 'none' });
+      wx.showToast({ title: 'Upload image first', icon: 'none' });
       return false;
     }
     if (this.data.form.target.targetType !== 'none' && !this.data.form.target.value) {
-      wx.showToast({ title: '请填写跳转目标', icon: 'none' });
+      wx.showToast({ title: 'Fill target value', icon: 'none' });
       return false;
     }
     return true;
   },
 
   /**
-   * 保存
+   * 濠电儑绲藉ú锔炬崲閸岀偞鍋?
    */
   async submit() {
     if (this.data.saving) return;
@@ -186,14 +176,14 @@ Page({
 
     try {
       this.setData({ saving: true });
-      wx.showLoading({ title: '保存中', mask: true });
+      wx.showLoading({ title: 'Saving', mask: true });
 
       const cover = (this.data.coverImages || [])[0] || null;
       const imagePayload = cover ? { fileID: cover.fileID, type: 'cover', order: 0, createdAt: cover.createdAt || Date.now() } : null;
 
       let res;
       if (this.data.mode === 'edit' && this.data.bannerId) {
-        // 更新
+        // 闂備礁鎼ú銈夋偤閵娾晛钃?
         res = await callFunction('admin_updateBanner', {
           bannerId: this.data.bannerId,
           image: imagePayload,
@@ -202,7 +192,7 @@ Page({
           order: this.data.form.order,
         });
       } else {
-        // 创建
+        // 闂備礁鎲＄敮妤冪矙閹寸姷纾?
         res = await callFunction('admin_createBanner', {
           image: imagePayload,
           type: this.data.form.type,
@@ -215,10 +205,10 @@ Page({
       this.setData({ saving: false });
 
       if (!res.success) {
-        throw new Error(res.message || '保存失败');
+        throw new Error(res.message || 'Save failed');
       }
 
-      wx.showToast({ title: '保存成功', icon: 'success' });
+      wx.showToast({ title: 'Saved', icon: 'success' });
       setTimeout(() => {
         wx.navigateBack();
       }, 400);
@@ -226,8 +216,7 @@ Page({
       wx.hideLoading();
       this.setData({ saving: false });
       console.error('submit error', error);
-      wx.showToast({ title: error.message || '保存失败', icon: 'none' });
+      wx.showToast({ title: error.message || 'Save failed', icon: 'none' });
     }
   },
 });
-

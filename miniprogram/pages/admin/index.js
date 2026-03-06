@@ -1,26 +1,23 @@
 // pages/admin/index.js
-const { checkIsAdmin } = require('../../utils/admin');
+const { ensureAdmin } = require('../../utils/admin');
 
 Page({
   data: {},
 
-  onLoad(options) {
-    // 进入页面时检查是否为管理员
-    this.checkAdminPermission();
-    // 直接跳转到新的Dashboard
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     wx.redirectTo({
-      url: '/pages/admin/dashboard/index',
+      url: '/pages/admin/dashboard',
     });
   },
 
-  onShow() {
-    // 每次显示页面时重新检查管理员权限
-    this.checkAdminPermission();
-    // 更新自定义 tabBar 选中状态
+  async onShow() {
+    const auth = await ensureAdmin({ force: false });
+    if (!auth) return;
     this.updateTabBar();
-    // 直接跳转到新的Dashboard
     wx.redirectTo({
-      url: '/pages/admin/dashboard/index',
+      url: '/pages/admin/dashboard',
     });
   },
 
@@ -34,26 +31,6 @@ Page({
       });
       // 更新 tab 列表（检查管理员权限）
       this.getTabBar().updateTabList();
-    }
-  },
-
-  /**
-   * 检查管理员权限
-   * 如果不是管理员，强制跳转到首页
-   */
-  checkAdminPermission() {
-    const isAdmin = checkIsAdmin();
-    if (!isAdmin) {
-      wx.showToast({
-        title: '无权限访问',
-        icon: 'none',
-        duration: 2000,
-      });
-      setTimeout(() => {
-        wx.switchTab({
-          url: '/pages/home/home',
-        });
-      }, 2000);
     }
   },
 
@@ -96,4 +73,3 @@ Page({
     });
   },
 });
-

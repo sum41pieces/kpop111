@@ -2,134 +2,60 @@ page {
   background: #f6f7fb;
 }
 
-.data-page {
+.page {
   min-height: 100vh;
-  padding-bottom: 40rpx;
-}
-
-.section {
-  margin: 32rpx;
   padding: 32rpx;
-  border-radius: 28rpx;
-  background: #ffffff;
-  box-shadow: 0 22rpx 60rpx rgba(15, 15, 30, 0.08);
+  box-sizing: border-box;
 }
 
-.section-title {
-  font-size: 30rpx;
-  font-weight: 700;
-  margin-bottom: 24rpx;
-}
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20rpx;
-}
-
-.metric {
-  padding: 24rpx;
-  border-radius: 24rpx;
-  background: #f7f8ff;
-}
-
-.metric .label {
-  font-size: 24rpx;
-  color: #666666;
-}
-
-.metric .value {
-  font-size: 40rpx;
-  font-weight: 700;
-  margin-top: 12rpx;
-}
-
-.metric .hint {
-  font-size: 22rpx;
-  color: #999999;
-}
-
-.album-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20rpx;
-}
-
-.album-card {
-  display: flex;
-  align-items: center;
-  background: #f9f9fb;
-  border-radius: 24rpx;
-  padding: 20rpx;
-}
-
-.album-card.compact {
-  align-items: flex-start;
-}
-
-.cover {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 16rpx;
-  flex-shrink: 0;
-}
-
-.album-card.compact .cover {
-  width: 100rpx;
-  height: 100rpx;
-}
-
-.info {
-  flex: 1;
-  margin-left: 20rpx;
+.hero {
+  margin-bottom: 28rpx;
 }
 
 .title {
-  font-size: 28rpx;
-  font-weight: 600;
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #111111;
 }
 
-.artist,
-.time {
-  margin-top: 6rpx;
-  font-size: 22rpx;
-  color: #888888;
-}
-
-.meta {
-  margin-top: 8rpx;
-  font-size: 22rpx;
-  color: #666666;
-  display: flex;
-  gap: 16rpx;
-}
-
-.btn.mini {
-  border-radius: 999rpx;
-  padding: 0 26rpx;
-  height: 60rpx;
-  line-height: 60rpx;
-  font-size: 24rpx;
-  background: linear-gradient(135deg, #ff6b6b, #ff9770);
-  color: #ffffff;
-}
-
-.tags {
-  display: flex;
-  gap: 10rpx;
+.subtitle {
+  display: block;
   margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #666666;
 }
 
-.tag {
-  font-size: 22rpx;
-  padding: 4rpx 12rpx;
-  border-radius: 12rpx;
-  background: rgba(17, 17, 17, 0.08);
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
 }
 
-.tag.warn {
-  background: rgba(255, 77, 106, 0.12);
-  color: #ff4d6a;
+.card {
+  padding: 28rpx 24rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 20rpx 60rpx rgba(15, 15, 30, 0.08);
 }
 
-/* pages/admin/data.wxss */
+.label {
+  display: block;
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.value {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #111111;
+}
+
+.loading {
+  margin-top: 32rpx;
+  text-align: center;
+  color: #888888;
+  font-size: 24rpx;
+}

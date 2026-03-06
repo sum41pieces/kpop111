@@ -21,7 +21,12 @@
     "pages/admin/dashboard",
     "pages/admin/product-list",
     "pages/admin/product-edit",
+    "pages/admin/product-images",
     "pages/admin/order-list",
+    "pages/admin/order-list-new",
+    "pages/admin/order-detail-new",
+    "pages/admin/banner-list",
+    "pages/admin/banner-edit",
     "pages/admin/data",
     "pages/admin/reports",
     "pages/notifications/center",
@@ -47,31 +52,31 @@
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "首页",
+        "text": "Home",
         "iconPath": "images/icons/home.png",
         "selectedIconPath": "images/icons/home-active.png"
       },
       {
         "pagePath": "pages/list/index",
-        "text": "购买",
+        "text": "Shop",
         "iconPath": "images/icons/goods.png",
         "selectedIconPath": "images/icons/goods-active.png"
       },
       {
         "pagePath": "pages/cart/index",
-        "text": "购物车",
+        "text": "Cart",
         "iconPath": "images/icons/business.png",
         "selectedIconPath": "images/icons/business-active.png"
       },
       {
         "pagePath": "pages/orders/index",
-        "text": "我的",
+        "text": "Mine",
         "iconPath": "images/icons/usercenter.png",
         "selectedIconPath": "images/icons/usercenter-active.png"
       },
       {
         "pagePath": "pages/admin/index",
-        "text": "后台",
+        "text": "Admin",
         "iconPath": "images/icons/admin.png",
         "selectedIconPath": "images/icons/admin-active.png"
       }

@@ -1,70 +1,31 @@
-// cloudfunctions/admin_deleteBanner/index.js
-// 管理员删除Banner
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
 });
 
 const db = cloud.database();
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
-/**
- * 验证管理员权限
- */
-function requireAdmin() {
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  if (!openid || openid !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
-  }
-  return { isAdmin: true, openid };
-}
-
-/**
- * admin_deleteBanner
- * 删除Banner
- * 入参：{
- *   bannerId: string,
- *   deleteFromStorage?: boolean  // 是否同时删除云存储文件
- * }
- * 返回：{
- *   success: boolean,
- *   message: string
- * }
- */
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
   try {
-    requireAdmin();
+    await requireAdmin();
 
-    const { bannerId, deleteFromStorage = false } = event || {};
-
+    const { bannerId, deleteFromStorage = false } = event;
     if (!bannerId) {
-      return {
-        success: false,
-        message: 'bannerId 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'bannerId is required.', code: 'INVALID_PARAM' };
     }
 
-    // 获取Banner信息（用于删除云存储文件）
     const bannerRes = await db.collection('banners').doc(bannerId).get();
     if (!bannerRes.data) {
-      return {
-        success: false,
-        message: 'Banner不存在',
-        code: 'BANNER_NOT_FOUND',
-      };
+      return { success: false, message: 'Banner not found.', code: 'BANNER_NOT_FOUND' };
     }
 
     const banner = bannerRes.data;
-    const imageFileID = (banner.image && banner.image.fileID) ? banner.image.fileID : (typeof banner.image === 'string' ? banner.image : '');
+    const imageFileID = banner.image && banner.image.fileID
+      ? banner.image.fileID
+      : (typeof banner.image === 'string' ? banner.image : '');
 
-    // 先移除引用
     if (imageFileID) {
       await cloud.callFunction({
         name: 'image_removeUsed',
@@ -73,29 +34,28 @@ exports.main = async (event) => {
           type: 'banners',
           id: bannerId,
         },
-      }).catch(err => console.warn('removeUsed banner warn', err));
+      }).catch((err) => console.warn('removeUsed banner warn', err));
 
-      // 尝试删除文件（仅当引用清零时 image_delete 会放行）
-      await cloud.callFunction({
-        name: 'image_delete',
-        data: { fileID: imageFileID },
-      }).catch(err => console.warn('image_delete banner warn', err));
+      if (deleteFromStorage) {
+        await cloud.callFunction({
+          name: 'image_delete',
+          data: { fileId: imageFileID },
+        }).catch((err) => console.warn('image_delete banner warn', err));
+      }
     }
 
-    // 删除Banner
     await db.collection('banners').doc(bannerId).remove();
 
     return {
       success: true,
-      message: 'Banner删除成功',
+      message: 'Banner deleted successfully.',
     };
   } catch (error) {
     console.error('admin_deleteBanner error', error);
-
-    if (error.code === 401) {
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
       return {
         success: false,
-        message: error.message || '无权限访问',
+        message: error.message || 'Unauthorized',
         code: 'UNAUTHORIZED',
         statusCode: 401,
       };
@@ -103,9 +63,8 @@ exports.main = async (event) => {
 
     return {
       success: false,
-      message: error.message || '删除Banner失败',
+      message: error.message || 'Delete banner failed.',
       code: 'DELETE_BANNER_ERROR',
     };
   }
 };
-

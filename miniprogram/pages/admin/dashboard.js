@@ -1,5 +1,6 @@
 const { callFunction } = require('../../utils/request');
-const { getAdminInfo, clearAdminSession, isAdminAuthed } = require('../../utils/auth');
+const { getAdminInfo, clearAdminSession } = require('../../utils/auth');
+const { ensureAdmin } = require('../../utils/admin');
 const { formatPrice } = require('../../utils/common');
 
 Page({
@@ -23,41 +24,32 @@ Page({
     adminInfo: {},
   },
 
-  onLoad() {
-    this.ensureAuth();
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
+    this.setData({
+      adminInfo: getAdminInfo() || auth.admin || {},
+    });
   },
 
-  onShow() {
-    if (isAdminAuthed()) {
-      this.setData({
-        adminInfo: getAdminInfo() || {},
-      });
-      this.fetchDashboard();
-    }
+  async onShow() {
+    const auth = await ensureAdmin({ force: false, showToast: false });
+    if (!auth) return;
+    this.setData({
+      adminInfo: getAdminInfo() || auth.admin || {},
+    });
+    this.fetchDashboard();
   },
 
   onPullDownRefresh() {
     this.fetchDashboard();
   },
 
-  ensureAuth() {
-    if (!isAdminAuthed()) {
-      wx.redirectTo({
-        url: '/pages/admin/login',
-      });
-      return;
-    }
-    this.setData({
-      adminInfo: getAdminInfo() || {},
-    });
-  },
-
   async fetchDashboard() {
     try {
       this.setData({ loading: true });
       
-      // 并行加载所有数据
-      const [dashboardRes, ordersRes, productsRes, mediaRes] = await Promise.all([
+      // 楠炴儼顢戦崝鐘烘祰閹碘偓閺堝鏆熼幑?      const [dashboardRes, ordersRes, productsRes, mediaRes] = await Promise.all([
         callFunction('fetchAdminDashboard', {}, { loading: false }),
         callFunction('admin_listOrders', { page: 1, pageSize: 5 }, { loading: false }),
         callFunction('admin_listProducts', { page: 1, pageSize: 5 }, { loading: false }),
@@ -97,7 +89,7 @@ Page({
       });
     } catch (error) {
       console.error('fetchDashboard error', error);
-      wx.showToast({ title: '刷新失败', icon: 'none' });
+      wx.showToast({ title: '閸掗攱鏌婃径杈Е', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -117,11 +109,11 @@ Page({
 
   getOrderStatusLabel(status) {
     const map = {
-      pending: '待支付',
-      paid: '已支付',
-      shipped: '已发货',
-      completed: '已完成',
-      canceled: '已取消',
+      pending: 'Pending',
+      paid: 'Paid',
+      shipped: 'Shipped',
+      completed: 'Completed',
+      canceled: 'Canceled',
     };
     return map[status] || status;
   },
@@ -129,7 +121,7 @@ Page({
   navigate(e) {
     const { url } = e.currentTarget.dataset;
     if (!url) {
-      wx.showToast({ title: '页面开发中', icon: 'none' });
+      wx.showToast({ title: '妞ょ敻娼板鈧崣鎴滆厬', icon: 'none' });
       return;
     }
     wx.navigateTo({ url });
@@ -137,21 +129,21 @@ Page({
 
   openChecklist() {
     wx.showModal({
-      title: '发布清单',
-      content: '请在 docs/day15_release_checklist.md 中查看 20+ 项检查列表。',
+      title: '閸欐垵绔峰〒鍛礋',
+      content: 'Open docs/day15_release_checklist.md to review the release checklist.',
       showCancel: false,
     });
   },
 
   handleLogout() {
     wx.showModal({
-      title: '退出登录',
-      content: '确认退出当前管理员登录状态？',
+      title: 'Exit admin',
+      content: 'Clear local admin state and go back home?',
       success: (res) => {
         if (res.confirm) {
           clearAdminSession();
-          wx.redirectTo({
-            url: '/pages/admin/login',
+          wx.switchTab({
+            url: '/pages/home/home',
           });
         }
       },
@@ -162,7 +154,7 @@ Page({
     const orderId = e.currentTarget.dataset.id;
     if (orderId) {
       wx.navigateTo({
-        url: `/pages/admin/order-detail-new?id=${orderId}`,
+        url: `/pages/admin/order-detail-new?orderId=${orderId}`,
       });
     }
   },

@@ -1,69 +1,29 @@
-<view class="data-page">
-  <loading-skeleton loading="{{loading}}" count="3"></loading-skeleton>
+<view class="page">
+  <view class="hero">
+    <text class="title">运营数据概览</text>
+    <text class="subtitle">快速查看后台核心指标</text>
+  </view>
 
-  <block wx:if="{{!loading}}">
-    <view class="section">
-      <view class="section-title">今日关键指标</view>
-      <view class="metric-grid">
-        <view class="metric">
-          <text class="label">今日订单</text>
-          <text class="value">{{stats.todayOrders}}</text>
-          <text class="hint">vs 昨日 {{stats.yesterdayOrders}}</text>
-        </view>
-        <view class="metric">
-          <text class="label">今日GMV</text>
-          <text class="value">¥{{stats.todayAmount}}</text>
-          <text class="hint">累计 ¥{{stats.totalRevenue}}</text>
-        </view>
-        <view class="metric">
-          <text class="label">热卖补货</text>
-          <text class="value">{{stats.lowStock}}</text>
-          <text class="hint">库存≤20</text>
-        </view>
-      </view>
+  <view class="grid">
+    <view class="card">
+      <text class="label">商品总数</text>
+      <text class="value">{{stats.totalProducts}}</text>
     </view>
+    <view class="card">
+      <text class="label">订单总数</text>
+      <text class="value">{{stats.totalOrders}}</text>
+    </view>
+    <view class="card">
+      <text class="label">累计收入</text>
+      <text class="value">¥{{stats.totalRevenue}}</text>
+    </view>
+    <view class="card">
+      <text class="label">低库存商品</text>
+      <text class="value">{{stats.lowStockCount}}</text>
+    </view>
+  </view>
 
-    <view class="section">
-      <view class="section-title">热销榜（综合热度）</view>
-      <view class="album-list">
-        <block wx:for="{{hotAlbums}}" wx:key="album_id">
-          <view class="album-card">
-            <image class="cover" src="{{item.cover_url || item.cover || defaultCover}}" mode="aspectFill" />
-            <view class="info">
-              <text class="title">{{item.title}}</text>
-              <text class="artist">{{item.artist}}</text>
-              <view class="meta">
-                <text>热度 {{item.hot_score}}</text>
-                <text>库存 {{item.stock || 0}}</text>
-              </view>
-            </view>
-            <button class="btn mini" data-id="{{item.album_id}}" bindtap="openProduct">查看</button>
-          </view>
-        </block>
-      </view>
-    </view>
-
-    <view class="section">
-      <view class="section-title">新品关注</view>
-      <view class="album-list">
-        <block wx:for="{{newAlbums}}" wx:key="album_id">
-          <view class="album-card compact">
-            <image class="cover" src="{{item.cover_url || item.cover || defaultCover}}" mode="aspectFill" />
-            <view class="info">
-              <text class="title">{{item.title}}</text>
-              <text class="artist">{{item.artist}}</text>
-              <text class="time">{{item.created_display}}</text>
-            </view>
-            <view class="tags">
-              <text class="tag">{{item.category || '未分类'}}</text>
-              <text class="tag {{item.stock <= 0 ? 'warn' : ''}}">库存 {{item.stock}}</text>
-            </view>
-          </view>
-        </block>
-      </view>
-    </view>
-  </block>
+  <view wx:if="{{loading}}" class="loading">
+    加载中...
+  </view>
 </view>
-
-<!--pages/admin/data.wxml-->
-<text>pages/admin/data.wxml</text>

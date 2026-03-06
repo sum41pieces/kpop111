@@ -1,41 +1,100 @@
-// utils/admin.js
+const ADMIN_CACHE_KEY = 'ADMIN_PROFILE_CACHE';
+const ADMIN_CACHE_TTL = 5 * 60 * 1000;
 
-// 管理员 openid 配置（需要替换为实际的管理员 openid）
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-
-/**
- * 判断是否为管理员
- * @param {string} openid - 用户 openid
- * @returns {boolean} 是否为管理员
- */
-function isAdmin(openid) {
-  return openid === ADMIN_OPENID;
-}
-
-/**
- * 获取当前用户的 openid
- * @returns {string|null} 用户 openid
- */
 function getCurrentOpenId() {
   return wx.getStorageSync('openid') || null;
 }
 
-/**
- * 判断当前用户是否为管理员
- * @returns {boolean} 是否为管理员
- */
+function getAdminCache() {
+  return wx.getStorageSync(ADMIN_CACHE_KEY) || null;
+}
+
+function setAdminCache(payload) {
+  wx.setStorageSync(ADMIN_CACHE_KEY, {
+    ...(payload || {}),
+    cachedAt: Date.now(),
+  });
+}
+
+function clearAdminCache() {
+  wx.removeStorageSync(ADMIN_CACHE_KEY);
+}
+
+function getAdminInfo() {
+  const cache = getAdminCache();
+  return cache && cache.admin ? cache.admin : null;
+}
+
 function checkIsAdmin() {
-  const openid = getCurrentOpenId();
-  if (!openid) {
-    return false;
+  const cache = getAdminCache();
+  return !!(cache && cache.isAdmin);
+}
+
+async function refreshAdminStatus(options = {}) {
+  const { force = false } = options;
+  const cache = getAdminCache();
+  const now = Date.now();
+
+  if (!force && cache && cache.cachedAt && now - cache.cachedAt < ADMIN_CACHE_TTL) {
+    return cache;
   }
-  return isAdmin(openid);
+
+  const res = await wx.cloud.callFunction({
+    name: 'adminCheck',
+    data: {},
+  });
+
+  const result = res.result || {};
+  const payload = {
+    isAdmin: !!result.isAdmin,
+    openid: result.openid || getCurrentOpenId(),
+    admin: result.admin || null,
+  };
+
+  setAdminCache(payload);
+  return getAdminCache();
+}
+
+async function ensureAdmin(options = {}) {
+  const { redirect = true, showToast = true, force = true } = options;
+
+  try {
+    const result = await refreshAdminStatus({ force });
+    if (result && result.isAdmin) {
+      return result;
+    }
+  } catch (error) {
+    console.error('ensureAdmin error', error);
+  }
+
+  clearAdminCache();
+
+  if (showToast) {
+    wx.showToast({
+      title: 'No admin permission',
+      icon: 'none',
+      duration: 1800,
+    });
+  }
+
+  if (redirect) {
+    setTimeout(() => {
+      wx.switchTab({
+        url: '/pages/home/home',
+      });
+    }, 400);
+  }
+
+  return null;
 }
 
 module.exports = {
-  ADMIN_OPENID,
-  isAdmin,
   getCurrentOpenId,
+  getAdminInfo,
+  getAdminCache,
+  setAdminCache,
+  clearAdminCache,
+  refreshAdminStatus,
   checkIsAdmin,
+  ensureAdmin,
 };
-

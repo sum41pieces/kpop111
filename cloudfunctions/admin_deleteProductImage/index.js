@@ -1,152 +1,77 @@
-// cloudfunctions/admin_deleteProductImage/index.js
-// 管理员删除商品图片
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
 });
 
 const db = cloud.database();
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 
-/**
- * 验证管理员权限
- */
-function requireAdmin() {
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  if (!openid || openid !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
-  }
-  return { isAdmin: true, openid };
-}
-
-/**
- * admin_deleteProductImage
- * 删除商品图片
- * 入参：{
- *   productId: string,           // 必填
- *   fileID: string,              // 要删除的图片fileID
- *   deleteFromStorage: boolean  // 是否同时删除云存储文件（默认false）
- * }
- * 返回：{
- *   success: boolean,
- *   message: string
- * }
- */
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
   try {
-    requireAdmin();
+    await requireAdmin();
 
-    const { productId, fileID, deleteFromStorage = false } = event || {};
+    const { productId, fileID, deleteFromStorage = false } = event;
 
     if (!productId) {
-      return {
-        success: false,
-        message: 'productId 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
     }
 
     if (!fileID) {
-      return {
-        success: false,
-        message: 'fileID 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'fileID is required.', code: 'INVALID_PARAM' };
     }
 
-    // 检查商品是否存在
     const productRes = await db.collection('products').doc(productId).get();
     if (!productRes.data) {
-      return {
-        success: false,
-        message: '商品不存在',
-        code: 'PRODUCT_NOT_FOUND',
-      };
+      return { success: false, message: 'Product not found.', code: 'PRODUCT_NOT_FOUND' };
     }
 
     const product = productRes.data;
-    let images = product.images || [];
-
-    // 移除指定fileID的图片
+    let images = Array.isArray(product.images) ? product.images : [];
     const beforeCount = images.length;
-    images = images.filter(img => img.fileID !== fileID);
 
-    if (images.length === beforeCount) {
-      return {
-        success: false,
-        message: '图片不存在',
-        code: 'IMAGE_NOT_FOUND',
-      };
-    }
-
-    // 重新排序（保持order连续）
-    images = images.map((img, index) => ({
+    images = images.filter((img) => img.fileID !== fileID).map((img, index) => ({
       ...img,
       order: index,
     }));
 
-    // 更新商品
+    if (images.length === beforeCount) {
+      return { success: false, message: 'Image not found.', code: 'IMAGE_NOT_FOUND' };
+    }
+
     await db.collection('products').doc(productId).update({
       data: {
-        images: images,
+        images,
         updated_at: new Date(),
       },
     });
 
-    // 同步 media_library 引用移除
-    try {
-      const mediaRes = await db.collection('media_library').where({ fileID }).limit(1).get();
-      if (mediaRes.data && mediaRes.data.length) {
-        const record = mediaRes.data[0];
-        const buckets = ['products', 'banners', 'posts', 'avatars', 'others'];
-        const usedBy = {};
-        buckets.forEach(k => {
-          const arr = record.usedBy && Array.isArray(record.usedBy[k]) ? record.usedBy[k] : [];
-          usedBy[k] = k === 'products' ? arr.filter(x => x !== productId) : arr;
-        });
-        const refCount = buckets.reduce((sum, k) => sum + (Array.isArray(usedBy[k]) ? usedBy[k].length : 0), 0);
-        await db.collection('media_library').doc(record._id).update({
-          data: {
-            usedBy,
-            refCount,
-            status: refCount === 0 ? 'unused' : 'active',
-            updatedAt: Date.now(),
-          },
-        });
-      }
-    } catch (err) {
-      console.warn('media_library removeUsed warn', err);
-    }
+    await cloud.callFunction({
+      name: 'image_removeUsed',
+      data: {
+        fileId: fileID,
+        type: 'products',
+        id: productId,
+      },
+    }).catch((err) => console.warn('image_removeUsed warn', err));
 
-    // 可选：删除云存储文件
     if (deleteFromStorage) {
-      try {
-        await cloud.deleteFile({
-          fileList: [fileID],
-        });
-      } catch (deleteError) {
-        console.warn('删除云存储文件失败', deleteError);
-        // 不阻止整个流程
-      }
+      await cloud.callFunction({
+        name: 'image_delete',
+        data: { fileId: fileID },
+      }).catch((err) => console.warn('image_delete warn', err));
     }
 
     return {
       success: true,
-      message: '图片删除成功',
+      message: 'Product image deleted successfully.',
     };
   } catch (error) {
     console.error('admin_deleteProductImage error', error);
-
-    if (error.code === 401) {
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
       return {
         success: false,
-        message: error.message || '无权限访问',
+        message: error.message || 'Unauthorized',
         code: 'UNAUTHORIZED',
         statusCode: 401,
       };
@@ -154,9 +79,8 @@ exports.main = async (event) => {
 
     return {
       success: false,
-      message: error.message || '删除图片失败',
+      message: error.message || 'Delete product image failed.',
       code: 'DELETE_IMAGE_ERROR',
     };
   }
 };
-

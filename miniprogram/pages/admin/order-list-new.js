@@ -1,16 +1,16 @@
 // pages/admin/order-list-new.js
-// 订单列表页（Sprint 2 新版本）
+// 鐠併垹宕熼崚妤勩€冩い纰夌礄Sprint 2 閺傛壆澧楅張顒婄礆
 
 const { callFunction } = require('../../utils/request');
-const { checkIsAdmin } = require('../../utils/admin');
+const { ensureAdmin } = require('../../utils/admin');
 
 const STATUS_OPTIONS = [
-  { label: '全部', value: '' },
-  { label: '待付款', value: 'pending' },
-  { label: '已付款', value: 'paid' },
-  { label: '已发货', value: 'shipped' },
-  { label: '已完成', value: 'completed' },
-  { label: '已取消', value: 'canceled' },
+  { label: 'All', value: '' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'Paid', value: 'paid' },
+  { label: 'Shipped', value: 'shipped' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Canceled', value: 'canceled' },
 ];
 
 Page({
@@ -21,16 +21,19 @@ Page({
     pageSize: 20,
     total: 0,
     hasMore: true,
-    filterStatus: '', // 筛选状态
+    filterStatus: '', // 缁涙盯鈧濮搁幀?
     statusOptions: STATUS_OPTIONS,
   },
 
-  onLoad() {
-    this.checkAdminPermission();
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     this.loadOrders(true);
   },
 
-  onShow() {
+  async onShow() {
+    const auth = await ensureAdmin({ force: false, showToast: false });
+    if (!auth) return;
     this.loadOrders(true);
   },
 
@@ -42,20 +45,8 @@ Page({
     this.loadOrders(false);
   },
 
-  checkAdminPermission() {
-    if (!checkIsAdmin()) {
-      wx.showToast({
-        title: '无权限访问',
-        icon: 'none',
-      });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-    }
-  },
-
   /**
-   * 加载订单列表
+   * 閸旂姾娴囩拋銏犲礋閸掓銆?
    */
   async loadOrders(refresh = false) {
     if (refresh) {
@@ -78,7 +69,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || '加载失败');
+        throw new Error(res.message || '閸旂姾娴囨径杈Е');
       }
 
       const orders = res.orders || [];
@@ -95,7 +86,7 @@ Page({
       });
     } catch (error) {
       console.error('loadOrders error', error);
-      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
+      wx.showToast({ title: error.message || '閸旂姾娴囨径杈Е', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -103,7 +94,7 @@ Page({
   },
 
   /**
-   * 筛选状态
+   * 缁涙盯鈧濮搁幀?
    */
   onStatusFilterChange(e) {
     const status = e.currentTarget.dataset.status;
@@ -112,7 +103,7 @@ Page({
   },
 
   /**
-   * 查看订单详情
+   * 閺屻儳婀呯拋銏犲礋鐠囷附鍎?
    */
   viewOrderDetail(e) {
     const orderId = e.currentTarget.dataset.id;
@@ -123,28 +114,28 @@ Page({
   },
 
   /**
-   * 获取状态标签
+   * 閼惧嘲褰囬悩鑸碘偓浣圭垼缁?
    */
   getStatusLabel(status) {
     const map = {
-      pending: '待付款',
-      paid: '已付款',
-      shipped: '已发货',
-      completed: '已完成',
-      canceled: '已取消',
+      pending: 'Pending',
+      paid: 'Paid',
+      shipped: 'Shipped',
+      completed: 'Completed',
+      canceled: 'Canceled',
     };
     return map[status] || status;
   },
 
   /**
-   * 格式化价格
+   * 閺嶇厧绱￠崠鏍︾幆閺?
    */
   formatPrice(price) {
     return (price / 100).toFixed(2);
   },
 
   /**
-   * 格式化时间
+   * 閺嶇厧绱￠崠鏍ㄦ闂?
    */
   formatTime(timestamp) {
     if (!timestamp) return '-';

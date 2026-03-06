@@ -1,4 +1,5 @@
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -6,16 +7,14 @@ cloud.init({
 
 const db = cloud.database();
 
-/**
- * fetchOrders
- * 后台订单列表
- * 入参：{ page = 1, pageSize = 10, status? }
- */
 exports.main = async (event = {}) => {
   try {
+    await requireAdmin();
+
     const { page = 1, pageSize = 10, status } = event;
-    const limit = Number(pageSize) || 10;
-    const skip = (Number(page) - 1) * limit;
+    const limit = Math.max(1, Math.min(100, Number(pageSize) || 10));
+    const currentPage = Math.max(1, Number(page) || 1);
+    const skip = (currentPage - 1) * limit;
 
     const where = {};
     if (status && status !== 'all') {
@@ -24,8 +23,7 @@ exports.main = async (event = {}) => {
 
     const [countRes, listRes] = await Promise.all([
       db.collection('orders').where(where).count(),
-      db
-        .collection('orders')
+      db.collection('orders')
         .where(where)
         .orderBy('created_at', 'desc')
         .skip(skip)
@@ -37,17 +35,24 @@ exports.main = async (event = {}) => {
       success: true,
       data: listRes.data || [],
       total: countRes.total || 0,
-      page: Number(page),
+      page: currentPage,
       pageSize: limit,
     };
   } catch (error) {
     console.error('fetchOrders error', error);
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
+      return {
+        success: false,
+        message: error.message || 'Unauthorized',
+        code: 'UNAUTHORIZED',
+        statusCode: 401,
+      };
+    }
+
     return {
       success: false,
-      message: error.message || '获取订单失败',
+      message: error.message || 'Fetch orders failed.',
       code: 'FETCH_ORDERS_ERROR',
     };
   }
 };
-
-

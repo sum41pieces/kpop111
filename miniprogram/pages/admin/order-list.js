@@ -1,18 +1,18 @@
 const { callFunction } = require('../../utils/request');
 const { formatDate } = require('../../utils/common');
-const { isAdminAuthed } = require('../../utils/auth');
+const { ensureAdmin } = require('../../utils/admin');
 
 const STATUS_TABS = [
-  { label: '全部', value: 'all' },
-  { label: '待支付', value: 'pending' },
-  { label: '已付款', value: 'paid' },
-  { label: '已取消', value: 'cancelled' },
+  { label: 'All', value: 'all' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'Paid', value: 'paid' },
+  { label: 'Canceled', value: 'cancelled' },
 ];
 
 const STATUS_MAP = {
-  pending: '待支付',
-  paid: '已付款',
-  cancelled: '已取消',
+  pending: 'Pending',
+  paid: 'Paid',
+  cancelled: 'Canceled',
 };
 
 Page({
@@ -28,11 +28,9 @@ Page({
     hasMore: true,
   },
 
-  onLoad() {
-    if (!isAdminAuthed()) {
-      wx.redirectTo({ url: '/pages/admin/login' });
-      return;
-    }
+  async onLoad() {
+    const auth = await ensureAdmin();
+    if (!auth) return;
     this.fetchOrders(true);
   },
 
@@ -71,7 +69,7 @@ Page({
         status: this.data.currentStatus,
       });
       if (!res.success) {
-        throw new Error(res.message || '加载失败');
+        throw new Error(res.message || 'Load failed');
       }
       const data = (res.data || []).map((item) => ({
         ...item,
@@ -90,7 +88,7 @@ Page({
       });
     } catch (error) {
       console.error('fetchOrders error', error);
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      wx.showToast({ title: 'Load failed', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -113,28 +111,28 @@ Page({
     const id = e.currentTarget.dataset.id;
     if (!id) return;
     wx.showModal({
-      title: '标记支付',
-      content: '确认将该订单标记为已付款？',
+      title: 'Mark as paid',
+      content: 'Mark this order as paid?',
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          wx.showLoading({ title: '更新中', mask: true });
+          wx.showLoading({ title: 'Updating', mask: true });
           const result = await callFunction('payOrder', {
             order_id: id,
           });
           wx.hideLoading();
           if (!result.success) {
-            wx.showToast({ title: result.message || '更新失败', icon: 'none' });
+            wx.showToast({ title: result.message || 'Update failed', icon: 'none' });
             return;
           }
-          wx.showToast({ title: '已更新', icon: 'success' });
+          wx.showToast({ title: 'Updated', icon: 'success' });
           this.setData({ page: 1, hasMore: true }, () => {
             this.fetchOrders(true);
           });
         } catch (err) {
           wx.hideLoading();
           console.error('markPaid error', err);
-          wx.showToast({ title: '更新失败', icon: 'none' });
+          wx.showToast({ title: 'Update failed', icon: 'none' });
         }
       },
     });

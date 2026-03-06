@@ -1,15 +1,19 @@
+const { clearAdminCache } = require('./admin');
+
 const DEFAULT_OPTIONS = {
   loading: false,
-  loadingText: '加载中',
+  loadingText: 'Loading',
   toastError: true,
-  errorMessage: '请求失败',
+  errorMessage: 'Request failed',
 };
 
 const callFunction = async (name, data = {}, options = {}) => {
   const opts = { ...DEFAULT_OPTIONS, ...options };
+
   if (!name) {
-    throw new Error('callFunction 需传入云函数名称');
+    throw new Error('callFunction requires a cloud function name.');
   }
+
   try {
     if (opts.loading) {
       wx.showLoading({
@@ -17,23 +21,30 @@ const callFunction = async (name, data = {}, options = {}) => {
         mask: true,
       });
     }
+
     const res = await wx.cloud.callFunction({
       name,
       data,
     });
+
     const result = res.result || {};
+    if (result.code === 'UNAUTHORIZED' || result.statusCode === 401) {
+      clearAdminCache();
+    }
+
     if (opts.toastError && result.success === false) {
       wx.showToast({
         title: result.message || opts.errorMessage,
         icon: 'none',
       });
     }
+
     return result;
   } catch (error) {
     console.error(`callFunction ${name} error`, error);
     if (opts.toastError) {
       wx.showToast({
-        title: opts.errorMessage || '网络异常',
+        title: opts.errorMessage || 'Network error',
         icon: 'none',
       });
     }
@@ -48,5 +59,3 @@ const callFunction = async (name, data = {}, options = {}) => {
 module.exports = {
   callFunction,
 };
-
-

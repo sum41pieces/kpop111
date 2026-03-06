@@ -1,5 +1,6 @@
 const { callFunction } = require('../../utils/request');
 const { setAdminSession, isAdminAuthed } = require('../../utils/auth');
+const { refreshAdminStatus } = require('../../utils/admin');
 
 const CACHE_KEY = 'ADMIN_LOGIN_CACHE';
 
@@ -53,7 +54,7 @@ Page({
 
   showHelp() {
     wx.showToast({
-      title: '请联系技术负责人重置密码',
+      title: 'Make sure current WeChat account exists in admins collection',
       icon: 'none',
     });
   },
@@ -65,15 +66,6 @@ Page({
   },
 
   validate() {
-    const { username, password } = this.data;
-    if (!username.trim()) {
-      this.setData({ errorMessage: '请输入管理员账号' });
-      return false;
-    }
-    if (!password) {
-      this.setData({ errorMessage: '请输入密码' });
-      return false;
-    }
     return true;
   },
 
@@ -87,22 +79,21 @@ Page({
         'adminLogin',
         {
           username: this.data.username.trim(),
-          password: this.data.password,
         },
-        { loading: true, loadingText: '验证中' },
+        { loading: true, loadingText: 'Checking access' },
       );
 
-      if (!result.success || !result.data || !result.data.token) {
+      if (!result.success || !result.data || !result.data.admin) {
         this.setData({
-          errorMessage: result.message || '登录失败',
+          errorMessage: result.message || 'Current WeChat account has no admin access',
         });
         return;
       }
 
       setAdminSession({
-        token: result.data.token,
         admin: result.data.admin,
       });
+      await refreshAdminStatus({ force: true });
 
       if (this.data.rememberPassword) {
         wx.setStorageSync(CACHE_KEY, {
@@ -114,7 +105,7 @@ Page({
       }
 
       wx.showToast({
-        title: '验证成功',
+        title: 'Access granted',
         icon: 'success',
       });
 
@@ -126,7 +117,7 @@ Page({
     } catch (error) {
       console.error('submitForm error', error);
       this.setData({
-        errorMessage: '网络异常，请稍后重试',
+        errorMessage: 'Permission check failed, please try again later',
       });
     } finally {
       this.setData({ submitting: false });
