@@ -22,7 +22,7 @@
         </view>
         <view class="row">
           <text class="label">Amount</text>
-          <text class="value price">￥{{item.total_display}}</text>
+          <text class="value price">RM {{item.total_display}}</text>
         </view>
         <view class="row">
           <text class="label">Created</text>
