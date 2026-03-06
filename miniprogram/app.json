@@ -76,7 +76,7 @@
       },
       {
         "pagePath": "pages/admin/index",
-        "text": "Admin",
+        "text": "后台",
         "iconPath": "images/icons/admin.png",
         "selectedIconPath": "images/icons/admin-active.png"
       }

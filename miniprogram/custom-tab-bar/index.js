@@ -1,42 +1,38 @@
 const { checkIsAdmin, refreshAdminStatus } = require('../utils/admin');
 
-function buildTabs(isAdmin) {
-  const allTabs = [
-    {
-      pagePath: '/pages/home/home',
-      text: 'Home',
-      iconPath: '/images/icons/home.png',
-      selectedIconPath: '/images/icons/home-active.png',
-    },
-    {
-      pagePath: '/pages/list/index',
-      text: 'Shop',
-      iconPath: '/images/icons/goods.png',
-      selectedIconPath: '/images/icons/goods-active.png',
-    },
-    {
-      pagePath: '/pages/cart/index',
-      text: 'Cart',
-      iconPath: '/images/icons/business.png',
-      selectedIconPath: '/images/icons/business-active.png',
-    },
-    {
-      pagePath: '/pages/orders/index',
-      text: 'Mine',
-      iconPath: '/images/icons/usercenter.png',
-      selectedIconPath: '/images/icons/usercenter-active.png',
-    },
-    {
-      pagePath: '/pages/admin/index',
-      text: 'Admin',
-      iconPath: '/images/icons/admin.png',
-      selectedIconPath: '/images/icons/admin-active.png',
-      adminOnly: true,
-    },
-  ];
-
-  return isAdmin ? allTabs : allTabs.filter((tab) => !tab.adminOnly);
-}
+const TABS = [
+  {
+    pagePath: '/pages/home/home',
+    text: 'Home',
+    iconPath: '/images/icons/home.png',
+    selectedIconPath: '/images/icons/home-active.png',
+  },
+  {
+    pagePath: '/pages/list/index',
+    text: 'Shop',
+    iconPath: '/images/icons/goods.png',
+    selectedIconPath: '/images/icons/goods-active.png',
+  },
+  {
+    pagePath: '/pages/cart/index',
+    text: 'Cart',
+    iconPath: '/images/icons/business.png',
+    selectedIconPath: '/images/icons/business-active.png',
+  },
+  {
+    pagePath: '/pages/orders/index',
+    text: 'Mine',
+    iconPath: '/images/icons/usercenter.png',
+    selectedIconPath: '/images/icons/usercenter-active.png',
+  },
+  {
+    pagePath: '/pages/admin/index',
+    text: '后台',
+    iconPath: '/images/icons/admin.png',
+    selectedIconPath: '/images/icons/admin-active.png',
+    adminOnly: true,
+  },
+];
 
 Component({
   data: {
@@ -45,7 +41,7 @@ Component({
     selectedColor: '#111111',
     backgroundColor: '#ffffff',
     borderStyle: 'black',
-    list: buildTabs(false),
+    list: TABS,
   },
 
   attached() {
@@ -63,8 +59,7 @@ Component({
 
   methods: {
     updateTabList() {
-      const visibleTabs = buildTabs(checkIsAdmin());
-      this.setData({ list: visibleTabs });
+      this.setData({ list: TABS });
       this.updateSelected();
     },
 
@@ -82,6 +77,15 @@ Component({
 
     switchTab(e) {
       const { path, index } = e.currentTarget.dataset;
+      if (!path) return;
+
+      if (path === '/pages/admin/index' && !checkIsAdmin()) {
+        wx.navigateTo({
+          url: '/pages/admin/login',
+        });
+        return;
+      }
+
       this.setData({ selected: index });
       wx.switchTab({ url: path });
     },
