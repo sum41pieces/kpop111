@@ -27,10 +27,11 @@ exports.main = async (event = {}) => {
     }
 
     const order = res.data;
+    const linkedProductId = order.productId || order.product_id || '';
     let product = null;
-    if (order.productId) {
+    if (linkedProductId) {
       try {
-        const productRes = await db.collection('products').doc(order.productId).get();
+        const productRes = await db.collection('products').doc(linkedProductId).get();
         product = productRes.data || null;
       } catch (error) {
         console.warn('fetch product for order detail failed', error);

@@ -30,19 +30,19 @@
       </view>
       <view class="order-info">
         <text class="info-label">Product ID:</text>
-        <text class="info-value">{{item.productId}}</text>
+        <text class="info-value">{{item.productIdDisplay}}</text>
       </view>
       <view class="order-info">
         <text class="info-label">Quantity:</text>
-        <text class="info-value">{{item.count}}</text>
+        <text class="info-value">{{item.countDisplay}}</text>
       </view>
       <view class="order-info">
         <text class="info-label">Amount:</text>
-        <text class="info-value price">RM {{formatPrice(item.price * item.count)}}</text>
+        <text class="info-value price">RM {{item.amountFormatted}}</text>
       </view>
       <view class="order-info">
         <text class="info-label">Created at:</text>
-        <text class="info-value">{{formatTime(item.createTime)}}</text>
+        <text class="info-value">{{item.createdTimeDisplay}}</text>
       </view>
     </view>
   </view>

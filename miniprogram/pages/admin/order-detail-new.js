@@ -54,9 +54,21 @@ Page({
 
       const order = res.order;
       const statusIndex = STATUS_OPTIONS.findIndex((opt) => opt.value === order.status);
-      const itemCount = order.count || (order.items && order.items.length > 0 ? order.items[0].qty : 0) || 0;
-      const unitPrice = order.price || (order.items && order.items.length > 0 ? order.items[0].price : 0) || 0;
-      const totalAmount = order.total || unitPrice * itemCount;
+      const items = Array.isArray(order.items) ? order.items : [];
+      const itemCount = Number(order.count)
+        || items.reduce((sum, item) => sum + (Number(item.qty || item.quantity || 0)), 0)
+        || 0;
+      const unitPrice = Number(order.price)
+        || (items.length > 0 ? Number(items[0].price || 0) : 0)
+        || 0;
+      const totalAmount = Number(order.total_amount)
+        || Number(order.total)
+        || items.reduce((sum, item) => {
+          const qty = Number(item.qty || item.quantity || 0);
+          const price = Number(item.price || 0);
+          return sum + (qty * price);
+        }, 0)
+        || (unitPrice * itemCount);
       const createdAt = order.createTime || order.created_at || Date.now();
       const address = order.address && typeof order.address === 'object' ? order.address : null;
       const addressEntries = address

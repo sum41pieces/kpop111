@@ -68,7 +68,7 @@ Page({
         throw new Error(res.message || 'Load failed');
       }
 
-      const orders = res.orders || [];
+      const orders = (res.orders || []).map((order) => this.normalizeOrder(order));
       const total = res.total || 0;
       const list = isRefresh ? orders : this.data.orders.concat(orders);
       const hasMore = list.length < total;
@@ -127,5 +127,30 @@ Page({
     if (!timestamp) return '-';
     const date = new Date(timestamp);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  },
+
+  normalizeOrder(order = {}) {
+    const items = Array.isArray(order.items) ? order.items : [];
+    const count = Number(order.count)
+      || items.reduce((sum, item) => sum + Number(item.qty || item.quantity || 0), 0)
+      || 0;
+    const amount = Number(order.total_amount)
+      || Number(order.total)
+      || items.reduce((sum, item) => {
+        const qty = Number(item.qty || item.quantity || 0);
+        const price = Number(item.price || 0);
+        return sum + (qty * price);
+      }, 0)
+      || ((Number(order.price) || 0) * count);
+    const createdAt = order.createTime || order.created_at || null;
+
+    return {
+      ...order,
+      productIdDisplay: order.productId || order.product_id || '-',
+      countDisplay: count,
+      amountDisplay: amount,
+      amountFormatted: this.formatPrice(amount),
+      createdTimeDisplay: this.formatTime(createdAt),
+    };
   },
 });
