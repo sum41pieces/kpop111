@@ -1,18 +1,16 @@
 <view class="order-page">
   <view class="status-tabs">
     <block wx:for="{{statusTabs}}" wx:key="value">
-      <view
-        class="tab {{currentStatus === item.value ? 'active' : ''}}"
-        data-value="{{item.value}}"
-        bindtap="switchStatus"
-      >{{item.label}}</view>
+      <view class="tab {{currentStatus === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="switchStatus">
+        {{item.label}}
+      </view>
     </block>
   </view>
 
   <loading-skeleton loading="{{loading && !orders.length}}" count="3"></loading-skeleton>
 
   <view wx:if="{{!orders.length && !loading}}" class="empty-box">
-    暂无订单
+    No orders yet
   </view>
 
   <view class="order-list">
@@ -23,28 +21,28 @@
           <text class="status {{item.status}}">{{statusMap[item.status] || item.status}}</text>
         </view>
         <view class="row">
-          <text class="label">金额</text>
-          <text class="value price">¥{{item.total_amount}}</text>
+          <text class="label">Amount</text>
+          <text class="value price">￥{{item.total_display}}</text>
         </view>
         <view class="row">
-          <text class="label">下单时间</text>
+          <text class="label">Created</text>
           <text class="value">{{item.created_display}}</text>
         </view>
-        <view class="items">
-          <block wx:for="{{item.items}}" wx:key="album_id">
-            <text class="item">{{item2.title}}×{{item2.quantity}}</text>
+        <view class="items" wx:if="{{item.items && item.items.length}}">
+          <block wx:for="{{item.items}}" wx:key="album_id" wx:for-item="orderItem">
+            <text class="item">{{orderItem.title}} x {{orderItem.quantity}}</text>
           </block>
         </view>
         <view class="actions">
-          <button class="btn ghost" size="mini" data-id="{{item._id}}" bindtap="viewDetail">查看详情</button>
-          <button class="btn" size="mini" data-id="{{item._id}}" bindtap="markPaid" wx:if="{{item.status === 'pending'}}">标记已付</button>
+          <button class="btn ghost" size="mini" data-id="{{item._id}}" bindtap="viewDetail">Details</button>
+          <button class="btn" size="mini" data-id="{{item._id}}" data-status="paid" bindtap="updateStatus" wx:if="{{item.status === 'pending'}}">Mark paid</button>
+          <button class="btn" size="mini" data-id="{{item._id}}" data-status="shipped" bindtap="updateStatus" wx:if="{{item.status === 'paid'}}">Mark shipped</button>
+          <button class="btn" size="mini" data-id="{{item._id}}" data-status="completed" bindtap="updateStatus" wx:if="{{item.status === 'shipped'}}">Complete</button>
         </view>
       </view>
     </block>
   </view>
 
-  <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadMore">加载更多</view>
-  <view wx:if="{{!hasMore && orders.length}}" class="load-more done">已显示全部</view>
+  <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadMore">Load more</view>
+  <view wx:if="{{!hasMore && orders.length}}" class="load-more done">No more orders</view>
 </view>
-
-

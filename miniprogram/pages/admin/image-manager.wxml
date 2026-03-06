@@ -1,72 +1,24 @@
 <view class="image-manager-page">
   <view class="toolbar">
     <view class="filter-section">
-      <view class="filter-title">筛选条件</view>
+      <view class="filter-title">Filters</view>
       <view class="filter-tabs">
-        <view
-          class="filter-tab {{filterRefCount === 0 ? 'active' : ''}}"
-          bindtap="onFilterRefCountZero"
-        >
-          未使用 (refCount=0)
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'unused' ? 'active' : ''}}"
-          data-status="unused"
-          bindtap="onFilterStatusChange"
-        >
-          未使用
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'orphan' ? 'active' : ''}}"
-          data-status="orphan"
-          bindtap="onFilterStatusChange"
-        >
-          孤儿图片
-        </view>
-        <view
-          class="filter-tab {{filterStatus === 'active' ? 'active' : ''}}"
-          data-status="active"
-          bindtap="onFilterStatusChange"
-        >
-          使用中
-        </view>
-        <view
-          class="filter-tab {{filterType === 'products' ? 'active' : ''}}"
-          data-type="products"
-          bindtap="onFilterTypeChange"
-        >
-          商品图片
-        </view>
-        <view
-          class="filter-tab {{filterType === 'banners' ? 'active' : ''}}"
-          data-type="banners"
-          bindtap="onFilterTypeChange"
-        >
-          Banner图片
-        </view>
-        <view
-          class="filter-tab {{filterStatus === '' && filterType === '' && filterRefCount === null ? 'active' : ''}}"
-          data-status=""
-          data-type=""
-          bindtap="onFilterStatusChange"
-        >
-          全部
-        </view>
+        <view class="filter-tab {{filterRefCount === 0 ? 'active' : ''}}" bindtap="onFilterRefCountZero">Unused by refCount</view>
+        <view class="filter-tab {{filterStatus === 'unused' ? 'active' : ''}}" data-status="unused" bindtap="onFilterStatusChange">Unused</view>
+        <view class="filter-tab {{filterStatus === 'orphan' ? 'active' : ''}}" data-status="orphan" bindtap="onFilterStatusChange">Orphan</view>
+        <view class="filter-tab {{filterStatus === 'active' ? 'active' : ''}}" data-status="active" bindtap="onFilterStatusChange">Active</view>
+        <view class="filter-tab {{filterType === 'products' ? 'active' : ''}}" data-type="products" bindtap="onFilterTypeChange">Products</view>
+        <view class="filter-tab {{filterType === 'banners' ? 'active' : ''}}" data-type="banners" bindtap="onFilterTypeChange">Banners</view>
+        <view class="filter-tab {{filterStatus === '' && filterType === '' && filterRefCount === null ? 'active' : ''}}" data-status="" bindtap="onFilterStatusChange">All</view>
       </view>
     </view>
   </view>
 
-  <view wx:if="{{loading && mediaList.length === 0}}" class="loading">加载中...</view>
-  <view wx:if="{{!loading && mediaList.length === 0}}" class="empty">
-    暂无图片
-  </view>
+  <view wx:if="{{loading && mediaList.length === 0}}" class="loading">Loading...</view>
+  <view wx:if="{{!loading && mediaList.length === 0}}" class="empty">No images found</view>
 
   <view class="media-list">
-    <view
-      wx:for="{{mediaList}}"
-      wx:key="_id"
-      class="media-item"
-    >
+    <view wx:for="{{mediaList}}" wx:key="_id" class="media-item">
       <checkbox
         class="selector"
         wx:if="{{item.refCount === 0}}"
@@ -76,36 +28,30 @@
         data-refcount="{{item.refCount}}"
         bindtap="toggleSelect"
       />
-      <image
-        class="media-image"
-        mode="aspectFill"
-        src="{{item.fileID}}"
-        data-fileid="{{item.fileID}}"
-        bindtap="previewImage"
-      />
+      <image class="media-image" mode="aspectFill" src="{{item.fileID}}" data-fileid="{{item.fileID}}" bindtap="previewImage" />
       <view class="media-info">
         <view class="info-row">
-          <text class="label">文件ID:</text>
+          <text class="label">File ID</text>
           <text class="value fileid">{{item.fileID}}</text>
         </view>
         <view class="info-row">
-          <text class="label">引用数:</text>
+          <text class="label">References</text>
           <text class="value {{item.refCount === 0 ? 'warn' : ''}}">{{item.refCount}}</text>
         </view>
         <view class="info-row">
-          <text class="label">状态:</text>
+          <text class="label">Status</text>
           <text class="value status-{{item.status}}">{{item.status}}</text>
         </view>
         <view class="info-row">
-          <text class="label">使用情况:</text>
+          <text class="label">Used by</text>
           <text class="value">{{item.usedBySummary}}</text>
         </view>
         <view class="info-row">
-          <text class="label">创建时间:</text>
+          <text class="label">Created</text>
           <text class="value">{{item.createdAtFormatted}}</text>
         </view>
         <view class="info-row">
-          <text class="label">最后使用:</text>
+          <text class="label">Last used</text>
           <text class="value">{{item.lastUsedAtFormatted}}</text>
         </view>
         <view class="item-actions">
@@ -113,24 +59,23 @@
             wx:if="{{item.refCount === 0}}"
             class="action-btn delete"
             size="mini"
-            data-id="{{item._id}}"
             data-fileid="{{item.fileID}}"
             data-refcount="{{item.refCount}}"
             bindtap="deleteImage"
           >
-            删除
+            Delete
           </button>
-          <text wx:else class="action-hint">无法删除（有引用）</text>
+          <text wx:else class="action-hint">Cannot delete while referenced</text>
         </view>
       </view>
     </view>
   </view>
 
   <view wx:if="{{selectedIds.length > 0}}" class="batch-bar">
-    <text>已选 {{selectedIds.length}} 项（仅未引用可删）</text>
-    <button class="btn delete" size="mini" bindtap="batchDeleteSelected">批量删除</button>
+    <text>Selected {{selectedIds.length}} items</text>
+    <button class="btn delete" size="mini" bindtap="batchDeleteSelected">Batch delete</button>
   </view>
 
-  <view wx:if="{{loading && mediaList.length > 0}}" class="loading-more">加载更多...</view>
-  <view wx:if="{{!hasMore && mediaList.length > 0}}" class="no-more">没有更多了</view>
+  <view wx:if="{{loading && mediaList.length > 0}}" class="loading-more">Loading more...</view>
+  <view wx:if="{{!hasMore && mediaList.length > 0}}" class="no-more">No more items</view>
 </view>
