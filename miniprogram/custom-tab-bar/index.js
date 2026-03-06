@@ -46,7 +46,13 @@ Component({
 
   pageLifetimes: {
     show() {
-      this.updateTabList();
+      refreshAdminStatus({ force: true })
+        .catch((error) => {
+          console.warn('tabBar page show refreshAdminStatus error', error);
+        })
+        .finally(() => {
+          this.updateTabList();
+        });
     },
   },
 

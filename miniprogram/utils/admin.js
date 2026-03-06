@@ -45,6 +45,13 @@ async function refreshAdminStatus(options = {}) {
   });
 
   const result = res.result || {};
+  if (result.success === false) {
+    if (cache && cache.isAdmin) {
+      return cache;
+    }
+    throw new Error(result.message || '管理员状态校验失败');
+  }
+
   const payload = {
     isAdmin: !!result.isAdmin,
     openid: result.openid || getCurrentOpenId(),

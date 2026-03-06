@@ -5,9 +5,9 @@ cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
 });
 
-exports.main = async (event, context) => {
+exports.main = async () => {
   try {
-    const wxContext = context || cloud.getWXContext();
+    const wxContext = cloud.getWXContext();
     const openid = wxContext.OPENID;
 
     if (!openid) {
@@ -16,7 +16,7 @@ exports.main = async (event, context) => {
         isAdmin: false,
         openid: null,
         admin: null,
-        message: 'Failed to resolve current user.',
+        message: '未能识别当前用户身份。',
       };
     }
 
@@ -28,7 +28,7 @@ exports.main = async (event, context) => {
       isAdmin,
       openid,
       admin: isAdmin ? toAdminProfile(admin, openid) : null,
-      message: 'Admin status loaded.',
+      message: '管理员状态获取成功。',
     };
   } catch (error) {
     console.error('adminCheck error', error);
@@ -37,7 +37,7 @@ exports.main = async (event, context) => {
       isAdmin: false,
       openid: null,
       admin: null,
-      message: error.message || 'Admin check failed.',
+      message: error.message || '管理员状态校验失败。',
     };
   }
 };
