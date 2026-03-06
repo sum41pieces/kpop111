@@ -1,15 +1,15 @@
 <view class="login-page">
   <view class="hero">
-    <text class="brand">YetiMall Admin</text>
-    <text class="desc">Use the current WeChat account to verify admin access.</text>
+    <text class="brand">后台登录</text>
+    <text class="desc">使用当前微信账号校验后台权限。</text>
   </view>
 
   <view class="form-card">
     <view class="field">
-      <text class="label">Admin username (optional)</text>
+      <text class="label">管理员用户名（可选）</text>
       <input
         class="input"
-        placeholder="Optional username in admins collection"
+        placeholder="可填写 admins 集合中的用户名"
         value="{{username}}"
         data-field="username"
         bindinput="onInput"
@@ -19,8 +19,8 @@
     </view>
 
     <view class="tips">
-      <text>This version no longer trusts hardcoded openid or local password.</text>
-      <text>After you tap the button, the current WeChat account will be checked against the admins collection.</text>
+      <text>当前版本不再信任前端写死 openid 或本地密码。</text>
+      <text>点击按钮后，会用当前微信账号去校验 admins 集合中的管理员身份。</text>
     </view>
 
     <view wx:if="{{errorMessage}}" class="error-box">
@@ -33,11 +33,11 @@
       disabled="{{submitting}}"
       bindtap="submitForm"
     >
-      Verify and enter admin
+      校验并进入后台
     </button>
     <button class="btn ghost" bindtap="backToUser">
-      Back to user side
+      返回用户端
     </button>
-    <text class="helper" bindtap="showHelp">Make sure the current account exists in the admins collection first.</text>
+    <text class="helper" bindtap="showHelp">请先确认当前账号已存在于 admins 集合中。</text>
   </view>
 </view>

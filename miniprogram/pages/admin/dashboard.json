@@ -2,6 +2,6 @@
   "usingComponents": {
     "loading-skeleton": "/components/loading-skeleton/index"
   },
-  "navigationBarTitleText": "Admin dashboard",
+  "navigationBarTitleText": "后台主页",
   "navigationBarBackgroundColor": "#ffffff"
 }

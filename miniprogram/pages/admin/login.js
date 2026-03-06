@@ -54,7 +54,7 @@ Page({
 
   showHelp() {
     wx.showToast({
-      title: 'Make sure current WeChat account exists in admins collection',
+      title: '请先确认当前微信账号已加入 admins 集合',
       icon: 'none',
     });
   },
@@ -80,12 +80,12 @@ Page({
         {
           username: this.data.username.trim(),
         },
-        { loading: true, loadingText: 'Checking access' },
+        { loading: true, loadingText: '校验权限中' },
       );
 
       if (!result.success || !result.data || !result.data.admin) {
         this.setData({
-          errorMessage: result.message || 'Current WeChat account has no admin access',
+          errorMessage: result.message || '当前微信账号没有后台权限',
         });
         return;
       }
@@ -105,7 +105,7 @@ Page({
       }
 
       wx.showToast({
-        title: 'Access granted',
+        title: '已进入后台',
         icon: 'success',
       });
 
@@ -117,7 +117,7 @@ Page({
     } catch (error) {
       console.error('submitForm error', error);
       this.setData({
-        errorMessage: 'Permission check failed, please try again later',
+        errorMessage: '权限校验失败，请稍后再试',
       });
     } finally {
       this.setData({ submitting: false });
