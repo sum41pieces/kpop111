@@ -1,16 +1,16 @@
 <view class="edit-page">
   <view class="section">
-    <view class="section-title">基础信息</view>
+    <view class="section-title">Basic info</view>
     <view class="field">
-      <text class="label">商品标题 *</text>
-      <input class="input" placeholder="请输入商品标题" value="{{form.title}}" bindinput="onInput" data-field="title" />
+      <text class="label">Product title *</text>
+      <input class="input" placeholder="Enter product title" value="{{form.title}}" bindinput="onInput" data-field="title" />
     </view>
     <view class="field">
-      <text class="label">副标题</text>
-      <input class="input" placeholder="简短描述（可选）" value="{{form.subtitle}}" bindinput="onInput" data-field="subtitle" />
+      <text class="label">Subtitle</text>
+      <input class="input" placeholder="Short subtitle" value="{{form.subtitle}}" bindinput="onInput" data-field="subtitle" />
     </view>
     <view class="field">
-      <text class="label">分类</text>
+      <text class="label">Category</text>
       <picker mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange">
         <view class="picker">{{categoryLabel}}</view>
       </picker>
@@ -18,7 +18,7 @@
   </view>
 
   <view class="section">
-    <view class="section-title">封面图片</view>
+    <view class="section-title">Cover image</view>
     <image-picker
       mode="cover"
       module="products"
@@ -32,19 +32,19 @@
   </view>
 
   <view class="section">
-    <view class="section-title">价格与库存</view>
+    <view class="section-title">Price and stock</view>
     <view class="field inline">
       <view class="half">
-        <text class="label">价格（¥） *</text>
+        <text class="label">Price (MYR) *</text>
         <input class="input" type="digit" placeholder="0.00" value="{{form.price}}" bindinput="onInput" data-field="price" />
       </view>
       <view class="half">
-        <text class="label">库存 *</text>
+        <text class="label">Stock *</text>
         <input class="input" type="number" placeholder="0" value="{{form.stock}}" bindinput="onInput" data-field="stock" />
       </view>
     </view>
     <view class="field">
-      <text class="label">成本价（¥）</text>
+      <text class="label">Cost (MYR)</text>
       <input class="input" type="digit" placeholder="0.00" value="{{form.cost}}" bindinput="onInput" data-field="cost" />
     </view>
   </view>
@@ -54,20 +54,20 @@
   </view>
 
   <view class="section">
-    <view class="section-title">上架状态</view>
+    <view class="section-title">Publish status</view>
     <view class="switch-row">
-      <text>是否上架</text>
+      <text>Published</text>
       <switch checked="{{form.published}}" bindchange="onPublishedChange" />
     </view>
   </view>
 
   <view class="section">
-    <view class="section-title">商品描述</view>
-    <textarea class="textarea" placeholder="请输入详细介绍" value="{{form.description}}" bindinput="onInput" data-field="description"></textarea>
+    <view class="section-title">Description</view>
+    <textarea class="textarea" placeholder="Enter product description" value="{{form.description}}" bindinput="onInput" data-field="description"></textarea>
   </view>
 
   <view class="section">
-    <view class="section-title">商品图片</view>
+    <view class="section-title">Detail images</view>
     <image-picker
       mode="detail"
       module="products"
@@ -81,9 +81,7 @@
   </view>
 
   <view class="bottom-bar">
-    <button class="btn ghost" bindtap="goBack">取消</button>
-    <button class="btn primary" loading="{{saving}}" bindtap="submit">保存</button>
+    <button class="btn ghost" bindtap="goBack">Cancel</button>
+    <button class="btn primary" loading="{{saving}}" bindtap="submit">Save</button>
   </view>
 </view>
-
-
