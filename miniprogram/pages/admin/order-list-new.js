@@ -2,12 +2,12 @@ const { callFunction } = require('../../utils/request');
 const { ensureAdmin } = require('../../utils/admin');
 
 const STATUS_OPTIONS = [
-  { label: 'All', value: '' },
-  { label: 'Pending', value: 'pending' },
-  { label: 'Paid', value: 'paid' },
-  { label: 'Shipped', value: 'shipped' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Canceled', value: 'canceled' },
+  { label: '全部', value: '' },
+  { label: '待付款', value: 'pending' },
+  { label: '已付款', value: 'paid' },
+  { label: '已发货', value: 'shipped' },
+  { label: '已完成', value: 'completed' },
+  { label: '已取消', value: 'canceled' },
 ];
 
 Page({
@@ -65,7 +65,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const orders = (res.orders || []).map((order) => this.normalizeOrder(order));
@@ -82,7 +82,7 @@ Page({
       });
     } catch (error) {
       console.error('loadOrders error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -93,7 +93,7 @@ Page({
     this.loadOrders(false);
   },
 
-  onStatusFilterChange(e) {
+  onFilterStatusChange(e) {
     const status = e.currentTarget.dataset.status;
     this.setData({ filterStatus: status });
     this.loadOrders(true);
@@ -110,11 +110,11 @@ Page({
 
   getStatusLabel(status) {
     const map = {
-      pending: 'Pending',
-      paid: 'Paid',
-      shipped: 'Shipped',
-      completed: 'Completed',
-      canceled: 'Canceled',
+      pending: '待付款',
+      paid: '已付款',
+      shipped: '已发货',
+      completed: '已完成',
+      canceled: '已取消',
     };
     return map[status] || status;
   },

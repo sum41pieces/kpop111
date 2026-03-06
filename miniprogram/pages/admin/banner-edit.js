@@ -2,17 +2,17 @@ const { callFunction } = require('../../utils/request');
 const { ensureAdmin } = require('../../utils/admin');
 
 const TYPE_OPTIONS = [
-  { label: 'Hot', value: 'hot' },
-  { label: 'New', value: 'new' },
-  { label: 'Promo', value: 'promotion' },
-  { label: 'Custom', value: 'custom' },
+  { label: '热销', value: 'hot' },
+  { label: '新品', value: 'new' },
+  { label: '活动', value: 'promotion' },
+  { label: '自定义', value: 'custom' },
 ];
 
 const TARGET_TYPE_OPTIONS = [
-  { label: 'None', value: 'none' },
-  { label: 'Product', value: 'product' },
-  { label: 'Category', value: 'category' },
-  { label: 'URL', value: 'url' },
+  { label: '不跳转', value: 'none' },
+  { label: '商品', value: 'product' },
+  { label: '分类', value: 'category' },
+  { label: '链接', value: 'url' },
 ];
 
 Page({
@@ -47,16 +47,16 @@ Page({
     });
 
     if (mode === 'edit' && bannerId) {
-      wx.setNavigationBarTitle({ title: 'Edit banner' });
+      wx.setNavigationBarTitle({ title: '编辑 Banner' });
       this.loadBannerDetail(bannerId);
     } else {
-      wx.setNavigationBarTitle({ title: 'Create banner' });
+      wx.setNavigationBarTitle({ title: '新建 Banner' });
     }
   },
 
   async loadBannerDetail(bannerId) {
     try {
-      wx.showLoading({ title: 'Loading', mask: true });
+      wx.showLoading({ title: '加载中', mask: true });
       const res = await callFunction('admin_listBanners', {
         page: 1,
         pageSize: 1000,
@@ -94,7 +94,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('loadBannerDetail error', error);
-      wx.showToast({ title: 'Load failed', icon: 'none' });
+      wx.showToast({ title: '加载失败', icon: 'none' });
     }
   },
 
@@ -155,12 +155,12 @@ Page({
 
   validate() {
     if (!this.data.coverImages.length) {
-      wx.showToast({ title: 'Upload image first', icon: 'none' });
+      wx.showToast({ title: '请先上传图片', icon: 'none' });
       return false;
     }
 
     if (this.data.form.target.targetType !== 'none' && !this.data.form.target.value) {
-      wx.showToast({ title: 'Fill target value', icon: 'none' });
+      wx.showToast({ title: '请填写跳转内容', icon: 'none' });
       return false;
     }
 
@@ -173,7 +173,7 @@ Page({
 
     try {
       this.setData({ saving: true });
-      wx.showLoading({ title: 'Saving', mask: true });
+      wx.showLoading({ title: '保存中', mask: true });
 
       const cover = (this.data.coverImages || [])[0] || null;
       const imagePayload = cover
@@ -207,10 +207,10 @@ Page({
       this.setData({ saving: false });
 
       if (!res.success) {
-        throw new Error(res.message || 'Save failed');
+        throw new Error(res.message || '保存失败');
       }
 
-      wx.showToast({ title: 'Saved', icon: 'success' });
+      wx.showToast({ title: '已保存', icon: 'success' });
       setTimeout(() => {
         wx.navigateBack({ delta: 1 });
       }, 400);
@@ -218,7 +218,7 @@ Page({
       wx.hideLoading();
       this.setData({ saving: false });
       console.error('submit error', error);
-      wx.showToast({ title: error.message || 'Save failed', icon: 'none' });
+      wx.showToast({ title: error.message || '保存失败', icon: 'none' });
     }
   },
 

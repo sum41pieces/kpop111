@@ -18,7 +18,7 @@ Page({
 
     const { productId } = options;
     if (!productId) {
-      wx.showToast({ title: 'Product ID is required', icon: 'none' });
+      wx.showToast({ title: '缺少商品 ID', icon: 'none' });
       setTimeout(() => {
         wx.navigateBack({ delta: 1 });
       }, 1500);
@@ -37,7 +37,7 @@ Page({
       });
 
       if (res.success && res.product) {
-        const title = res.product.title || 'Product images';
+        const title = res.product.title || '商品图片管理';
         this.setData({ productTitle: title });
         wx.setNavigationBarTitle({ title });
       }
@@ -48,7 +48,7 @@ Page({
 
   async loadProductImages() {
     try {
-      wx.showLoading({ title: 'Loading', mask: true });
+      wx.showLoading({ title: '加载中', mask: true });
       const res = await callFunction('public_getProduct', {
         productId: this.data.productId,
       });
@@ -70,7 +70,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('loadProductImages error', error);
-      wx.showToast({ title: 'Load failed', icon: 'none' });
+      wx.showToast({ title: '加载失败', icon: 'none' });
     }
   },
 
@@ -92,7 +92,7 @@ Page({
       if (chooseRes.tempFilePaths.length === 0) return;
 
       this.setData({ uploading: true });
-      wx.showLoading({ title: 'Uploading', mask: true });
+      wx.showLoading({ title: '上传中', mask: true });
 
       for (const filePath of chooseRes.tempFilePaths) {
         await this.uploadSingleImage(filePath);
@@ -100,13 +100,13 @@ Page({
 
       wx.hideLoading();
       this.setData({ uploading: false });
-      wx.showToast({ title: 'Uploaded', icon: 'success' });
+      wx.showToast({ title: '上传成功', icon: 'success' });
       this.loadProductImages();
     } catch (error) {
       wx.hideLoading();
       this.setData({ uploading: false });
       console.error('chooseImages error', error);
-      wx.showToast({ title: 'Upload failed', icon: 'none' });
+      wx.showToast({ title: '上传失败', icon: 'none' });
     }
   },
 
@@ -129,7 +129,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || 'Upload failed');
+        throw new Error(res.message || '上传失败');
       }
     } catch (error) {
       console.error('uploadSingleImage error', error);
@@ -142,13 +142,13 @@ Page({
     if (!fileID) return;
 
     wx.showModal({
-      title: 'Confirm delete',
-      content: 'Delete this image?',
+      title: '确认删除',
+      content: '确定删除这张图片吗？',
       success: async (modalRes) => {
         if (!modalRes.confirm) return;
 
         try {
-          wx.showLoading({ title: 'Deleting', mask: true });
+          wx.showLoading({ title: '删除中', mask: true });
           const res = await callFunction('admin_deleteProductImage', {
             productId: this.data.productId,
             fileID,
@@ -157,15 +157,15 @@ Page({
           wx.hideLoading();
 
           if (!res.success) {
-            throw new Error(res.message || 'Delete failed');
+            throw new Error(res.message || '删除失败');
           }
 
-          wx.showToast({ title: 'Deleted', icon: 'success' });
+          wx.showToast({ title: '已删除', icon: 'success' });
           this.loadProductImages();
         } catch (error) {
           wx.hideLoading();
           console.error('deleteImage error', error);
-          wx.showToast({ title: error.message || 'Delete failed', icon: 'none' });
+          wx.showToast({ title: error.message || '删除失败', icon: 'none' });
         }
       },
     });
@@ -176,7 +176,7 @@ Page({
     if (!fileID) return;
 
     try {
-      wx.showLoading({ title: 'Setting', mask: true });
+      wx.showLoading({ title: '设置中', mask: true });
       const res = await callFunction('admin_uploadProductImage', {
         productId: this.data.productId,
         fileID,
@@ -185,15 +185,15 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || 'Set cover failed');
+        throw new Error(res.message || '设置封面失败');
       }
 
-      wx.showToast({ title: 'Set as cover', icon: 'success' });
+      wx.showToast({ title: '已设为封面', icon: 'success' });
       this.loadProductImages();
     } catch (error) {
       wx.hideLoading();
       console.error('setCoverImage error', error);
-      wx.showToast({ title: error.message || 'Set cover failed', icon: 'none' });
+      wx.showToast({ title: error.message || '设置封面失败', icon: 'none' });
     }
   },
 
@@ -233,7 +233,7 @@ Page({
       const coverImage = this.data.coverImage;
       const allImages = coverImage ? [coverImage, ...detailImages] : detailImages;
 
-      wx.showLoading({ title: 'Sorting', mask: true });
+      wx.showLoading({ title: '排序中', mask: true });
       const res = await callFunction('admin_sortProductImages', {
         productId: this.data.productId,
         images: allImages,
@@ -241,14 +241,14 @@ Page({
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || 'Sort failed');
+        throw new Error(res.message || '排序失败');
       }
 
       this.setData({ detailImages });
     } catch (error) {
       wx.hideLoading();
       console.error('updateImageOrder error', error);
-      wx.showToast({ title: error.message || 'Sort failed', icon: 'none' });
+      wx.showToast({ title: error.message || '排序失败', icon: 'none' });
       this.loadProductImages();
     }
   },

@@ -1,7 +1,7 @@
 <view class="product-images-page">
   <view class="header">
-    <text class="title">{{productTitle || 'Product images'}}</text>
-    <text class="product-id">Product ID: {{productId}}</text>
+    <text class="title">{{productTitle || '商品图片管理'}}</text>
+    <text class="product-id">商品 ID：{{productId}}</text>
   </view>
 
   <view class="upload-type-section">
@@ -11,39 +11,39 @@
         data-type="cover"
         bindtap="onUploadTypeChange"
       >
-        Cover
+        封面图
       </view>
       <view
         class="type-tab {{currentUploadType === 'detail' ? 'active' : ''}}"
         data-type="detail"
         bindtap="onUploadTypeChange"
       >
-        Detail
+        详情图
       </view>
     </view>
     <button class="upload-btn" bindtap="chooseImages" disabled="{{uploading}}">
-      {{uploading ? 'Uploading...' : 'Choose images'}}
+      {{uploading ? '上传中...' : '选择图片'}}
     </button>
   </view>
 
   <view class="section" wx:if="{{coverImage}}">
-    <view class="section-title">Cover image</view>
+    <view class="section-title">封面图</view>
     <view class="cover-container">
       <image class="cover-image" mode="aspectFill" src="{{coverImage.fileID}}" />
       <view class="cover-actions">
         <button class="action-btn delete" size="mini" data-fileid="{{coverImage.fileID}}" bindtap="deleteImage">
-          Delete
+          删除
         </button>
       </view>
     </view>
   </view>
   <view class="section" wx:else>
-    <view class="section-title">Cover image</view>
-    <view class="empty-tip">No cover image yet</view>
+    <view class="section-title">封面图</view>
+    <view class="empty-tip">暂无封面图</view>
   </view>
 
   <view class="section">
-    <view class="section-title">Detail images ({{detailImages.length}})</view>
+    <view class="section-title">详情图（{{detailImages.length}}）</view>
     <view class="detail-images-list">
       <view
         wx:for="{{detailImages}}"
@@ -60,7 +60,7 @@
             bindtap="moveImageUp"
             disabled="{{index === 0}}"
           >
-            Up
+            上移
           </button>
           <button
             class="action-btn"
@@ -69,7 +69,7 @@
             bindtap="moveImageDown"
             disabled="{{index === detailImages.length - 1}}"
           >
-            Down
+            下移
           </button>
           <button
             class="action-btn set-cover"
@@ -77,7 +77,7 @@
             data-fileid="{{item.fileID}}"
             bindtap="setCoverImage"
           >
-            Set cover
+            设为封面
           </button>
           <button
             class="action-btn delete"
@@ -85,12 +85,12 @@
             data-fileid="{{item.fileID}}"
             bindtap="deleteImage"
           >
-            Delete
+            删除
           </button>
         </view>
-        <view class="item-order">Order: {{item.order || index + 1}}</view>
+        <view class="item-order">排序：{{item.order || index + 1}}</view>
       </view>
     </view>
-    <view wx:if="{{detailImages.length === 0}}" class="empty-tip">No detail images yet</view>
+    <view wx:if="{{detailImages.length === 0}}" class="empty-tip">暂无详情图</view>
   </view>
 </view>

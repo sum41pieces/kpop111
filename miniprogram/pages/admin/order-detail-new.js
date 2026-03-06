@@ -2,11 +2,11 @@ const { callFunction } = require('../../utils/request');
 const { ensureAdmin } = require('../../utils/admin');
 
 const STATUS_OPTIONS = [
-  { label: 'Pending', value: 'pending' },
-  { label: 'Paid', value: 'paid' },
-  { label: 'Shipped', value: 'shipped' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Canceled', value: 'canceled' },
+  { label: '待付款', value: 'pending' },
+  { label: '已付款', value: 'paid' },
+  { label: '已发货', value: 'shipped' },
+  { label: '已完成', value: 'completed' },
+  { label: '已取消', value: 'canceled' },
 ];
 
 Page({
@@ -26,7 +26,7 @@ Page({
 
     const orderId = options.orderId || options.id || '';
     if (!orderId) {
-      wx.showToast({ title: 'Order ID is required', icon: 'none' });
+      wx.showToast({ title: '缺少订单 ID', icon: 'none' });
       setTimeout(() => {
         wx.navigateBack({ delta: 1 });
       }, 1500);
@@ -40,7 +40,7 @@ Page({
   async loadOrderDetail() {
     try {
       this.setData({ loading: true });
-      wx.showLoading({ title: 'Loading', mask: true });
+      wx.showLoading({ title: '加载中', mask: true });
 
       const res = await callFunction('admin_getOrderDetail', {
         orderId: this.data.orderId,
@@ -49,7 +49,7 @@ Page({
       wx.hideLoading();
 
       if (!res.success || !res.order) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const order = res.order;
@@ -84,6 +84,7 @@ Page({
           price: unitPrice,
           totalAmount,
           createTime: createdAt,
+          statusLabel: this.getStatusLabel(order.status),
           priceFormatted: this.formatPrice(unitPrice),
           totalAmountFormatted: this.formatPrice(totalAmount),
           createTimeFormatted: this.formatTime(createdAt),
@@ -96,7 +97,7 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('loadOrderDetail error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     }
   },
@@ -113,19 +114,19 @@ Page({
     const oldStatus = this.data.order.status;
 
     if (newStatus === oldStatus) {
-      wx.showToast({ title: 'Status not changed', icon: 'none' });
+      wx.showToast({ title: '状态未变化', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: 'Confirm update',
-      content: `Change order status to "${STATUS_OPTIONS[this.data.statusIndex].label}"?`,
+      title: '确认更新',
+      content: `确定将订单状态改为“${STATUS_OPTIONS[this.data.statusIndex].label}”吗？`,
       success: async (modalRes) => {
         if (!modalRes.confirm) return;
 
         try {
           this.setData({ updating: true });
-          wx.showLoading({ title: 'Updating', mask: true });
+          wx.showLoading({ title: '更新中', mask: true });
 
           const res = await callFunction('admin_updateOrderStatus', {
             orderId: this.data.orderId,
@@ -136,16 +137,16 @@ Page({
           this.setData({ updating: false });
 
           if (!res.success) {
-            throw new Error(res.message || 'Update failed');
+            throw new Error(res.message || '更新失败');
           }
 
-          wx.showToast({ title: 'Updated', icon: 'success' });
+          wx.showToast({ title: '已更新', icon: 'success' });
           this.loadOrderDetail();
         } catch (error) {
           wx.hideLoading();
           this.setData({ updating: false });
           console.error('updateStatus error', error);
-          wx.showToast({ title: error.message || 'Update failed', icon: 'none' });
+          wx.showToast({ title: error.message || '更新失败', icon: 'none' });
         }
       },
     });
@@ -153,6 +154,17 @@ Page({
 
   formatPrice(price) {
     return (Number(price || 0) / 100).toFixed(2);
+  },
+
+  getStatusLabel(status) {
+    const map = {
+      pending: '待付款',
+      paid: '已付款',
+      shipped: '已发货',
+      completed: '已完成',
+      canceled: '已取消',
+    };
+    return map[status] || status || '-';
   },
 
   formatTime(timestamp) {

@@ -1,6 +1,6 @@
 <view class="banner-edit-page">
   <view class="section">
-    <view class="section-title">Banner image *</view>
+    <view class="section-title">Banner 图片 *</view>
     <image-picker
       mode="cover"
       module="banners"
@@ -14,25 +14,25 @@
   </view>
 
   <view class="section">
-    <view class="section-title">Banner type</view>
+    <view class="section-title">Banner 类型</view>
     <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
       <view class="picker">{{typeOptions[typeIndex].label}}</view>
     </picker>
   </view>
 
   <view class="section">
-    <view class="section-title">Target settings</view>
+    <view class="section-title">跳转设置</view>
     <view class="field">
-      <text class="label">Target type</text>
+      <text class="label">跳转类型</text>
       <picker mode="selector" range="{{targetTypeOptions}}" range-key="label" value="{{targetTypeIndex}}" bindchange="onTargetTypeChange">
         <view class="picker">{{targetTypeOptions[targetTypeIndex].label}}</view>
       </picker>
     </view>
     <view class="field" wx:if="{{form.target.targetType !== 'none'}}">
-      <text class="label">Target value</text>
+      <text class="label">跳转内容</text>
       <input
         class="input"
-        placeholder="{{form.target.targetType === 'product' ? 'Product ID' : form.target.targetType === 'category' ? 'Category ID' : 'URL'}}"
+        placeholder="{{form.target.targetType === 'product' ? '请输入商品 ID' : form.target.targetType === 'category' ? '请输入分类 ID' : '请输入链接地址'}}"
         value="{{form.target.value}}"
         bindinput="onTargetValueInput"
       />
@@ -40,15 +40,15 @@
   </view>
 
   <view class="section">
-    <view class="section-title">Sort order</view>
+    <view class="section-title">排序</view>
     <view class="field">
-      <text class="label">Lower numbers appear first</text>
+      <text class="label">数字越小越靠前</text>
       <input class="input" type="number" placeholder="0" value="{{form.order}}" bindinput="onOrderInput" />
     </view>
   </view>
 
   <view class="bottom-bar">
-    <button class="btn ghost" bindtap="goBack">Cancel</button>
-    <button class="btn primary" loading="{{saving}}" bindtap="submit">Save</button>
+    <button class="btn ghost" bindtap="goBack">取消</button>
+    <button class="btn primary" loading="{{saving}}" bindtap="submit">保存</button>
   </view>
 </view>

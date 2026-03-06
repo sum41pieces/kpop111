@@ -39,7 +39,7 @@ Page({
       });
 
       if (!res.success) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const banners = (res.banners || [])
@@ -59,7 +59,7 @@ Page({
       });
     } catch (error) {
       console.error('loadBanners error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -91,13 +91,13 @@ Page({
     if (!bannerId) return;
 
     wx.showModal({
-      title: 'Confirm delete',
-      content: 'Delete this banner?',
+      title: '确认删除',
+      content: '确定删除这个 Banner 吗？',
       success: async (modalRes) => {
         if (!modalRes.confirm) return;
 
         try {
-          wx.showLoading({ title: 'Deleting', mask: true });
+          wx.showLoading({ title: '删除中', mask: true });
           const res = await callFunction('admin_deleteBanner', {
             bannerId,
             deleteFromStorage: false,
@@ -105,15 +105,15 @@ Page({
           wx.hideLoading();
 
           if (!res.success) {
-            throw new Error(res.message || 'Delete failed');
+            throw new Error(res.message || '删除失败');
           }
 
-          wx.showToast({ title: 'Deleted', icon: 'success' });
+          wx.showToast({ title: '已删除', icon: 'success' });
           this.loadBanners(true);
         } catch (error) {
           wx.hideLoading();
           console.error('deleteBanner error', error);
-          wx.showToast({ title: error.message || 'Delete failed', icon: 'none' });
+          wx.showToast({ title: error.message || '删除失败', icon: 'none' });
         }
       },
     });
@@ -125,25 +125,25 @@ Page({
 
   getTypeLabel(type) {
     const map = {
-      hot: 'Hot',
-      new: 'New',
-      promotion: 'Promotion',
-      custom: 'Custom',
+      hot: '热销',
+      new: '新品',
+      promotion: '活动',
+      custom: '自定义',
     };
     return map[type] || type || '-';
   },
 
   getTargetDesc(target) {
-    if (!target || !target.targetType) return 'No target';
+    if (!target || !target.targetType) return '无跳转';
 
     const typeMap = {
-      product: 'Product',
-      category: 'Category',
-      url: 'URL',
-      none: 'None',
+      product: '商品',
+      category: '分类',
+      url: '链接',
+      none: '无',
     };
 
-    return `${typeMap[target.targetType] || target.targetType}${target.value ? `: ${target.value}` : ''}`;
+    return `${typeMap[target.targetType] || target.targetType}${target.value ? `：${target.value}` : ''}`;
   },
 
   formatTime(timestamp) {
@@ -174,7 +174,7 @@ Page({
     try {
       const res = await callFunction('admin_updateBanner', { bannerId, order });
       if (!res.success) {
-        throw new Error(res.message || 'Update failed');
+        throw new Error(res.message || '更新失败');
       }
 
       this.setData({
@@ -184,7 +184,7 @@ Page({
       });
     } catch (error) {
       console.error('updateBannerOrder error', error);
-      wx.showToast({ title: error.message || 'Update failed', icon: 'none' });
+      wx.showToast({ title: error.message || '更新失败', icon: 'none' });
       this.loadBanners(true);
     }
   },
@@ -214,21 +214,21 @@ Page({
     });
 
     try {
-      wx.showLoading({ title: 'Saving', mask: true });
+      wx.showLoading({ title: '保存中', mask: true });
       const res = await callFunction('admin_sortBanners', { bannerIds });
       wx.hideLoading();
 
       if (!res.success) {
-        throw new Error(res.message || 'Save failed');
+        throw new Error(res.message || '保存失败');
       }
 
-      wx.showToast({ title: 'Saved', icon: 'success' });
+      wx.showToast({ title: '已保存', icon: 'success' });
       this.setData({ sortMode: false });
       this.loadBanners(true);
     } catch (error) {
       wx.hideLoading();
       console.error('saveSort error', error);
-      wx.showToast({ title: error.message || 'Save failed', icon: 'none' });
+      wx.showToast({ title: error.message || '保存失败', icon: 'none' });
     }
   },
 });

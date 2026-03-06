@@ -35,7 +35,7 @@ Page({
       fail: (err) => {
         console.error('chooseImage error', err);
         wx.showToast({
-          title: 'Choose image failed',
+          title: '选择图片失败',
           icon: 'none',
         });
       },
@@ -45,7 +45,7 @@ Page({
   async uploadImage() {
     if (!this.data.selectedImage) {
       wx.showToast({
-        title: 'Pick an image first',
+        title: '请先选择图片',
         icon: 'none',
       });
       return;
@@ -66,7 +66,7 @@ Page({
       });
 
       if (!uploadRes.fileID) {
-        throw new Error('Upload failed: fileID missing');
+        throw new Error('上传失败：缺少 fileID');
       }
 
       let openid = getCurrentOpenId();
@@ -74,7 +74,7 @@ Page({
         const app = getApp();
         openid = await app.getOpenId();
         if (!openid) {
-          throw new Error('Upload failed: openid missing');
+          throw new Error('上传失败：缺少 openid');
         }
       }
 
@@ -89,20 +89,20 @@ Page({
       });
 
       if (!(saveRes.result && saveRes.result.success)) {
-        throw new Error(saveRes.result?.message || 'Save image info failed');
+        throw new Error(saveRes.result?.message || '保存图片信息失败');
       }
 
       this.setData({
         uploadResult: {
           success: true,
-          message: 'Upload succeeded',
+          message: '上传成功',
           fileID: uploadRes.fileID,
         },
         uploading: false,
       });
 
       wx.showToast({
-        title: 'Upload succeeded',
+        title: '上传成功',
         icon: 'success',
       });
 
@@ -117,13 +117,13 @@ Page({
       this.setData({
         uploadResult: {
           success: false,
-          message: error.message || 'Upload failed, please retry',
+          message: error.message || '上传失败，请重试',
         },
         uploading: false,
       });
 
       wx.showToast({
-        title: 'Upload failed',
+        title: '上传失败',
         icon: 'none',
       });
     }

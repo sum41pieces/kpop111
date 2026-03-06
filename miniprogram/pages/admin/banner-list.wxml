@@ -1,22 +1,22 @@
 <view class="banner-list-page">
   <view class="toolbar">
     <view class="filter-tabs">
-      <view class="filter-tab {{filterType === '' ? 'active' : ''}}" data-type="" bindtap="onFilterTypeChange">All</view>
-      <view class="filter-tab {{filterType === 'hot' ? 'active' : ''}}" data-type="hot" bindtap="onFilterTypeChange">Hot</view>
-      <view class="filter-tab {{filterType === 'new' ? 'active' : ''}}" data-type="new" bindtap="onFilterTypeChange">New</view>
-      <view class="filter-tab {{filterType === 'promotion' ? 'active' : ''}}" data-type="promotion" bindtap="onFilterTypeChange">Promotion</view>
-      <view class="filter-tab {{filterType === 'custom' ? 'active' : ''}}" data-type="custom" bindtap="onFilterTypeChange">Custom</view>
+      <view class="filter-tab {{filterType === '' ? 'active' : ''}}" data-type="" bindtap="onFilterTypeChange">全部</view>
+      <view class="filter-tab {{filterType === 'hot' ? 'active' : ''}}" data-type="hot" bindtap="onFilterTypeChange">热销</view>
+      <view class="filter-tab {{filterType === 'new' ? 'active' : ''}}" data-type="new" bindtap="onFilterTypeChange">新品</view>
+      <view class="filter-tab {{filterType === 'promotion' ? 'active' : ''}}" data-type="promotion" bindtap="onFilterTypeChange">活动</view>
+      <view class="filter-tab {{filterType === 'custom' ? 'active' : ''}}" data-type="custom" bindtap="onFilterTypeChange">自定义</view>
     </view>
     <view class="actions">
-      <button class="btn" size="mini" bindtap="sortBanners">{{sortMode ? 'Exit sort' : 'Sort'}}</button>
-      <button class="btn primary" size="mini" bindtap="createBanner">+ New</button>
+      <button class="btn" size="mini" bindtap="sortBanners">{{sortMode ? '退出排序' : '排序'}}</button>
+      <button class="btn primary" size="mini" bindtap="createBanner">+ 新建</button>
     </view>
   </view>
 
-  <view wx:if="{{loading}}" class="loading">Loading...</view>
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
 
   <view wx:if="{{!loading && banners.length === 0}}" class="empty">
-    No banners yet. Tap “New” to create one.
+    暂无 Banner，点击“新建”创建。
   </view>
 
   <view class="banner-list">
@@ -26,7 +26,7 @@
         <view class="info-row">
           <text class="type-tag">{{item.typeLabel}}</text>
           <view wx:if="{{!sortMode}}" class="order-edit">
-            <text class="order-label">Order:</text>
+            <text class="order-label">排序：</text>
             <input
               class="order-input"
               type="number"
@@ -37,25 +37,25 @@
             />
           </view>
           <view wx:if="{{sortMode}}" class="sort-move">
-            <button size="mini" data-id="{{item._id}}" data-direction="up" bindtap="moveBanner">Up</button>
-            <button size="mini" data-id="{{item._id}}" data-direction="down" bindtap="moveBanner">Down</button>
+            <button size="mini" data-id="{{item._id}}" data-direction="up" bindtap="moveBanner">上移</button>
+            <button size="mini" data-id="{{item._id}}" data-direction="down" bindtap="moveBanner">下移</button>
           </view>
         </view>
         <view class="info-row">
           <text class="target-desc">{{item.targetDesc}}</text>
         </view>
         <view class="info-row">
-          <text class="time">Created: {{item.createTimeFormatted}}</text>
+          <text class="time">创建时间：{{item.createTimeFormatted}}</text>
         </view>
         <view class="item-actions">
-          <button class="action-btn" size="mini" data-id="{{item._id}}" bindtap="editBanner">Edit</button>
-          <button class="action-btn delete" size="mini" data-id="{{item._id}}" bindtap="deleteBanner">Delete</button>
+          <button class="action-btn" size="mini" data-id="{{item._id}}" bindtap="editBanner">编辑</button>
+          <button class="action-btn delete" size="mini" data-id="{{item._id}}" bindtap="deleteBanner">删除</button>
         </view>
       </view>
     </view>
   </view>
 
   <view wx:if="{{sortMode}}" class="sort-save-bar">
-    <button class="btn primary" size="mini" bindtap="saveSort">Save sort</button>
+    <button class="btn primary" size="mini" bindtap="saveSort">保存排序</button>
   </view>
 </view>

@@ -54,7 +54,7 @@ Page({
 
       if (res.code === 'COLLECTION_NOT_FOUND') {
         wx.showToast({
-          title: 'Create media_library collection first',
+          title: '请先创建 media_library 集合',
           icon: 'none',
           duration: 2500,
         });
@@ -68,14 +68,15 @@ Page({
       }
 
       if (!res.success) {
-        throw new Error(res.message || 'Load failed');
+        throw new Error(res.message || '加载失败');
       }
 
       const pageList = (res.mediaList || []).map((item) => ({
         ...item,
         createdAtFormatted: this.formatTime(item.createdAt),
         lastUsedAtFormatted: this.formatTime(item.lastUsedAt),
-        usedBySummary: item.usedBySummary || 'Unused',
+        usedBySummary: item.usedBySummary || '未使用',
+        statusLabel: this.getStatusLabel(item.status),
       }));
 
       const merged = refresh ? pageList : this.data.mediaList.concat(pageList);
@@ -91,7 +92,7 @@ Page({
       });
     } catch (error) {
       console.error('loadMediaList error', error);
-      wx.showToast({ title: error.message || 'Load failed', icon: 'none' });
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' });
       this.setData({ loading: false });
     } finally {
       wx.stopPullDownRefresh();
@@ -122,7 +123,7 @@ Page({
     if (!id) return;
 
     if (refCount > 0) {
-      wx.showToast({ title: 'Referenced images cannot be deleted', icon: 'none' });
+      wx.showToast({ title: '被引用的图片不能删除', icon: 'none' });
       return;
     }
 
@@ -138,7 +139,7 @@ Page({
 
   async batchDeleteSelected() {
     if (!this.data.selectedIds.length) {
-      wx.showToast({ title: 'Select images first', icon: 'none' });
+      wx.showToast({ title: '请先选择图片', icon: 'none' });
       return;
     }
 
@@ -147,27 +148,27 @@ Page({
       .map((item) => item.fileID);
 
     if (!fileIds.length) {
-      wx.showToast({ title: 'No deletable images selected', icon: 'none' });
+      wx.showToast({ title: '当前没有可删除的图片', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: 'Confirm delete',
-      content: `Delete ${fileIds.length} images? This action cannot be undone.`,
+      title: '确认删除',
+      content: `确定删除 ${fileIds.length} 张图片吗？删除后无法恢复。`,
       success: async (res) => {
         if (!res.confirm) return;
 
         try {
-          wx.showLoading({ title: 'Deleting', mask: true });
+          wx.showLoading({ title: '删除中', mask: true });
           await Promise.all(fileIds.map((fileID) => callFunction('image_delete', { fileID })));
           wx.hideLoading();
-          wx.showToast({ title: 'Deleted', icon: 'success' });
+          wx.showToast({ title: '已删除', icon: 'success' });
           this.setData({ selectedIds: [] });
           this.loadMediaList(true);
         } catch (error) {
           wx.hideLoading();
           console.error('batchDeleteSelected error', error);
-          wx.showToast({ title: error.message || 'Delete failed', icon: 'none' });
+          wx.showToast({ title: error.message || '删除失败', icon: 'none' });
         }
       },
     });
@@ -178,31 +179,31 @@ Page({
     const refCount = Number(e.currentTarget.dataset.refcount || 0);
 
     if (refCount > 0) {
-      wx.showToast({ title: 'Image is still referenced', icon: 'none' });
+      wx.showToast({ title: '图片仍被引用，无法删除', icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: 'Confirm delete',
-      content: 'Delete this image? This action cannot be undone.',
+      title: '确认删除',
+      content: '确定删除这张图片吗？删除后无法恢复。',
       success: async (res) => {
         if (!res.confirm) return;
 
         try {
-          wx.showLoading({ title: 'Deleting', mask: true });
+          wx.showLoading({ title: '删除中', mask: true });
           const result = await callFunction('image_delete', { fileID });
           wx.hideLoading();
 
           if (!result.success) {
-            throw new Error(result.message || 'Delete failed');
+            throw new Error(result.message || '删除失败');
           }
 
-          wx.showToast({ title: 'Deleted', icon: 'success' });
+          wx.showToast({ title: '已删除', icon: 'success' });
           this.loadMediaList(true);
         } catch (error) {
           wx.hideLoading();
           console.error('deleteImage error', error);
-          wx.showToast({ title: error.message || 'Delete failed', icon: 'none' });
+          wx.showToast({ title: error.message || '删除失败', icon: 'none' });
         }
       },
     });
@@ -227,5 +228,14 @@ Page({
     const hour = String(date.getHours()).padStart(2, '0');
     const minute = String(date.getMinutes()).padStart(2, '0');
     return `${year}-${month}-${day} ${hour}:${minute}`;
+  },
+
+  getStatusLabel(status) {
+    const map = {
+      unused: '未使用',
+      orphan: '孤儿资源',
+      active: '使用中',
+    };
+    return map[status] || status || '-';
   },
 });

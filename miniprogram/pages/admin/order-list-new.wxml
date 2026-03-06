@@ -6,15 +6,15 @@
         wx:key="value"
         class="filter-tab {{filterStatus === item.value ? 'active' : ''}}"
         data-status="{{item.value}}"
-        bindtap="onStatusFilterChange"
+        bindtap="onFilterStatusChange"
       >
         {{item.label}}
       </view>
     </view>
   </view>
 
-  <view wx:if="{{loading && orders.length === 0}}" class="loading">Loading...</view>
-  <view wx:if="{{!loading && orders.length === 0}}" class="empty">No orders yet</view>
+  <view wx:if="{{loading && orders.length === 0}}" class="loading">加载中...</view>
+  <view wx:if="{{!loading && orders.length === 0}}" class="empty">暂无订单</view>
 
   <view class="order-list">
     <view
@@ -25,32 +25,32 @@
       bindtap="viewOrderDetail"
     >
       <view class="order-header">
-        <text class="order-id">Order ID: {{item._id}}</text>
+        <text class="order-id">订单号：{{item._id}}</text>
         <text class="status {{item.status}}">{{getStatusLabel(item.status)}}</text>
       </view>
       <view class="order-info">
-        <text class="info-label">Product ID:</text>
+        <text class="info-label">商品 ID：</text>
         <text class="info-value">{{item.productIdDisplay}}</text>
       </view>
       <view class="order-info">
-        <text class="info-label">Quantity:</text>
+        <text class="info-label">数量：</text>
         <text class="info-value">{{item.countDisplay}}</text>
       </view>
       <view class="order-info">
-        <text class="info-label">Amount:</text>
+        <text class="info-label">金额：</text>
         <text class="info-value price">RM {{item.amountFormatted}}</text>
       </view>
       <view class="order-info">
-        <text class="info-label">Created at:</text>
+        <text class="info-label">创建时间：</text>
         <text class="info-value">{{item.createdTimeDisplay}}</text>
       </view>
     </view>
   </view>
 
   <view wx:if="{{hasMore && !loading}}" class="load-more" bindtap="loadMore">
-    Load more
+    加载更多
   </view>
   <view wx:if="{{!hasMore && orders.length > 0}}" class="load-more done">
-    All orders loaded
+    已显示全部订单
   </view>
 </view>
