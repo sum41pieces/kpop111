@@ -1,80 +1,72 @@
-// cloudfunctions/image_removeUsed/index.js
-// 移除媒体库引用记录
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
 });
 
 const db = cloud.database();
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
 const BUCKETS = ['products', 'banners', 'posts', 'avatars', 'others'];
 
-function requireAdmin() {
-  const { OPENID } = cloud.getWXContext();
-  if (!OPENID || OPENID !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
-  }
-  return { openid: OPENID };
-}
-
-function ensureUsedBy(obj = {}) {
-  const base = {};
-  BUCKETS.forEach(k => { base[k] = Array.isArray(obj[k]) ? obj[k] : []; });
-  return base;
+function ensureUsedBy(usedBy = {}) {
+  const result = {};
+  BUCKETS.forEach((key) => {
+    result[key] = Array.isArray(usedBy[key]) ? usedBy[key] : [];
+  });
+  return result;
 }
 
 function calcRefCount(usedBy) {
-  return BUCKETS.reduce((sum, k) => sum + (Array.isArray(usedBy[k]) ? usedBy[k].length : 0), 0);
+  return BUCKETS.reduce((sum, key) => sum + usedBy[key].length, 0);
 }
 
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
   try {
-    requireAdmin();
-    const { fileId, fileID, type, id } = event || {};
+    await requireAdmin();
+
+    const { fileId, fileID, type, id } = event;
     const realFileId = fileId || fileID;
 
     if (!realFileId) {
-      return { success: false, message: 'fileId 不能为空', code: 'INVALID_PARAM' };
+      return { success: false, message: 'fileId is required.', code: 'INVALID_PARAM' };
     }
     if (!type || !BUCKETS.includes(type)) {
-      return { success: false, message: 'type 不合法', code: 'INVALID_PARAM' };
+      return { success: false, message: 'Invalid type.', code: 'INVALID_PARAM' };
     }
     if (!id) {
-      return { success: false, message: 'id 不能为空', code: 'INVALID_PARAM' };
+      return { success: false, message: 'id is required.', code: 'INVALID_PARAM' };
     }
 
     const res = await db.collection('media_library').where({ fileID: realFileId }).limit(1).get();
     if (!res.data || !res.data.length) {
-      return { success: false, message: '媒体记录不存在', code: 'NOT_FOUND' };
+      return { success: false, message: 'Media record not found.', code: 'NOT_FOUND' };
     }
 
     const record = res.data[0];
     const usedBy = ensureUsedBy(record.usedBy);
-    usedBy[type] = usedBy[type].filter(x => x !== id);
-    const refCount = calcRefCount(usedBy);
-    const status = refCount === 0 ? 'unused' : 'active';
+    usedBy[type] = usedBy[type].filter((item) => item !== id);
 
+    const refCount = calcRefCount(usedBy);
     await db.collection('media_library').doc(record._id).update({
       data: {
         usedBy,
         refCount,
         updatedAt: Date.now(),
-        status,
+        status: refCount > 0 ? 'active' : 'unused',
       },
     });
 
-    return { success: true, message: '引用已移除', usedBy, refCount, status };
+    return { success: true, message: 'Image reference removed.' };
   } catch (error) {
     console.error('image_removeUsed error', error);
-    if (error.code === 401) {
-      return { success: false, message: error.message || '无权限访问', code: 'UNAUTHORIZED', statusCode: 401 };
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
+      return { success: false, message: error.message || 'Unauthorized', code: 'UNAUTHORIZED', statusCode: 401 };
     }
-    return { success: false, message: error.message || '移除引用失败', code: 'IMAGE_REMOVE_USED_ERROR' };
+
+    return {
+      success: false,
+      message: error.message || 'Remove image reference failed.',
+      code: 'IMAGE_REMOVE_USED_ERROR',
+    };
   }
 };
-

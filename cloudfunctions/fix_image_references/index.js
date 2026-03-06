@@ -1,36 +1,24 @@
-// cloudfunctions/fix_image_references/index.js
-// 校准产品/ Banner 图片引用与 media_library 计数
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+cloud.init({
+  env: cloud.DYNAMIC_CURRENT_ENV,
+});
 
 const db = cloud.database();
-const _ = db.command;
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-
-function requireAdmin() {
-  const { OPENID } = cloud.getWXContext();
-  if (!OPENID || OPENID !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
-  }
-  return OPENID;
-}
 
 function normalizeProductImages(images = [], nowTs) {
   if (!Array.isArray(images)) return [];
   return images
-    .filter(i => i && i.fileID)
-    .map((img, idx) => ({
+    .filter((item) => item && item.fileID)
+    .map((img, index) => ({
       fileID: img.fileID,
       type: img.type === 'cover' ? 'cover' : 'detail',
-      order: img.order !== undefined ? Number(img.order) : idx,
+      order: img.order !== undefined ? Number(img.order) : index,
       createdAt: img.createdAt || nowTs || Date.now(),
     }))
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .map((img, index) => ({ ...img, order: index }));
 }
 
 function normalizeBannerImage(image, nowTs) {
@@ -38,132 +26,143 @@ function normalizeBannerImage(image, nowTs) {
   if (typeof image === 'string') return { fileID: image, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
   if (image.fileID) return { fileID: image.fileID, type: 'cover', order: 0, createdAt: image.createdAt || nowTs || Date.now() };
   if (image.img) return { fileID: image.img, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
+  if (image.imageUrl) return { fileID: image.imageUrl, type: 'cover', order: 0, createdAt: nowTs || Date.now() };
   return null;
 }
 
 async function fetchAll(collection) {
-  const batch = 100;
+  const batchSize = 100;
   const totalRes = await db.collection(collection).count();
   const total = totalRes.total || 0;
-  const result = [];
-  for (let i = 0; i < total; i += batch) {
-    const res = await db.collection(collection).skip(i).limit(batch).get();
-    if (res.data) result.push(...res.data);
+  const list = [];
+
+  for (let i = 0; i < total; i += batchSize) {
+    const res = await db.collection(collection).skip(i).limit(batchSize).get();
+    if (res.data) list.push(...res.data);
   }
-  return result;
+
+  return list;
 }
 
-exports.main = async (event) => {
+exports.main = async (event = {}) => {
   const log = [];
+
   try {
-    requireAdmin();
-    const { dryRun = true, apply = false } = event || {};
+    const auth = await requireAdmin();
+    const { dryRun = true, apply = false } = event;
+    const shouldApply = !dryRun && !!apply;
     const nowTs = Date.now();
 
-    // 1) 归一化 product.images
     const products = await fetchAll('products');
-    for (const p of products) {
-      const normalized = normalizeProductImages(p.images, nowTs);
-      const needUpdate = JSON.stringify(normalized) !== JSON.stringify(p.images || []);
-      if (needUpdate) {
-        if (!dryRun && apply) {
-          await db.collection('products').doc(p._id).update({ data: { images: normalized, updated_at: new Date() } });
+    for (const product of products) {
+      const normalized = normalizeProductImages(product.images, nowTs);
+      if (JSON.stringify(normalized) !== JSON.stringify(product.images || [])) {
+        if (shouldApply) {
+          await db.collection('products').doc(product._id).update({
+            data: {
+              images: normalized,
+              updated_at: new Date(),
+            },
+          });
         }
-        log.push(`product ${p._id}: images normalized (${normalized.length})${dryRun ? ' [DRY-RUN]' : ''}`);
+        log.push(`product ${product._id}: normalized images`);
       }
     }
 
-    // 2) 归一化 banner.image
     const banners = await fetchAll('banners');
-    for (const b of banners) {
-      const normalized = normalizeBannerImage(b.image || b.img, nowTs);
-      if (normalized && JSON.stringify(normalized) !== JSON.stringify(b.image)) {
-        if (!dryRun && apply) {
-          await db.collection('banners').doc(b._id).update({ data: { image: normalized } });
+    for (const banner of banners) {
+      const normalized = normalizeBannerImage(banner.image || banner.img || banner.imageUrl, nowTs);
+      if (normalized && JSON.stringify(normalized) !== JSON.stringify(banner.image)) {
+        if (shouldApply) {
+          await db.collection('banners').doc(banner._id).update({
+            data: { image: normalized },
+          });
         }
-        log.push(`banner ${b._id}: image normalized${dryRun ? ' [DRY-RUN]' : ''}`);
+        log.push(`banner ${banner._id}: normalized image`);
       }
     }
 
-    // 3) 计算真实引用
-    const refMap = {}; // fileID -> {products:[], banners:[]}
+    const refMap = {};
     const addRef = (fileID, type, id) => {
       if (!fileID) return;
-      if (!refMap[fileID]) refMap[fileID] = { products: [], banners: [] };
+      if (!refMap[fileID]) {
+        refMap[fileID] = { products: [], banners: [], posts: [], avatars: [], others: [] };
+      }
       if (!refMap[fileID][type].includes(id)) {
         refMap[fileID][type].push(id);
       }
     };
 
-    products.forEach(p => {
-      (p.images || []).forEach(img => addRef(img.fileID, 'products', p._id));
+    products.forEach((product) => {
+      (product.images || []).forEach((img) => addRef(img.fileID, 'products', product._id));
     });
-    banners.forEach(b => {
-      const img = normalizeBannerImage(b.image || b.img, nowTs);
-      if (img) addRef(img.fileID, 'banners', b._id);
+    banners.forEach((banner) => {
+      const normalized = normalizeBannerImage(banner.image || banner.img || banner.imageUrl, nowTs);
+      if (normalized) addRef(normalized.fileID, 'banners', banner._id);
     });
 
-    // 4) 校正 media_library
     const mediaList = await fetchAll('media_library');
-    for (const m of mediaList) {
-      const refs = refMap[m.fileID] || { products: [], banners: [] };
-      const expectedRefCount = refs.products.length + refs.banners.length;
-      const updates = {};
-      let needUpdate = false;
+    for (const media of mediaList) {
+      const refs = refMap[media.fileID] || { products: [], banners: [], posts: [], avatars: [], others: [] };
+      const expectedRefCount = Object.values(refs).reduce((sum, list) => sum + list.length, 0);
+      const nextStatus = expectedRefCount > 0 ? 'active' : 'unused';
 
-      if (!m.usedBy || JSON.stringify(m.usedBy.products || []) !== JSON.stringify(refs.products)) {
+      const updates = {};
+      let changed = false;
+
+      if (JSON.stringify((media.usedBy && media.usedBy.products) || []) !== JSON.stringify(refs.products)) {
         updates['usedBy.products'] = refs.products;
-        needUpdate = true;
+        changed = true;
       }
-      if (!m.usedBy || JSON.stringify(m.usedBy.banners || []) !== JSON.stringify(refs.banners)) {
+      if (JSON.stringify((media.usedBy && media.usedBy.banners) || []) !== JSON.stringify(refs.banners)) {
         updates['usedBy.banners'] = refs.banners;
-        needUpdate = true;
+        changed = true;
       }
-      if (m.refCount !== expectedRefCount) {
+      if ((media.refCount || 0) !== expectedRefCount) {
         updates.refCount = expectedRefCount;
-        needUpdate = true;
+        changed = true;
       }
-      const status = expectedRefCount > 0 ? 'active' : 'unused';
-      if (m.status !== status) {
-        updates.status = status;
-        needUpdate = true;
+      if ((media.status || '') !== nextStatus) {
+        updates.status = nextStatus;
+        changed = true;
       }
       if (expectedRefCount > 0) {
         updates.lastUsedAt = nowTs;
-        needUpdate = true;
       }
-
-      if (needUpdate) {
-        if (!dryRun && apply) {
-          await db.collection('media_library').doc(m._id).update({ data: updates });
+      if (changed) {
+        updates.updatedAt = nowTs;
+        if (shouldApply) {
+          await db.collection('media_library').doc(media._id).update({ data: updates });
         }
-        log.push(`media ${m._id}: refCount ${m.refCount} -> ${expectedRefCount}${dryRun ? ' [DRY-RUN]' : ''}`);
+        log.push(`media ${media._id}: synced references`);
       }
     }
 
-    // 记录到 fix_logs
-    if (!dryRun && apply) {
+    if (shouldApply) {
       await db.collection('fix_logs').add({
         data: {
           executedAt: nowTs,
-          executedBy: requireAdmin(),
+          executedBy: auth.openid,
           dryRun: false,
           logCount: log.length,
-          log: log.slice(0, 100), // 最多保存100条日志
+          log: log.slice(0, 100),
         },
-      });
+      }).catch(() => {});
     }
 
     return {
       success: true,
-      message: dryRun ? '修复预览完成（dry-run模式）' : '修复完成',
-      dryRun,
+      message: shouldApply ? 'Image references fixed.' : 'Dry run completed.',
+      dryRun: !shouldApply,
       logCount: log.length,
-      log: log.slice(0, 200), // 返回最多200条日志
+      log: log.slice(0, 200),
     };
   } catch (error) {
     console.error('fix_image_references error', error);
-    return { success: false, message: error.message || '修复失败', log };
+    return {
+      success: false,
+      message: error.message || 'Fix image references failed.',
+      log,
+    };
   }
 };
-

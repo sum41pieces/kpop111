@@ -1,7 +1,5 @@
-// cloudfunctions/uploadImage/index.js
-// 上传图片并保存到数据库（按用途分类）
-
 const cloud = require('wx-server-sdk');
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -9,213 +7,156 @@ cloud.init({
 
 const db = cloud.database();
 
-// 管理员权限验证（内联）
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-function requireAdmin() {
-  // 使用 cloud.getWXContext() 获取 openid（正确方式）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  if (!openid || openid !== ADMIN_OPENID) {
-    const error = new Error('无权限访问：需要管理员权限');
-    error.code = 401;
-    error.statusCode = 401;
-    throw error;
+async function upsertLegacyImageRecord(fileID, fileName = '') {
+  const existing = await db.collection('images').where({ fileID }).limit(1).get().catch(() => ({ data: [] }));
+  if (existing.data && existing.data.length) {
+    return existing.data[0];
   }
-  return { isAdmin: true, openid };
+
+  const now = new Date();
+  const addRes = await db.collection('images').add({
+    data: {
+      fileID,
+      fileName,
+      used: false,
+      deleted: false,
+      createdAt: now,
+      updatedAt: now,
+    },
+  });
+
+  return { _id: addRes._id, fileID, fileName };
 }
 
-/**
- * uploadImage
- * 上传图片并保存到数据库（按用途分类）
- * 入参：{ fileID, fileName, target, options }
- * target: 'banner' | 'hot_pick' | 'new_release' | 'product'
- * options: 根据 target 不同而不同
- */
-exports.main = async (event, context) => {
+exports.main = async (event = {}) => {
   try {
-    // 验证管理员权限
-    requireAdmin();
+    await requireAdmin();
 
-    const { fileID, fileName, target, options = {} } = event || {};
-
-    // 参数校验
+    const { fileID, fileName = '', target, options = {} } = event;
     if (!fileID) {
-      return {
-        success: false,
-        message: 'fileID 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'fileID is required.', code: 'INVALID_PARAM' };
     }
-
     if (!target) {
-      return {
-        success: false,
-        message: 'target 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'target is required.', code: 'INVALID_PARAM' };
     }
 
     const now = new Date();
+    const imageRecord = await upsertLegacyImageRecord(fileID, fileName);
 
-    // 根据 target 保存到不同的集合
     switch (target) {
       case 'banner': {
-        // 保存到 banners 集合
-        const bannerData = {
-          imageUrl: fileID,
-          title: options.title || '',
-          sort: options.sort || 0,
-          link_page: options.link_page || '',
-          link_params: options.link_params || {},
-          enabled: options.enabled !== false, // 默认启用
-          createdAt: now,
-          updatedAt: now,
-        };
-        const bannerRes = await db.collection('banners').add({ data: bannerData });
-        return {
-          success: true,
+        const bannerRes = await db.collection('banners').add({
           data: {
-            _id: bannerRes._id,
-            fileID: fileID,
-            target: 'banner',
+            imageUrl: fileID,
+            imageRef: imageRecord._id,
+            title: options.title || '',
+            sort: options.sort || 0,
+            link_page: options.link_page || '',
+            link_params: options.link_params || {},
+            enabled: options.enabled !== false,
+            createdAt: now,
+            updatedAt: now,
           },
-          message: 'Banner 上传成功',
-        };
-      }
-
-      case 'hot_pick': {
-        // 保存到 hot_picks 集合
-        if (!options.productId) {
-          return {
-            success: false,
-            message: 'hot_pick 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
-        }
-        const hotPickData = {
-          productId: options.productId,
-          imageUrl: fileID,
-          sort: options.sort || 0,
-          enabled: options.enabled !== false,
-          createdAt: now,
-          updatedAt: now,
-        };
-        const hotPickRes = await db.collection('hot_picks').add({ data: hotPickData });
-        return {
-          success: true,
-          data: {
-            _id: hotPickRes._id,
-            fileID: fileID,
-            target: 'hot_pick',
-          },
-          message: 'Hot Pick 上传成功',
-        };
-      }
-
-      case 'new_release': {
-        // 保存到 new_releases 集合
-        if (!options.productId) {
-          return {
-            success: false,
-            message: 'new_release 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
-        }
-        const newReleaseData = {
-          productId: options.productId,
-          imageUrl: fileID,
-          sort: options.sort || 0,
-          enabled: options.enabled !== false,
-          createdAt: now,
-          updatedAt: now,
-        };
-        const newReleaseRes = await db.collection('new_releases').add({ data: newReleaseData });
-        return {
-          success: true,
-          data: {
-            _id: newReleaseRes._id,
-            fileID: fileID,
-            target: 'new_release',
-          },
-          message: 'New Release 上传成功',
-        };
-      }
-
-      case 'product': {
-        // 更新 products 集合
-        if (!options.productId) {
-          return {
-            success: false,
-            message: 'product 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
-        }
-        const slot = options.slot || 'main'; // 'main' 或 'detail'
-        
-        // 获取产品信息
-        const productRes = await db.collection('products').doc(options.productId).get();
-        if (!productRes.data) {
-          return {
-            success: false,
-            message: '产品不存在',
-            code: 'PRODUCT_NOT_FOUND',
-          };
-        }
-
-        const updateData = {
-          updatedAt: now,
-        };
-
-        if (slot === 'main') {
-          // 更新主图
-          updateData.imageUrl = fileID;
-          // 如果 images 数组为空，将主图也加入数组
-          const images = productRes.data.images || [];
-          if (images.length === 0) {
-            updateData.images = [fileID];
-          } else {
-            // 将主图放在第一位
-            updateData.images = [fileID, ...images.filter(img => img !== fileID)];
-          }
-        } else {
-          // 添加详情图
-          const images = productRes.data.images || [];
-          if (!images.includes(fileID)) {
-            updateData.images = [...images, fileID];
-          }
-        }
-
-        await db.collection('products').doc(options.productId).update({
-          data: updateData,
         });
 
         return {
           success: true,
+          data: { _id: bannerRes._id, fileID, target: 'banner' },
+          message: 'Image uploaded to banner.',
+        };
+      }
+
+      case 'hot_pick': {
+        if (!options.productId) {
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
+        }
+
+        const hotPickRes = await db.collection('hot_picks').add({
           data: {
             productId: options.productId,
-            fileID: fileID,
-            slot: slot,
-            target: 'product',
+            imageUrl: fileID,
+            imageRef: imageRecord._id,
+            sort: options.sort || 0,
+            enabled: options.enabled !== false,
+            createdAt: now,
+            updatedAt: now,
           },
-          message: '产品图片更新成功',
+        });
+
+        return {
+          success: true,
+          data: { _id: hotPickRes._id, fileID, target: 'hot_pick' },
+          message: 'Image uploaded to hot pick.',
+        };
+      }
+
+      case 'new_release': {
+        if (!options.productId) {
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
+        }
+
+        const newReleaseRes = await db.collection('new_releases').add({
+          data: {
+            productId: options.productId,
+            imageUrl: fileID,
+            imageRef: imageRecord._id,
+            sort: options.sort || 0,
+            enabled: options.enabled !== false,
+            createdAt: now,
+            updatedAt: now,
+          },
+        });
+
+        return {
+          success: true,
+          data: { _id: newReleaseRes._id, fileID, target: 'new_release' },
+          message: 'Image uploaded to new release.',
+        };
+      }
+
+      case 'product': {
+        if (!options.productId) {
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
+        }
+
+        const productRes = await db.collection('products').doc(options.productId).get();
+        if (!productRes.data) {
+          return { success: false, message: 'Product not found.', code: 'PRODUCT_NOT_FOUND' };
+        }
+
+        const slot = options.slot || 'main';
+        const updateData = { updatedAt: now };
+        const images = Array.isArray(productRes.data.images) ? productRes.data.images.slice() : [];
+
+        if (slot === 'main') {
+          updateData.imageUrl = fileID;
+          updateData.images = [fileID, ...images.filter((item) => item !== fileID)];
+        } else if (!images.includes(fileID)) {
+          updateData.images = [...images, fileID];
+        }
+
+        await db.collection('products').doc(options.productId).update({ data: updateData });
+
+        return {
+          success: true,
+          data: { productId: options.productId, fileID, slot, target: 'product' },
+          message: 'Image uploaded to product.',
         };
       }
 
       default:
         return {
           success: false,
-          message: `不支持的 target: ${target}`,
+          message: `Unsupported target: ${target}`,
           code: 'INVALID_TARGET',
         };
     }
   } catch (error) {
     console.error('uploadImage error', error);
-    
-    // 如果是权限错误，返回 401
-    if (error.code === 401 || error.statusCode === 401) {
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
       return {
         success: false,
-        message: error.message || '无权限访问',
+        message: error.message || 'Unauthorized',
         code: 'UNAUTHORIZED',
         statusCode: 401,
       };
@@ -223,7 +164,7 @@ exports.main = async (event, context) => {
 
     return {
       success: false,
-      message: error.message || '上传图片失败',
+      message: error.message || 'Upload image failed.',
       code: 'UPLOAD_IMAGE_ERROR',
     };
   }

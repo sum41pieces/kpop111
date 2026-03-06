@@ -1,19 +1,5 @@
-// cloudfunctions/assignImageToTarget/index.js
 const cloud = require('wx-server-sdk');
-
-// 内联管理员权限验证（避免跨目录模块引用问题）
-const ADMIN_OPENID = "otpXv609K7ExhvJ3QkrMrnpYPmu0";
-function requireAdmin() {
-  // 使用 cloud.getWXContext() 获取 openid（正确方式）
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  if (!openid || openid !== ADMIN_OPENID) {
-    const error = new Error("Not admin");
-    error.code = 401;
-    throw error;
-  }
-  return { isAdmin: true, openid };
-}
+const { requireAdmin } = require('../common/adminAuth');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV,
@@ -21,172 +7,127 @@ cloud.init({
 
 const db = cloud.database();
 
-/**
- * assignImageToTarget
- * 分配图片到不同用途（banners, hot_picks, new_arrivals, product）
- * 入参：{ imageId, target, options }
- */
-exports.main = async (event, context) => {
+async function getLegacyImage(imageId) {
+  const res = await db.collection('images').doc(imageId).get().catch(() => null);
+  return res && res.data ? res.data : null;
+}
+
+exports.main = async (event = {}) => {
   try {
-    // 验证管理员权限
-    const adminCheck = requireAdmin();
+    await requireAdmin();
 
-    const { imageId, target, options = {} } = event || {};
-
-    // 参数校验
+    const { imageId, target, options = {} } = event;
     if (!imageId) {
-      return {
-        success: false,
-        message: 'imageId 不能为空',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'imageId is required.', code: 'INVALID_PARAM' };
     }
-
     if (!target || !['banners', 'hot_picks', 'new_arrivals', 'product'].includes(target)) {
-      return {
-        success: false,
-        message: 'target 必须是 banners, hot_picks, new_arrivals 或 product 之一',
-        code: 'INVALID_PARAM',
-      };
+      return { success: false, message: 'Invalid target.', code: 'INVALID_PARAM' };
     }
 
-    // 检查图片是否存在
-    const imageRes = await db.collection('images').doc(imageId).get();
-    if (!imageRes.data) {
-      return {
-        success: false,
-        message: '图片不存在',
-        code: 'IMAGE_NOT_FOUND',
-      };
+    const imageData = await getLegacyImage(imageId);
+    if (!imageData) {
+      return { success: false, message: 'Image not found.', code: 'IMAGE_NOT_FOUND' };
     }
 
-    const imageData = imageRes.data;
-    const fileID = imageData.fileID;
-
-    // 根据 target 处理不同的分配逻辑
     let result;
-
     switch (target) {
       case 'banners':
-        // 创建或更新 banner
-        const bannerData = {
-          imageRef: imageId,
-          title: options.title || '',
-          redirect: options.redirect || '',
-          order: options.order || 0,
-          enabled: options.enabled !== undefined ? options.enabled : true,
-          createdAt: db.serverDate(),
-        };
-        result = await db.collection('banners').add({ data: bannerData });
+        result = await db.collection('banners').add({
+          data: {
+            imageRef: imageId,
+            title: options.title || '',
+            redirect: options.redirect || '',
+            order: options.order || 0,
+            enabled: options.enabled !== false,
+            createdAt: db.serverDate(),
+          },
+        });
         break;
 
       case 'hot_picks':
         if (!options.productId) {
-          return {
-            success: false,
-            message: 'hot_picks 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
         }
-        const hotPickData = {
-          productId: options.productId,
-          imageRef: imageId,
-          order: options.order || 0,
-          enabled: options.enabled !== undefined ? options.enabled : true,
-          note: options.note || '',
-          createdAt: db.serverDate(),
-        };
-        result = await db.collection('hot_picks').add({ data: hotPickData });
+        result = await db.collection('hot_picks').add({
+          data: {
+            productId: options.productId,
+            imageRef: imageId,
+            order: options.order || 0,
+            enabled: options.enabled !== false,
+            note: options.note || '',
+            createdAt: db.serverDate(),
+          },
+        });
         break;
 
       case 'new_arrivals':
         if (!options.productId) {
-          return {
-            success: false,
-            message: 'new_arrivals 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
         }
-        const newArrivalData = {
-          productId: options.productId,
-          imageRef: imageId,
-          order: options.order || 0,
-          enabled: options.enabled !== undefined ? options.enabled : true,
-          note: options.note || '',
-          createdAt: db.serverDate(),
-        };
-        result = await db.collection('new_arrivals').add({ data: newArrivalData });
+        result = await db.collection('new_arrivals').add({
+          data: {
+            productId: options.productId,
+            imageRef: imageId,
+            order: options.order || 0,
+            enabled: options.enabled !== false,
+            note: options.note || '',
+            createdAt: db.serverDate(),
+          },
+        });
         break;
 
-      case 'product':
+      case 'product': {
         if (!options.productId) {
-          return {
-            success: false,
-            message: 'product 需要提供 productId',
-            code: 'INVALID_PARAM',
-          };
+          return { success: false, message: 'productId is required.', code: 'INVALID_PARAM' };
         }
-        // 更新产品的 images 数组
+
         const productRes = await db.collection('products').doc(options.productId).get();
         if (!productRes.data) {
-          return {
-            success: false,
-            message: '产品不存在',
-            code: 'PRODUCT_NOT_FOUND',
-          };
+          return { success: false, message: 'Product not found.', code: 'PRODUCT_NOT_FOUND' };
         }
 
-        const slot = options.slot || 'main'; // main 或 additional
-        const currentImages = productRes.data.images || [];
-
-        if (slot === 'main') {
-          // 主图：放在数组第一位
-          currentImages.unshift(imageId);
-        } else {
-          // 附图：追加到数组
-          currentImages.push(imageId);
-        }
+        const currentImages = Array.isArray(productRes.data.images) ? productRes.data.images.slice() : [];
+        const slot = options.slot || 'main';
+        const nextImages = slot === 'main'
+          ? [imageId, ...currentImages.filter((item) => item !== imageId)]
+          : (currentImages.includes(imageId) ? currentImages : currentImages.concat([imageId]));
 
         await db.collection('products').doc(options.productId).update({
           data: {
-            images: currentImages,
+            images: nextImages,
             updatedAt: db.serverDate(),
           },
         });
 
         result = { _id: options.productId };
         break;
-
+      }
       default:
-        return {
-          success: false,
-          message: '不支持的 target 类型',
-          code: 'INVALID_TARGET',
-        };
+        return { success: false, message: 'Invalid target.', code: 'INVALID_TARGET' };
     }
 
-    // 更新 images.used 为 true
     await db.collection('images').doc(imageId).update({
       data: {
         used: true,
+        updatedAt: db.serverDate(),
       },
-    });
+    }).catch(() => {});
 
     return {
       success: true,
       data: {
         _id: result._id,
-        target: target,
+        target,
+        fileID: imageData.fileID || '',
       },
-      message: '图片分配成功',
+      message: 'Image assigned successfully.',
     };
   } catch (error) {
     console.error('assignImageToTarget error', error);
-    
-    if (error.code === 401) {
+    if (error.code === 'UNAUTHORIZED' || error.statusCode === 401) {
       return {
         success: false,
-        message: error.message || '无权限访问',
+        message: error.message || 'Unauthorized',
         code: 'UNAUTHORIZED',
         statusCode: 401,
       };
@@ -194,9 +135,8 @@ exports.main = async (event, context) => {
 
     return {
       success: false,
-      message: error.message || '分配图片失败',
+      message: error.message || 'Assign image failed.',
       code: 'ASSIGN_IMAGE_ERROR',
     };
   }
 };
-
