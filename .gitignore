@@ -21,6 +21,7 @@ project.private.config.json
 *.key
 *.secret
 cloudfunctions/common/admin.private.json
+miniprogram/utils/admin.private.js
 
 # 构建输出
 release/

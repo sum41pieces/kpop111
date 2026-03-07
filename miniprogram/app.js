@@ -15,10 +15,16 @@ App({
       });
     }
 
-    this.getOpenId();
-    refreshAdminStatus({ force: true }).catch((error) => {
-      console.warn('refreshAdminStatus onLaunch error', error);
-    });
+    this.bootstrapAdminStatus();
+  },
+
+  async bootstrapAdminStatus() {
+    try {
+      await this.getOpenId();
+      await refreshAdminStatus({ force: true });
+    } catch (error) {
+      console.warn('bootstrapAdminStatus error', error);
+    }
   },
 
   async getOpenId() {

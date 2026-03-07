@@ -1,5 +1,17 @@
 const ADMIN_CACHE_KEY = 'ADMIN_PROFILE_CACHE';
 const ADMIN_CACHE_TTL = 5 * 60 * 1000;
+let privateAdminConfig = {};
+
+try {
+  privateAdminConfig = require('./admin.private');
+} catch (error) {
+  privateAdminConfig = {};
+}
+
+const ADMIN_OPENIDS = [
+  privateAdminConfig.ADMIN_OPENID,
+  ...(Array.isArray(privateAdminConfig.ADMIN_OPENIDS) ? privateAdminConfig.ADMIN_OPENIDS : []),
+].filter(Boolean);
 
 function getCurrentOpenId() {
   return wx.getStorageSync('openid') || null;
@@ -25,7 +37,16 @@ function getAdminInfo() {
   return cache && cache.admin ? cache.admin : null;
 }
 
+function isStaticAdmin(openid) {
+  return !!openid && ADMIN_OPENIDS.includes(openid);
+}
+
 function checkIsAdmin() {
+  const openid = getCurrentOpenId();
+  if (isStaticAdmin(openid)) {
+    return true;
+  }
+
   const cache = getAdminCache();
   return !!(cache && cache.isAdmin);
 }
@@ -34,6 +55,23 @@ async function refreshAdminStatus(options = {}) {
   const { force = false } = options;
   const cache = getAdminCache();
   const now = Date.now();
+  const currentOpenId = getCurrentOpenId();
+
+  if (isStaticAdmin(currentOpenId)) {
+    const payload = {
+      isAdmin: true,
+      openid: currentOpenId,
+      admin: (cache && cache.admin) || {
+        openid: currentOpenId,
+        username: 'local_admin',
+        role: 'admin',
+        nickname: '',
+        status: 'active',
+      },
+    };
+    setAdminCache(payload);
+    return getAdminCache();
+  }
 
   if (!force && cache && cache.cachedAt && now - cache.cachedAt < ADMIN_CACHE_TTL) {
     return cache;
@@ -96,6 +134,7 @@ async function ensureAdmin(options = {}) {
 }
 
 module.exports = {
+  ADMIN_OPENIDS,
   getCurrentOpenId,
   getAdminInfo,
   getAdminCache,
@@ -103,5 +142,6 @@ module.exports = {
   clearAdminCache,
   refreshAdminStatus,
   checkIsAdmin,
+  isStaticAdmin,
   ensureAdmin,
 };
